@@ -14,7 +14,7 @@ export default function App() {
   return (
     <HashRouter>
       <AppProvider>
-        <div dir="rtl" className="mx-auto min-h-[100dvh] max-w-xl">
+        <div dir="rtl" className="app-frame min-h-[100dvh]">
           <Routes>
             <Route path="/" element={<Today />} />
             <Route path="/calendar" element={<Calendar />} />

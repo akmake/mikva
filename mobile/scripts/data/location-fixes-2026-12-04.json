@@ -1,0 +1,819 @@
+{
+ "867": {
+  "name": "חב\"ד בית שאן",
+  "lat": 32.4937,
+  "lng": 35.4982,
+  "geoPrecision": "street"
+ },
+ "1735": {
+  "name": "חב\"ד גני תקוה",
+  "lat": 32.06112,
+  "lng": 34.87427,
+  "geoPrecision": "street"
+ },
+ "3252": {
+  "name": "חב''ד באר שמש, רמת בית שמש ג'",
+  "lat": 31.7041,
+  "lng": 34.9887,
+  "geoPrecision": "city",
+  "address": "רמת בית שמש ג׳"
+ },
+ "3266": {
+  "name": "חב\"ד כפר הנגיד",
+  "lat": 31.88752,
+  "lng": 34.75222,
+  "geoPrecision": "city"
+ },
+ "t279": {
+  "name": "נווה שאנן - חסדי טהרה - מונגש",
+  "lat": 32.7973,
+  "lng": 35.015,
+  "geoPrecision": "street"
+ },
+ "t280": {
+  "name": "קריית חיים",
+  "lat": 32.82196,
+  "lng": 35.06536,
+  "geoPrecision": "street"
+ },
+ "t254": {
+  "name": "בית אליעזר",
+  "lat": 32.4226,
+  "lng": 34.9541,
+  "geoPrecision": "street"
+ },
+ "t1068": {
+  "name": "עיר היין",
+  "lat": 31.6872,
+  "lng": 34.5932,
+  "geoPrecision": "street"
+ },
+ "t1070": {
+  "name": "חמרה",
+  "lat": 32.19947,
+  "lng": 35.43669,
+  "geoPrecision": "city"
+ },
+ "t137": {
+  "name": "משכיות",
+  "lat": 32.31731,
+  "lng": 35.50252,
+  "geoPrecision": "city"
+ },
+ "t220": {
+  "name": "אשכולות",
+  "lat": 31.39118,
+  "lng": 34.90474,
+  "geoPrecision": "city"
+ },
+ "t223": {
+  "name": "כרמל",
+  "lat": 31.43087,
+  "lng": 35.1833,
+  "geoPrecision": "city"
+ },
+ "t1025": {
+  "name": "רותם",
+  "lat": 32.33649,
+  "lng": 35.5188,
+  "geoPrecision": "city"
+ },
+ "t480": {
+  "name": "עטרת",
+  "lat": 32.00046,
+  "lng": 35.17659,
+  "geoPrecision": "city"
+ },
+ "t871": {
+  "name": "קריית ספר",
+  "lat": 31.93482,
+  "lng": 35.04268,
+  "geoPrecision": "street"
+ },
+ "t872": {
+  "name": "קריית ספר",
+  "lat": 31.92952,
+  "lng": 35.04344,
+  "geoPrecision": "street"
+ },
+ "t874": {
+  "name": "ברכפלד",
+  "lat": 31.93782,
+  "lng": 35.03641,
+  "geoPrecision": "street"
+ },
+ "t875": {
+  "name": "ברכפלד",
+  "lat": 31.93857,
+  "lng": 35.04561,
+  "geoPrecision": "street"
+ },
+ "t876": {
+  "name": "חפציבה",
+  "lat": 31.92246,
+  "lng": 35.0507,
+  "geoPrecision": "street"
+ },
+ "t878": {
+  "name": "נאות הפסגה",
+  "lat": 31.92998,
+  "lng": 35.04946,
+  "geoPrecision": "street"
+ },
+ "t879": {
+  "name": "חזון דוד",
+  "lat": 31.92523,
+  "lng": 35.04065,
+  "geoPrecision": "street"
+ },
+ "t184": {
+  "name": "\"פנינה יהודית\"",
+  "lat": 31.75408,
+  "lng": 35.3118,
+  "geoPrecision": "city"
+ },
+ "t477": {
+  "name": "נריה",
+  "lat": 31.95246,
+  "lng": 35.12283,
+  "geoPrecision": "street"
+ },
+ "t219": {
+  "name": "אדורה",
+  "lat": 31.55192,
+  "lng": 35.01652,
+  "geoPrecision": "city"
+ },
+ "t487": {
+  "name": "רימונים",
+  "lat": 31.93451,
+  "lng": 35.34011,
+  "geoPrecision": "city"
+ },
+ "t225": {
+  "name": "מעון",
+  "lat": 31.41399,
+  "lng": 35.16286,
+  "geoPrecision": "city"
+ },
+ "t130": {
+  "name": "חמדת",
+  "lat": 32.25129,
+  "lng": 35.52556,
+  "geoPrecision": "city"
+ },
+ "t221": {
+  "name": "בית חגי",
+  "lat": 31.4934,
+  "lng": 35.0804,
+  "geoPrecision": "city"
+ },
+ "t128": {
+  "name": "מחולה",
+  "lat": 32.36523,
+  "lng": 35.51563,
+  "geoPrecision": "city"
+ },
+ "t233": {
+  "name": "תלם",
+  "lat": 31.56346,
+  "lng": 35.03101,
+  "geoPrecision": "city"
+ },
+ "t495": {
+  "name": "מיצד",
+  "lat": 31.58587,
+  "lng": 35.18779,
+  "geoPrecision": "city"
+ },
+ "t131": {
+  "name": "גיתית",
+  "lat": 32.10149,
+  "lng": 35.39616,
+  "geoPrecision": "city"
+ },
+ "t134": {
+  "name": "מעלה אפרים",
+  "lat": 32.07076,
+  "lng": 35.40343,
+  "geoPrecision": "city"
+ },
+ "t171": {
+  "name": "איבי הנחל",
+  "lat": 31.60558,
+  "lng": 35.21909,
+  "geoPrecision": "city"
+ },
+ "t318": {
+  "name": "אלון",
+  "lat": 31.83293,
+  "lng": 35.3534,
+  "geoPrecision": "city"
+ },
+ "t186": {
+  "name": "תקוע",
+  "lat": 31.65328,
+  "lng": 35.22933,
+  "geoPrecision": "city"
+ },
+ "t135": {
+  "name": "יפית",
+  "lat": 32.06232,
+  "lng": 35.4743,
+  "geoPrecision": "city"
+ },
+ "t34": {
+  "name": "רימון",
+  "lat": 31.65365,
+  "lng": 35.15087,
+  "geoPrecision": "city"
+ },
+ "t35": {
+  "name": "דקל",
+  "lat": 31.66689,
+  "lng": 35.1606,
+  "geoPrecision": "street"
+ },
+ "t969": {
+  "name": "\"טהרת מלכה\" תמר",
+  "lat": 31.68052,
+  "lng": 35.16532,
+  "geoPrecision": "street"
+ },
+ "t929": {
+  "name": "משואה - מחנה גד",
+  "lat": 32.11287,
+  "lng": 35.49205,
+  "geoPrecision": "city"
+ },
+ "t478": {
+  "name": "עדי עד",
+  "lat": 32.04138,
+  "lng": 35.3346,
+  "geoPrecision": "city"
+ },
+ "t808": {
+  "name": "צופים",
+  "lat": 32.1982,
+  "lng": 35.00965,
+  "geoPrecision": "city"
+ },
+ "t317": {
+  "name": "אחיה",
+  "lat": 32.06083,
+  "lng": 35.32761,
+  "geoPrecision": "city"
+ },
+ "t179": {
+  "name": "מעלה עמוס",
+  "lat": 31.5969,
+  "lng": 35.22854,
+  "geoPrecision": "city"
+ },
+ "t173": {
+  "name": "גבעות",
+  "lat": 31.67896,
+  "lng": 35.10115,
+  "geoPrecision": "city"
+ },
+ "t218": {
+  "name": "אביגיל",
+  "lat": 31.40276,
+  "lng": 35.14187,
+  "geoPrecision": "city"
+ },
+ "t798": {
+  "name": "לשם",
+  "lat": 32.06972,
+  "lng": 35.05084,
+  "geoPrecision": "city"
+ },
+ "t455": {
+  "name": "בית חורון",
+  "lat": 31.87915,
+  "lng": 35.12288,
+  "geoPrecision": "street"
+ },
+ "t37": {
+  "name": "שומרון - רובע א'",
+  "lat": 32.10608,
+  "lng": 35.18514,
+  "geoPrecision": "city"
+ },
+ "t794": {
+  "name": "חרמש",
+  "lat": 32.42324,
+  "lng": 35.11876,
+  "geoPrecision": "city"
+ },
+ "t796": {
+  "name": "הדר עלמ\"ה",
+  "lat": 32.14938,
+  "lng": 35.11452,
+  "geoPrecision": "city"
+ },
+ "t178": {
+  "name": "מגדל עוז",
+  "lat": 31.63975,
+  "lng": 35.14255,
+  "geoPrecision": "city"
+ },
+ "t232": {
+  "name": "שמעה",
+  "lat": 31.3876,
+  "lng": 35.01331,
+  "geoPrecision": "city"
+ },
+ "t460": {
+  "name": "דולב",
+  "lat": 31.9262,
+  "lng": 35.13512,
+  "geoPrecision": "city"
+ },
+ "t490": {
+  "name": "שילה",
+  "lat": 32.05522,
+  "lng": 35.29949,
+  "geoPrecision": "city"
+ },
+ "t804": {
+  "name": "עינב",
+  "lat": 32.28465,
+  "lng": 35.12643,
+  "geoPrecision": "city"
+ },
+ "t485": {
+  "name": "פסגות",
+  "lat": 31.89868,
+  "lng": 35.22537,
+  "geoPrecision": "street"
+ },
+ "t802": {
+  "name": "מבוא דותן",
+  "lat": 32.42073,
+  "lng": 35.17481,
+  "geoPrecision": "city"
+ },
+ "t132": {
+  "name": "ייטב",
+  "lat": 31.9475,
+  "lng": 35.4241,
+  "geoPrecision": "city"
+ },
+ "t1023": {
+  "name": "נעלה",
+  "lat": 31.96303,
+  "lng": 35.06465,
+  "geoPrecision": "city"
+ },
+ "t484": {
+  "name": "עפרה",
+  "lat": 31.9548,
+  "lng": 35.26148,
+  "geoPrecision": "street"
+ },
+ "t226": {
+  "name": "מעלה חבר",
+  "lat": 31.48585,
+  "lng": 35.16515,
+  "geoPrecision": "city"
+ },
+ "t176": {
+  "name": "כפר עציון",
+  "lat": 31.64868,
+  "lng": 35.11497,
+  "geoPrecision": "city"
+ },
+ "t152": {
+  "name": "גבעת זאב",
+  "lat": 31.86114,
+  "lng": 35.16387,
+  "geoPrecision": "street"
+ },
+ "t153": {
+  "name": "אגן איילות",
+  "lat": 31.8667,
+  "lng": 35.14865,
+  "geoPrecision": "street"
+ },
+ "t155": {
+  "name": "נווה מנחם",
+  "lat": 31.86233,
+  "lng": 35.16875,
+  "geoPrecision": "city"
+ },
+ "t156": {
+  "name": "שכונת רמת גבעת זאב",
+  "lat": 31.85959,
+  "lng": 35.1539,
+  "geoPrecision": "street"
+ },
+ "t157": {
+  "name": "אגן האיילות",
+  "lat": 31.86543,
+  "lng": 35.15021,
+  "geoPrecision": "street"
+ },
+ "t1016": {
+  "name": "הר שמואל",
+  "lat": 31.83624,
+  "lng": 35.17002,
+  "geoPrecision": "street"
+ },
+ "t486": {
+  "name": "קידה",
+  "lat": 32.0508,
+  "lng": 35.3404,
+  "geoPrecision": "city"
+ },
+ "t479": {
+  "name": "עופרים",
+  "lat": 32.0167,
+  "lng": 35.04296,
+  "geoPrecision": "street"
+ },
+ "t462": {
+  "name": "חרשה",
+  "lat": 31.9447,
+  "lng": 35.1489,
+  "geoPrecision": "city"
+ },
+ "t230": {
+  "name": "עומרים",
+  "lat": 31.3757,
+  "lng": 34.9573,
+  "geoPrecision": "city"
+ },
+ "t491": {
+  "name": "תל ציון",
+  "lat": 31.88196,
+  "lng": 35.2392,
+  "geoPrecision": "street"
+ },
+ "t481": {
+  "name": "עלי",
+  "lat": 32.07258,
+  "lng": 35.26535,
+  "geoPrecision": "street"
+ },
+ "t482": {
+  "name": "עלי - פלגי מים",
+  "lat": 32.08802,
+  "lng": 35.27467,
+  "geoPrecision": "street"
+ },
+ "t483": {
+  "name": "עלי - שכונת היובל",
+  "lat": 32.06822,
+  "lng": 35.28625,
+  "geoPrecision": "street"
+ },
+ "t228": {
+  "name": "סוסיא",
+  "lat": 31.39195,
+  "lng": 35.11354,
+  "geoPrecision": "city"
+ },
+ "t632": {
+  "name": "חתם סופר",
+  "lat": 32.16226,
+  "lng": 35.13328,
+  "geoPrecision": "street"
+ },
+ "t633": {
+  "name": "עמנואל",
+  "lat": 32.15926,
+  "lng": 35.14348,
+  "geoPrecision": "street"
+ },
+ "t884": {
+  "name": "מקווה פיצ’וטו",
+  "lat": 31.6793,
+  "lng": 35.4366,
+  "geoPrecision": "city"
+ },
+ "t464": {
+  "name": "כוכב השחר",
+  "lat": 31.9603,
+  "lng": 35.3495,
+  "geoPrecision": "city"
+ },
+ "t17": {
+  "name": "אורנית",
+  "lat": 32.13195,
+  "lng": 35.00474,
+  "geoPrecision": "street"
+ },
+ "t18": {
+  "name": "התאנה",
+  "lat": 32.13724,
+  "lng": 34.98862,
+  "geoPrecision": "street"
+ },
+ "t648": {
+  "name": "חמד",
+  "lat": 32.01905,
+  "lng": 34.84123,
+  "geoPrecision": "city"
+ },
+ "t576": {
+  "name": "נוה דניאל",
+  "lat": 31.6762,
+  "lng": 35.1428,
+  "geoPrecision": "city"
+ },
+ "t170": {
+  "name": "אלעזר",
+  "lat": 31.6607,
+  "lng": 35.1415,
+  "geoPrecision": "city"
+ },
+ "t814": {
+  "name": "שקד",
+  "lat": 32.4737,
+  "lng": 35.1686,
+  "geoPrecision": "city"
+ },
+ "t183": {
+  "name": "הר גילה",
+  "lat": 31.72403,
+  "lng": 35.16658,
+  "geoPrecision": "street"
+ },
+ "t971": {
+  "name": "הר גילה",
+  "lat": 31.7218,
+  "lng": 35.1715,
+  "geoPrecision": "city"
+ },
+ "t812": {
+  "name": "שבי-שומרון",
+  "lat": 32.2632,
+  "lng": 35.1848,
+  "geoPrecision": "city"
+ },
+ "t791": {
+  "name": "אלון-מורה",
+  "lat": 32.2357,
+  "lng": 35.3316,
+  "geoPrecision": "city"
+ },
+ "t793": {
+  "name": "הר-ברכה",
+  "lat": 32.1924,
+  "lng": 35.2651,
+  "geoPrecision": "city"
+ },
+ "t1021": {
+  "name": "עמיחי",
+  "lat": 32.0458,
+  "lng": 35.3278,
+  "geoPrecision": "city"
+ },
+ "t801": {
+  "name": "מעלה-שומרון",
+  "lat": 32.1659,
+  "lng": 35.0707,
+  "geoPrecision": "city"
+ },
+ "t797": {
+  "name": "יצהר",
+  "lat": 32.1686,
+  "lng": 35.2338,
+  "geoPrecision": "city"
+ },
+ "t686": {
+  "name": "קדומים דרום",
+  "lat": 32.2177,
+  "lng": 35.1604,
+  "geoPrecision": "city"
+ },
+ "t687": {
+  "name": "מצפה ישי",
+  "lat": 32.20659,
+  "lng": 35.15891,
+  "geoPrecision": "street"
+ },
+ "t688": {
+  "name": "קדומים צפון",
+  "lat": 32.23178,
+  "lng": 35.16364,
+  "geoPrecision": "street"
+ },
+ "t689": {
+  "name": "גבעת שלם",
+  "lat": 32.22541,
+  "lng": 35.16507,
+  "geoPrecision": "street"
+ },
+ "t813": {
+  "name": "שערי-תקוה",
+  "lat": 32.1206,
+  "lng": 35.0293,
+  "geoPrecision": "city"
+ },
+ "t991": {
+  "name": "שערי תקווה",
+  "lat": 32.1206,
+  "lng": 35.0293,
+  "geoPrecision": "city"
+ },
+ "t231": {
+  "name": "עתניאל",
+  "lat": 31.4392,
+  "lng": 35.0286,
+  "geoPrecision": "city"
+ },
+ "t33": {
+  "name": "אלקנה",
+  "lat": 32.1116,
+  "lng": 35.0355,
+  "geoPrecision": "city"
+ },
+ "t180": {
+  "name": "נוקדים",
+  "lat": 31.645,
+  "lng": 35.2441,
+  "geoPrecision": "city"
+ },
+ "t792": {
+  "name": "ברקן",
+  "lat": 32.1066,
+  "lng": 35.1066,
+  "geoPrecision": "city"
+ },
+ "t811": {
+  "name": "רחלים",
+  "lat": 32.1028,
+  "lng": 35.257,
+  "geoPrecision": "city"
+ },
+ "t463": {
+  "name": "טלמון",
+  "lat": 31.9394,
+  "lng": 35.1323,
+  "geoPrecision": "city"
+ },
+ "t803": {
+  "name": "נופי נחמיה",
+  "lat": 32.0983,
+  "lng": 35.236,
+  "geoPrecision": "city"
+ },
+ "t807": {
+  "name": "פדואל",
+  "lat": 32.0618,
+  "lng": 35.0532,
+  "geoPrecision": "city"
+ },
+ "t319": {
+  "name": "אש קודש",
+  "lat": 32.0654,
+  "lng": 35.3359,
+  "geoPrecision": "city"
+ },
+ "t988": {
+  "name": "בית חגלה",
+  "lat": 31.8211,
+  "lng": 35.5072,
+  "geoPrecision": "city"
+ },
+ "t25": {
+  "name": "גבעת ניל\"י",
+  "lat": 31.96403,
+  "lng": 35.04719,
+  "geoPrecision": "city"
+ },
+ "t473": {
+  "name": "מתתיהו",
+  "lat": 31.9299,
+  "lng": 35.0346,
+  "geoPrecision": "city"
+ },
+ "t701": {
+  "name": "קרית ארבע",
+  "lat": 31.52776,
+  "lng": 35.11917,
+  "geoPrecision": "city"
+ },
+ "t702": {
+  "name": "קרית ארבע - עין שרה",
+  "lat": 31.53039,
+  "lng": 35.11545,
+  "geoPrecision": "street"
+ },
+ "t703": {
+  "name": "קרית ארבע",
+  "lat": 31.54336,
+  "lng": 35.12029,
+  "geoPrecision": "street"
+ },
+ "t320": {
+  "name": "בית אריה",
+  "lat": 32.0378,
+  "lng": 35.0499,
+  "geoPrecision": "city"
+ },
+ "t795": {
+  "name": "טל מנשה",
+  "lat": 32.4834,
+  "lng": 35.1604,
+  "geoPrecision": "city"
+ },
+ "t285": {
+  "name": "תל חי",
+  "lat": 32.97917,
+  "lng": 35.54333,
+  "geoPrecision": "city",
+  "city": "חצור הגלילית",
+  "address": "החסידה"
+ },
+ "t286": {
+  "name": "הקריה החסידית",
+  "lat": 32.97917,
+  "lng": 35.54333,
+  "geoPrecision": "city",
+  "city": "חצור הגלילית",
+  "address": "הקריה החסידית"
+ },
+ "t304": {
+  "name": "יואב",
+  "lat": 32.03247,
+  "lng": 34.8896,
+  "geoPrecision": "street",
+  "city": "יהוד",
+  "address": "צבי ישי 16"
+ },
+ "t501": {
+  "name": "מצפה אילן",
+  "lat": 32.46153,
+  "lng": 35.06918,
+  "geoPrecision": "city",
+  "city": "מצפה אילן",
+  "address": "ליד בית הכנסת"
+ },
+ "t788": {
+  "name": "רחל אמנו",
+  "lat": 31.53126,
+  "lng": 34.59428,
+  "geoPrecision": "city",
+  "city": "שדרות",
+  "address": "שכונת קסדור או יעקב דורי 3"
+ },
+ "t789": {
+  "name": "ניר-עם",
+  "lat": 31.52015,
+  "lng": 34.5903,
+  "geoPrecision": "street",
+  "city": "שדרות",
+  "address": "שכונת ניר-עם, משעול פעמונית"
+ },
+ "t806": {
+  "name": "עץ אפריים",
+  "lat": 32.11919,
+  "lng": 35.04694,
+  "geoPrecision": "city"
+ },
+ "t885": {
+  "name": "אדם",
+  "lat": 31.84795,
+  "lng": 35.2802,
+  "geoPrecision": "street"
+ },
+ "t459": {
+  "name": "גני מודיעין",
+  "lat": 31.93117,
+  "lng": 35.02239,
+  "geoPrecision": "city"
+ },
+ "t470": {
+  "name": "מכמש",
+  "lat": 31.87895,
+  "lng": 35.30621,
+  "geoPrecision": "city"
+ },
+ "t614": {
+  "name": "זמרת",
+  "lat": 31.44728,
+  "lng": 34.55233,
+  "geoPrecision": "city"
+ },
+ "t799": {
+  "name": "מגדלים",
+  "lat": 32.08988,
+  "lng": 35.34231,
+  "geoPrecision": "city"
+ },
+ "t800": {
+  "name": "נופים",
+  "lat": 32.15527,
+  "lng": 35.10087,
+  "geoPrecision": "city"
+ },
+ "t978": {
+  "name": "גאולים",
+  "lat": 32.29625,
+  "lng": 34.9474,
+  "geoPrecision": "city"
+ }
+}

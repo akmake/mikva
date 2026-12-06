@@ -1,0 +1,193 @@
+/* ═══ מסך הבית — "המדרגות אל המים" (.hm) ═══
+   שדה עליון בצבע העונה הנוכחית (לילה: חציל עמוק · יום: לילך בהיר), מדרגות מקווה
+   שמראות את הדרך כולה, ומתחתיו גיליון לבן עם מה שצריך לעשות. */
+.hm {
+  --ink: #24122f;
+  --muted: #6d6075;
+  --line: #e9e4ed;
+  --pom: #a8213f;
+  --honey: #f0a63a;
+  --water: #45bccb;
+  --water-deep: #197f91;
+  --leaf: #2b7a5a;
+  --sheet: #ffffff;
+  direction: rtl;
+  min-height: 100dvh;
+  background: var(--sheet);
+  color: var(--ink);
+  font-family: 'Heebo', system-ui, sans-serif;
+}
+.hm button:focus-visible { outline: 3px solid var(--honey); outline-offset: 2px; }
+
+/* ── השדה העליון ── */
+/* לילה: דמדומים — חציל שמתבהר לקראת קו המים, לא שחור */
+.hm-sky { --on: #ffffff; --on-soft: #e3d9ee; background: linear-gradient(180deg, #46336a 0%, #6d4f86 100%); color: var(--on); }
+.hm[data-sky='day'] .hm-sky { --on: #24122f; --on-soft: #6b5a7a; background: #e8e1f2; }
+.hm-col { width: min(100%, 520px); margin-inline: auto; }
+.hm-sky > .hm-col { padding-top: calc(env(safe-area-inset-top) + 10px); }
+
+.hm-bar { display: flex; align-items: center; justify-content: space-between; padding: 0 22px; min-height: 44px; }
+.hm-brand { display: flex; align-items: baseline; gap: 10px; }
+.hm-brand b { font-family: 'Bellefair', 'Frank Ruhl Libre', serif; font-weight: 400; font-size: 30px; line-height: 1; letter-spacing: .01em; }
+.hm-brand small { font-size: 12px; color: var(--on-soft); }
+.hm-icon { width: 44px; height: 44px; margin-inline-end: -10px; display: grid; place-items: center; border-radius: 12px; color: var(--on); }
+
+.hm-date { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 18px 22px 0; }
+.hm-date h1 { font-family: 'Bellefair', 'Frank Ruhl Libre', serif; font-weight: 400; font-size: clamp(46px, 14.5vw, 62px); line-height: .92; }
+.hm-date p { margin-top: 8px; font-size: 14px; line-height: 1.45; color: var(--on-soft); }
+.hm-date p strong { display: block; color: var(--on); font-weight: 500; font-size: 15px; }
+.hm-time { flex: none; text-align: left; direction: ltr; font-variant-numeric: tabular-nums; }
+.hm-time b { display: block; font-weight: 300; font-size: 36px; line-height: 1; }
+.hm-time b i { font-style: normal; font-size: 15px; margin-left: 4px; color: var(--on-soft); }
+.hm-time span { display: inline-block; margin-top: 8px; direction: rtl; font-size: 12px; padding: 3px 10px; border-radius: 6px; background: color-mix(in srgb, var(--on) 12%, transparent); }
+.hm-time span[data-holiday='true'] { background: var(--honey); color: #3a2204; font-weight: 700; }
+
+.hm-state { display: flex; align-items: flex-start; gap: 14px; padding: 30px 22px 0; }
+.hm-flag { flex: none; width: 34px; height: 34px; margin-top: 7px; border-radius: 50%; display: grid; place-items: center; color: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--on) 16%, transparent); }
+.hm-state h2 { font-family: 'Bellefair', 'Frank Ruhl Libre', serif; font-weight: 400; font-size: 40px; line-height: 1.02; }
+.hm-state p { margin-top: 6px; font-size: 15.5px; line-height: 1.45; color: var(--on-soft); max-width: 32ch; }
+.hm-state p b { color: var(--on); font-weight: 700; }
+
+/* ── המדרגות ── */
+.jr-wrap { margin: 10px 0 0; }
+.jr { display: block; width: 100%; height: auto; overflow: visible; }
+.jr-calm { height: 120px; margin-top: 6px; }
+.jr-step { transform-box: fill-box; transform-origin: bottom; }
+.jr-step[data-state='done'][data-kind='wait'] .jr-riser { fill: #bd5880; }
+.jr-step[data-state='done'][data-kind='wait'] .jr-tread { fill: #f3a3bb; }
+.jr-step[data-state='done'][data-kind='clean'] .jr-riser { fill: #d9d0e6; }
+.jr-step[data-state='done'][data-kind='clean'] .jr-tread { fill: #ffffff; }
+.jr-step[data-state='now'] .jr-riser { fill: var(--honey); }
+.jr-step[data-state='now'] .jr-tread { fill: #ffd08a; }
+.jr-step[data-state='stalled'] .jr-riser { fill: var(--pom); }
+.jr-step[data-state='stalled'] .jr-tread { fill: #d9536f; }
+.jr-step[data-state='next'] .jr-riser { fill: #85699f; }
+.jr-step[data-state='next'] .jr-tread { fill: #bda6d2; }
+.hm[data-sky='day'] .jr-step[data-state='next'] .jr-riser { fill: #c6b8dc; }
+.hm[data-sky='day'] .jr-step[data-state='next'] .jr-tread { fill: #a590c4; }
+.jr-riser { stroke: rgba(40, 22, 60, .22); stroke-width: .8; }
+.hm[data-sky='day'] .jr-step[data-state='done'][data-kind='clean'] .jr-riser { fill: #ffffff; }
+.hm[data-sky='day'] .jr-step[data-state='done'][data-kind='clean'] .jr-tread { fill: #c9bddd; }
+/* המים: שכבה בהירה מאחורי המדרגות, שכבה שקופה שמכסה את תחתיתן, וקצף לבן על כל קו גל */
+.jr-water-back { fill: url(#jr-sea); }
+.jr-water-mid { fill: #3fb7c8; opacity: .78; }
+.jr-water-front { fill: var(--water-deep); }
+.jr-crest { fill: none; stroke: #fff; stroke-linecap: round; }
+.jr-crest.a { stroke-width: 2.2; opacity: .95; }
+.jr-crest.b { stroke-width: 1.8; opacity: .8; }
+.jr-crest.c { stroke-width: 1.4; opacity: .55; }
+.jr-marker { fill: var(--honey); stroke: var(--on); stroke-width: 2.5; }
+.jr-marker[data-stalled='true'] { fill: var(--pom); }
+.jr-num { font-family: 'Heebo', sans-serif; font-size: 13px; font-weight: 700; fill: #24122f; }
+.jr-marker[data-stalled='true'] + .jr-num { fill: #fff; }
+/* המקרא יושב על רצועת המים התחתונה */
+.jr-legend { display: grid; grid-template-columns: 115fr 161fr 84fr; background: var(--water-deep); color: #e2f7f9; font-size: 12px; text-align: center; padding: 6px 0 24px; margin-top: -1px; }
+.jr-legend span[data-on='true'] { color: #fff; font-weight: 700; }
+.hm-calm-fill { position: relative; background: var(--water-deep); color: #fff; min-height: 34px; padding: 4px 22px 34px; font-size: 14px; line-height: 1.5; margin-top: -2px; }
+.hm-calm-fill b { color: #fff; }
+
+/* ── הגיליון ── */
+.hm-sheet { position: relative; margin-top: -18px; background: var(--sheet); border-radius: 22px 22px 0 0; }
+.hm-sheet > .hm-col { padding: 22px 22px calc(112px + env(safe-area-inset-bottom)); }
+
+.hm-nudge { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 14px; border-radius: 14px; background: var(--honey); color: #35200a; }
+.hm-nudge[data-tone='late'] { background: #fbe9ec; color: #6e0f24; }
+.hm-nudge[data-tone='soon'] { background: #f4f1f7; color: var(--ink); }
+.hm-nudge div { flex: 1; min-width: 0; }
+.hm-nudge strong { display: block; font-size: 17px; line-height: 1.2; }
+.hm-nudge span { display: block; margin-top: 2px; font-size: 13px; opacity: .82; font-variant-numeric: tabular-nums; }
+.hm-nudge button { flex: none; min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 700; font-size: 14px; }
+
+.dl { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.dl-half { min-width: 0; }
+.dl-name { margin-top: 9px; display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.dl-half[data-live='true'] .dl-name { color: var(--ink); font-weight: 700; }
+.dl-name em { font-style: normal; font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--honey); color: #35200a; }
+.dl-bar { position: relative; height: 14px; }
+/* השעון הקטן שנע מעל סמן "עכשיו" */
+.dl-track { position: relative; height: 44px; }
+.dl-clock { position: absolute; top: 0; height: 34px; display: flex; align-items: center; justify-content: center; gap: 7px; direction: ltr; border-radius: 10px; background: var(--ink); color: #fff; transition: right 1s linear; }
+.dl-tail { position: absolute; top: 29px; width: 10px; height: 10px; background: var(--ink); transform: rotate(45deg); transition: right 1s linear; }
+.dl-clock b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dl-clock .face { fill: #fff; }
+.dl-clock .hh { stroke: var(--ink); stroke-width: 1.9; stroke-linecap: round; }
+.dl-clock .mh { stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; }
+.dl-clock .sh { stroke: var(--pom); stroke-width: .9; stroke-linecap: round; }
+.dl-clock .pin { fill: var(--pom); }
+.dl-half[data-kind='night'] .dl-bar { background: #54407a; border-radius: 0 7px 7px 0; }
+.dl-half[data-kind='day'] .dl-bar { background: #f8dfae; border-radius: 7px 0 0 7px; }
+.dl-span { position: absolute; top: 0; bottom: 0; background: var(--honey); }
+.dl-now { position: absolute; top: -5px; width: 6px; height: 24px; margin-right: -3px; border-radius: 3px; background: var(--pom); box-shadow: 0 0 0 2px #fff; }
+.dl-times { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.hm-primary { width: 100%; min-height: 56px; margin-top: 22px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 14px; background: var(--pom); color: #fff; font-size: 17px; font-weight: 700; }
+.hm-primary:active { background: #8b1a34; }
+.hm-error { margin-bottom: 14px; padding: 10px 14px; border-radius: 10px; background: #fbe9ec; color: #6e0f24; font-size: 13px; }
+
+.hm-h { display: flex; align-items: baseline; justify-content: space-between; margin: 34px 0 4px; font-size: 19px; font-weight: 700; }
+.hm-h small { font-size: 13px; font-weight: 400; color: var(--muted); }
+.hm-list > * + * { border-top: 1px solid var(--line); }
+.hm-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 15px 0; text-align: start; }
+.hm-row .body { flex: 1; min-width: 0; }
+.hm-row .t { display: block; font-size: 16.5px; font-weight: 500; line-height: 1.25; }
+.hm-row .s { display: block; margin-top: 3px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.hm-mark { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: #f4f1f7; color: var(--muted); }
+.hm-mark[data-state='open'] { background: var(--honey); color: #35200a; }
+.hm-mark[data-state='done'] { background: var(--leaf); color: #fff; }
+.hm-mark[data-state='missed'] { background: #fbe9ec; color: var(--pom); }
+.hm-mark[data-onah='night'] { background: var(--ink); color: #fff; }
+.hm-mark[data-onah='day'], .hm-mark[data-onah='full_day'] { background: var(--honey); color: #35200a; }
+.hm-onah { flex: none; font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 8px; background: var(--honey); color: #35200a; }
+.hm-onah[data-onah='night'] { background: var(--ink); color: #fff; }
+.hm-mini { flex: none; min-height: 44px; padding: 0 18px; border-radius: 10px; background: var(--leaf); color: #fff; font-weight: 700; font-size: 14px; }
+.hm-wide { width: 100%; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; font-weight: 700; font-size: 16px; }
+.hm-wide[data-tone='hefsek'] { background: var(--honey); color: #35200a; }
+.hm-wide[data-tone='mikveh'] { background: #136777; color: #fff; }
+.hm button:disabled { opacity: .5; }
+.hm-block { padding: 15px 0; }
+.hm-block .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.hm-hint { padding: 14px; border-radius: 12px; background: #f4f1f7; color: var(--muted); font-size: 14px; text-align: center; }
+.hm-fine { margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+/* ── ימי הבדיקה (BedikaPlan) ── */
+.hm .bedika-plan { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 10px; }
+.hm .bp-col { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 0; border-radius: 12px; }
+.hm .bp-col[data-today='true'] { background: #fdf1dc; }
+.hm .bp-dow { font-size: 11px; color: var(--muted); }
+.hm .bp-day { font-family: 'Bellefair', 'Frank Ruhl Libre', serif; font-weight: 400; font-size: 21px; line-height: 1; }
+.hm .bp-slot { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: #f4f1f7; color: #b4a8bd; }
+.hm .bp-slot[data-state='done'] { background: var(--leaf); color: #fff; }
+.hm .bp-slot[data-state='stain'] { background: var(--pom); color: #fff; }
+.hm .bp-slot[data-state='missed'] { background: #fbe9ec; color: var(--pom); }
+.hm .bp-slot[data-state='open'] { background: var(--honey); color: #35200a; }
+.hm .bp-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.hm .bp-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.hm .bp-legend i { width: 10px; height: 10px; border-radius: 3px; }
+
+/* ── אישור הפסק טהרה ── */
+.hm .confirm-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(36, 18, 47, .6); }
+.hm .confirm-box { width: min(100%, 360px); padding: 22px 20px 18px; border-radius: 18px; background: #fff; color: var(--ink); }
+.hm .confirm-box h3 { font-family: 'Bellefair', 'Frank Ruhl Libre', serif; font-weight: 400; font-size: 30px; line-height: 1.1; }
+.hm .confirm-box p { margin-top: 8px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+.hm .confirm-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 18px; }
+.hm .confirm-actions button { min-height: 50px; border-radius: 12px; font-weight: 700; font-size: 15px; }
+.hm .confirm-actions .no { background: #f4f1f7; }
+.hm .confirm-actions .yes { background: var(--honey); color: #35200a; }
+
+/* ── תנועה: עלייה אחת של המדרגות בפתיחה, ומים זזים לאט ── */
+@media (prefers-reduced-motion: no-preference) {
+  .jr-step { animation: jr-rise .5s cubic-bezier(.2, .8, .2, 1) both; }
+  .jr-g-mid { animation: jr-drift 9s ease-in-out infinite alternate; }
+  .jr-g-back { animation: jr-drift 13s ease-in-out infinite alternate-reverse; }
+  @keyframes jr-rise { from { transform: scaleY(.15); } }
+  @keyframes jr-drift { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
+}
+@media (max-width: 350px) {
+  .hm-time b { font-size: 30px; }
+  .hm-state h2 { font-size: 34px; }
+}
+
+/* ── סרגל תחתון במסך הבית: שטוח, ברוחב מלא ── */
+.tahara-nav.is-home { bottom: 0; width: 100%; max-width: none; padding: 8px max(12px, calc((100% - 520px) / 2)) calc(8px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid #e9e4ed; border-radius: 0; background: #fff; box-shadow: none; }
+.tahara-nav.is-home a, .tahara-nav.is-home button { border-radius: 10px; color: #6d6075; }
+.tahara-nav.is-home a[aria-current='page'] { background: #46336a; color: #fff; }

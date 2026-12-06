@@ -4,7 +4,7 @@ import { Sheet, Toggle, Segmented } from '../ui/controls'
 
 function Row({ title, desc, children }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-rule py-4 last:border-b-0">
+    <div className="flex items-center justify-between gap-4 border-b border-[#e2dbe8] py-4 last:border-b-0">
       <div className="min-w-0">
         <p className="text-[16px] font-medium leading-tight">{title}</p>
         {desc && <p className="mt-1 text-[13px] leading-snug text-ink-soft">{desc}</p>}
@@ -17,8 +17,8 @@ function Row({ title, desc, children }) {
 function Group({ title, children }) {
   return (
     <section className="mb-6">
-      <h3 className="eyebrow mb-1 border-b border-rule pb-2">{title}</h3>
-      {children}
+      <h3 className="mb-2 text-[17px] font-bold">{title}</h3>
+      <div className="rounded bg-paper px-3.5">{children}</div>
     </section>
   )
 }
@@ -34,7 +34,7 @@ export default function SettingsSheet({ cycle, onClose, onRefresh }) {
   }
 
   return (
-    <Sheet eyebrow="הלכה וחישוב" title="הגדרות" onClose={onClose}>
+    <Sheet title="הגדרות" onClose={onClose}>
       <div className={loading ? 'pointer-events-none opacity-60' : ''}>
         <Group title="חישוב ווסתות">
           <Row title="שיטת שוע״ר להפלגה" desc="חישוב הפלגה מסוף הדימום (הפסק) ולא מתחילתו">
@@ -69,7 +69,7 @@ export default function SettingsSheet({ cycle, onClose, onRefresh }) {
               type="number" min="0" max="365" inputMode="numeric"
               defaultValue={cycle?.pregnancyPromptDays ?? 60}
               onBlur={(e) => save({ pregnancyPromptDays: Math.max(0, Number(e.target.value) || 0) })}
-              className="h-10 w-[68px] rounded-md border border-rose/30 bg-paper-bright text-center text-[16px] font-medium outline-none focus:border-ink"
+              className="h-11 w-[68px] rounded-sm border-2 border-transparent bg-paper-bright text-center text-[17px] font-bold outline-none focus:border-rose"
             />
           </Row>
         </Group>

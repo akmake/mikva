@@ -6,7 +6,7 @@ import { fmtTime } from '../lib/hebrewText'
 // night/day = { start, end } (Date) · period = 'night' | 'day' | null · pct = 0..100
 export default function OnahStrip({ night, day, tz, period, pct, height = 112, compact = false }) {
   return (
-    <div className="daynight-card relative flex overflow-hidden rounded-[20px] shadow-card" style={{ height }} dir="rtl">
+    <div className="relative flex overflow-hidden rounded-[16px]" style={{ height }} dir="rtl">
       <Panel
         kind="night"
         label="לילה"
@@ -31,18 +31,18 @@ export default function OnahStrip({ night, day, tz, period, pct, height = 112, c
 
 function Panel({ kind, label, icon, win, tz, pct, compact }) {
   const isNight = kind === 'night'
-  const bg = isNight ? 'bg-[#30203f] text-night-text' : 'bg-[#fffdfb] text-[#55213b]'
-  const sub = isNight ? 'text-night-text/70' : 'text-ink-soft'
-  const needle = isNight ? '#E3B341' : '#ad3659'
+  const bg = isNight ? 'bg-[#46336a] text-white' : 'bg-[#fdeecb] text-ink'
+  const sub = isNight ? 'text-white/70' : 'text-ink-soft'
+  const needle = isNight ? '#f0a63a' : '#a8213f'
   return (
-    <div className={`relative flex flex-1 flex-col justify-between px-4 py-3 ${bg} ${isNight ? '' : 'border-s border-rule'}`}>
+    <div className={`relative flex flex-1 flex-col justify-between px-4 py-3 ${bg} `}>
       <div className="flex items-center gap-2.5">
         <Icon name={icon} size={compact ? 24 : 32} stroke={1.4} />
-        <span className={`font-serif font-medium leading-none ${compact ? 'text-[19px]' : 'text-[24px]'}`}>{label}</span>
+        <span className={`font-bold leading-none ${compact ? 'text-[16px]' : 'text-[20px]'}`}>{label}</span>
       </div>
       <div className={`flex items-end justify-between tabular ${compact ? 'text-[14px]' : 'text-[17px]'} font-medium`} dir="rtl">
         <span>{fmtTime(win?.start, tz)}</span>
-        <span className={`h-px flex-1 mx-2 mb-[7px] ${isNight ? 'bg-night-text/30' : 'bg-ink/25'}`} />
+        <span className={`h-px flex-1 mx-2 mb-[7px] ${isNight ? 'bg-white/30' : 'bg-ink/20'}`} />
         <span className={sub}>{fmtTime(win?.end, tz)}</span>
       </div>
       {pct != null && (
@@ -53,7 +53,7 @@ function Panel({ kind, label, icon, win, tz, pct, compact }) {
           />
           <span
             className="pointer-events-none absolute top-0 -me-[18px] rounded-b-sm px-1.5 py-[2px] text-[10px] font-bold leading-none"
-            style={{ right: `${pct}%`, background: needle, color: isNight ? '#2E1D3A' : '#FFFCFB' }}
+            style={{ right: `${pct}%`, background: needle, color: isNight ? '#35200a' : '#ffffff' }}
           >
             עכשיו
           </span>

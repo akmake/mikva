@@ -11,16 +11,17 @@ import { hebrewDayZmanim } from '../lib/zmanimDay'
 import Icon from '../ui/Icon'
 import OnahStrip from '../ui/OnahStrip'
 import { Button, EventRow, Sheet, SectionHead } from '../ui/controls'
-import { ChafifaList, useChafifa } from './Chafifa'
+import { ChafifaList } from './Chafifa'
 
 const C = {
-  blood: '#A9303A', hefsek: '#D6A93A', count: '#2C747A', mikveh: '#3A5F94', concern: '#BC5A1E', mute: '#9B7F8E',
+  blood: '#a8213f', hefsek: '#e0a100', count: '#197f91', mikveh: '#136777', concern: '#e8791c', mute: '#8d7f97',
 }
 
 export default function DaySheet({ hd, status, cycle, cleanState, sightings, vesetConcerns = [], location, phase, onClose, onRefresh }) {
   const [view, setView] = useState('main') // main | sighting | bedika
   const [timeInput, setTimeInput] = useState('')
   const [sourceType, setSourceType] = useState(SOURCE_TYPE.VESET)
+  const [birthDate, setBirthDate] = useState('') // דם לידה — תאריך הלידה (yyyy-mm-dd)
   const [loading, setLoading] = useState(false)
   const [confirmDel, setConfirmDel] = useState(null)
 
@@ -73,7 +74,6 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
 
   const hefsekWin = canDoHefsek ? hefsekWindow(hd, lat, lng) : null
   const bedikaWin = canRecordBedika ? bedikaWindows(hd, lat, lng) : null
-  const chafifa = useChafifa(cycle, onRefresh)
 
   async function run(fn, after) {
     setLoading(true)
@@ -82,8 +82,9 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
     finally { setLoading(false) }
   }
 
+  const isLeida = sourceType === SOURCE_TYPE.LEIDA
   const doRecordSighting = () => {
-    if (!computedOnah) return
+    if (!computedOnah || (isLeida && !birthDate)) return
     return run(async () => {
       const gd = jc.getDate()
       const [h, m] = timeInput.split(':').map(Number)
@@ -94,8 +95,9 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
         : new Date(gd.year, gd.month - 1, gd.day - 1, h, m, 0)
       await api.recordSighting({
         gregorianDatetime: datetime.toISOString(), hebrewDate: hd, onah: computedOnah, sourceType, lat, lng,
+        ...(isLeida ? { birthDate } : {}),
       })
-    }, () => { setView('main'); setTimeInput(''); setSourceType(SOURCE_TYPE.VESET) })
+    }, () => { setView('main'); setTimeInput(''); setSourceType(SOURCE_TYPE.VESET); setBirthDate('') })
   }
   const doHefsek = () => run(
     () => api.recordHefsek({ gregorianDatetime: new Date().toISOString(), hebrewDate: hd, cycleId: cycle?._id }),
@@ -132,7 +134,7 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
             key={s._id}
             color={C.blood}
             title="ראייה"
-            sub={`${ONAH_HE[s.onah]}${SOURCE_LABEL[s.sourceType] ? ' · ' + SOURCE_LABEL[s.sourceType] : ''}`}
+            sub={[ONAH_HE[s.onah], SOURCE_LABEL[s.sourceType], s.sourceType === 'leida' && s.birthDate ? `לידה: ${new Date(s.birthDate).toLocaleDateString('he-IL')}` : null].filter(Boolean).join(' · ')}
             right={
               confirmDel === s._id ? (
                 <div className="flex items-center gap-1 self-center">
@@ -181,8 +183,8 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
               key={c.id}
               color={uprooted ? C.mute : C.concern}
               muted={uprooted}
-              title={`חשש ${c.label}${c.isKavua ? ' · קבוע' : ''}`}
-              sub={[ONAH_HE[c.onah], progress].filter(Boolean).join(' · ')}
+              title={`חשש ${c.label} · ${ONAH_HE[c.onah]}`}
+              sub={[c.isKavua ? 'קבוע' : null, progress].filter(Boolean).join(' · ') || null}
               right={isPast && daySightings.length === 0 && !uprooted ? (
                 <button
                   onClick={() => doMarkClean(c)}
@@ -204,20 +206,20 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
 
       {/* ── חלונות זמן ── */}
       {canDoHefsek && hefsekWin && (
-        <div className="mt-4 flex items-baseline justify-between border-y border-rule py-3">
+        <div className="mt-4 flex items-baseline justify-between rounded bg-hefsek-wash px-4 py-3.5">
           <span className="eyebrow">חלון הפסק טהרה</span>
           <span className="tabular text-[17px] font-medium">{fmtRange(hefsekWin.earliest, hefsekWin.latest, tz)}</span>
         </div>
       )}
       {canRecordBedika && bedikaWin && (
-        <div className="mt-4 grid grid-cols-2 border-y border-rule">
-          <div className="border-e border-rule py-3 pe-3">
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className="rounded bg-count-wash px-4 py-3">
             <p className="eyebrow mb-1">בדיקת בוקר</p>
-            <p className="tabular text-[16px] font-medium">{fmtRange(bedikaWin.morningStart, bedikaWin.morningEnd, tz)}</p>
+            <p className="tabular text-[17px] font-bold">{fmtRange(bedikaWin.morningStart, bedikaWin.morningEnd, tz)}</p>
           </div>
-          <div className="py-3 ps-4">
+          <div className="rounded bg-count-wash px-4 py-3">
             <p className="eyebrow mb-1">בדיקת ערב</p>
-            <p className="tabular text-[16px] font-medium">{fmtRange(bedikaWin.eveningStart, bedikaWin.eveningEnd, tz)}</p>
+            <p className="tabular text-[17px] font-bold">{fmtRange(bedikaWin.eveningStart, bedikaWin.eveningEnd, tz)}</p>
           </div>
         </div>
       )}
@@ -225,7 +227,7 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
       {/* ── טופס רישום ראייה ── */}
       {view === 'sighting' && (
         <div className="mt-5 border-t border-rule pt-4">
-          <h3 className="font-serif text-[24px] font-medium">רישום ראייה</h3>
+          <h3 className="font-serif text-[30px] leading-tight">רישום ראייה</h3>
           <p className="mt-1 text-[13px] text-ink-soft">בחרי את סוג הראייה והזיני את השעה. העונה תחושב עבורך.</p>
 
           <p className="eyebrow mb-2 mt-5">סוג הראייה</p>
@@ -235,30 +237,43 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
               const feeds = val === SOURCE_TYPE.VESET || val === SOURCE_TYPE.BEDIKA
               return (
                 <button key={val} onClick={() => setSourceType(val)}
-                  className={`flex min-h-[58px] flex-col justify-center rounded border px-3 py-2 text-start transition-colors ${
-                    active ? 'border-blood bg-blood-wash text-blood' : 'border-rule bg-paper-bright text-ink-soft'
+                  aria-pressed={active}
+                  className={`flex min-h-[60px] flex-col justify-center rounded border-2 border-solid px-3 py-2 text-start transition-colors ${
+                    active ? 'border-blood bg-blood-wash text-blood' : 'border-transparent bg-paper text-ink'
                   }`}>
-                  <span className="text-[14px] font-medium leading-tight">{label}</span>
-                  <span className="mt-0.5 text-[11px] leading-none text-ink-mute">{feeds ? 'נכנס לחישוב' : 'מטמא בלבד'}</span>
+                  <span className="text-[15px] font-bold leading-tight">{label}</span>
+                  <span className="mt-1 text-[12px] font-normal leading-none text-ink-soft">{feeds ? 'נכנס לחישוב' : 'מטמא בלבד'}</span>
                 </button>
               )
             })}
           </div>
           <p className="mt-2 text-[12px] text-ink-mute">רק ראייה ובדיקה נכנסות לחישוב הווסתות · שאר הסוגים מטמאים בלבד</p>
 
+          {isLeida && (
+            <div className="mt-5 rounded bg-rose-wash p-3.5">
+              <label htmlFor="birth-date" className="eyebrow mb-2 block">מתי הייתה הלידה? <span className="text-blood">*</span></label>
+              <input
+                id="birth-date" type="date" value={birthDate} max={new Date().toISOString().slice(0, 10)}
+                onChange={(e) => setBirthDate(e.target.value)}
+                className="w-full rounded border-2 border-transparent bg-paper-bright px-4 py-3 text-center text-[18px] font-medium outline-none focus:border-blood"
+              />
+              <p className="mt-2 text-[12px] text-ink-mute">תאריך הלידה נשמר יחד עם הראייה.</p>
+            </div>
+          )}
+
           <label htmlFor="sighting-time" className="eyebrow mb-2 mt-5 block">שעת הראייה</label>
           <input
             id="sighting-time" type="time" value={timeInput} dir="ltr"
             onChange={(e) => setTimeInput(e.target.value)}
-            className="w-full rounded-md border border-rose/30 bg-paper-bright px-4 py-3 text-center font-serif text-[40px] font-medium outline-none focus:border-blood"
+            className="tabular w-full rounded border-2 border-transparent bg-paper px-4 py-2.5 text-center text-[38px] font-light outline-none focus:border-blood"
           />
 
-          <div className="mt-3 flex min-h-[52px] items-center justify-center gap-2 rounded border border-dashed border-rule text-[14px]">
+          <div className={`mt-2 flex min-h-[52px] items-center justify-center gap-2 rounded text-[14px] ${computedOnah === 'night' ? 'bg-rose text-white' : computedOnah === 'day' ? 'bg-hefsek-wash' : 'bg-paper'}`}>
             {computedOnah ? (
               <>
                 <Icon name={computedOnah === 'day' ? 'sun' : 'moon'} size={20} />
                 <span className="font-semibold">{computedOnah === 'day' ? 'עונת היום' : 'עונת הלילה'}</span>
-                <span className="tabular text-ink-soft">
+                <span className="tabular opacity-75">
                   {computedOnah === 'day'
                     ? fmtRange(zmanim.dayStart, zmanim.dayEnd, tz)
                     : fmtRange(zmanim.nightStart, zmanim.dayStart, tz)}
@@ -268,8 +283,8 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
           </div>
 
           <div className="mt-4 grid grid-cols-[1fr_2fr] gap-2">
-            <Button tone="quiet" size="md" onClick={() => { setView('main'); setTimeInput(''); setSourceType(SOURCE_TYPE.VESET) }}>ביטול</Button>
-            <Button tone="blood" size="md" onClick={doRecordSighting} disabled={loading || !timeInput || !computedOnah}>
+            <Button tone="quiet" size="md" onClick={() => { setView('main'); setTimeInput(''); setSourceType(SOURCE_TYPE.VESET); setBirthDate('') }}>ביטול</Button>
+            <Button tone="blood" size="md" onClick={doRecordSighting} disabled={loading || !timeInput || !computedOnah || (isLeida && !birthDate)}>
               {loading ? 'שומר…' : 'שמירת הראייה'}
             </Button>
           </div>
@@ -279,7 +294,7 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
       {/* ── רישום בדיקה ── */}
       {view === 'bedika' && (
         <div className="mt-5 border-t border-rule pt-4">
-          <h3 className="font-serif text-[24px] font-medium">בדיקות יום {status?.dayNum}</h3>
+          <h3 className="font-serif text-[30px] leading-tight">בדיקות יום {status?.dayNum}</h3>
           <div className="mt-3 space-y-2">
             <Button tone="count" size="md" icon="check" disabled={loading} onClick={() => doBedika('morning', 'clean')}>בדיקת בוקר — נקייה</Button>
             <Button tone="count" size="md" icon="check" disabled={loading} onClick={() => doBedika('evening', 'clean')}>בדיקת ערב — נקייה</Button>
@@ -301,8 +316,8 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
           {canRecordBedika && <Button tone="count" icon="plus" onClick={() => setView('bedika')}>רישום בדיקה</Button>}
           {canRecordMikveh && (
             <div className="pt-3">
-              <SectionHead aside={`${chafifa.done}/${chafifa.total}`}>הכנה לטבילה</SectionHead>
-              <div className="mb-4 border-y border-rule">
+              <SectionHead>הכנה לטבילה</SectionHead>
+              <div className="mb-4">
                 <ChafifaList cycle={cycle} onRefresh={onRefresh} />
               </div>
               <Button tone="mikveh" icon="wave" disabled={loading} onClick={doMikveh}>אישור טבילה במקווה</Button>

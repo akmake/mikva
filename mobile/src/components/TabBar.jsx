@@ -8,12 +8,12 @@ const TABS = [
   { to: '/mikvaot',   label: 'מקוואות',  icon: 'pin' },
 ]
 
-// סרגל תחתון צף ומעוגל. הסגנון ב-styles/tahara-home.css (.tahara-nav).
+// סרגל ניווט תחתון (במחשב: סרגל צד). הסגנון ב-styles/tahara-home.css, home.css ו-desktop.css.
 // "עוד" פותח את ההגדרות הקיימות.
 export default function TabBar() {
   const { openSettings } = useApp()
   return (
-    <nav className="tahara-nav" aria-label="ניווט ראשי">
+    <nav className="tahara-nav is-home" aria-label="ניווט ראשי">
       {TABS.map((t) => (
         <NavLink key={t.to} to={t.to} end={t.to === '/'}>
           <Icon name={t.icon} size={23} stroke={1.6} />

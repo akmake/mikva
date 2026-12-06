@@ -7,13 +7,13 @@ import {
   daysUntilHefsekAllowed, currentCleanDayNumber,
 } from '../lib/cycleCalculator'
 import { PHASES, phaseDetailText } from '../lib/status'
-import { dayLabel, monthLabel, toHebrewYear, holidayLabel, fmtRange, fmtClock } from '../lib/hebrewText'
+import { dayLabel, monthLabel, toHebrewYear, holidayLabel, fmtRange, fmtClock, fmtTime } from '../lib/hebrewText'
 import { hebrewDayZmanim, onahNow } from '../lib/zmanimDay'
 import { LEVELS } from '../ui/tones'
 import Icon from '../ui/Icon'
-import StatusRing from '../ui/StatusRing'
-import OnahStrip from '../ui/OnahStrip'
-import { Lotus, Waves } from '../ui/HomeArt'
+import Journey from '../ui/Journey'
+import DayLine from '../ui/DayLine'
+import BedikaPlan from '../ui/BedikaPlan'
 import { ChafifaSheet, useChafifa } from '../sheets/Chafifa'
 
 const JERUSALEM = { lat: 31.7767, lng: 35.2345, tz: 'Asia/Jerusalem' }
@@ -27,6 +27,7 @@ export default function Today() {
 
   const [busy, setBusy] = useState(false)
   const [chafifaOpen, setChafifaOpen] = useState(false)
+  const [hefsekConfirm, setHefsekConfirm] = useState(false) // אישור לפני רישום הפסק טהרה (מונע לחיצה בטעות)
   const [mikvehMarked, setMikvehMarked] = useState(null) // תאריך הטבילה שנרשמה זה עתה (לתצוגה בגיליון)
   const chafifa = useChafifa(cycle, refresh)
 
@@ -45,8 +46,20 @@ export default function Today() {
     () => vesetConcerns.filter((c) => hebrewDateEquals(c.hebrewDate, todayHD) && !c.uprooted),
     [vesetConcerns, todayHD],
   )
+  // החשש הקרוב אחרי היום (מוצג כשהיא טהורה)
+  const nextConcern = useMemo(
+    () => vesetConcerns
+      .filter((c) => !c.uprooted && !c.passed && daysBetween(todayHD, c.hebrewDate) > 0)
+      .sort((a, b) => daysBetween(b.hebrewDate, a.hebrewDate))[0] ?? null,
+    [vesetConcerns, todayHD],
+  )
+  // באיזו עונה יש חשש היום (לילה / יום / יממה) — מוצג במפורש
+  const concernOnahText = [...new Set(todayConcerns.map((c) => c.onah))]
+    .map((o) => ONAH_HE[o]).filter(Boolean).join(' ו')
   const level = effectivePhase !== 'tahorah' ? 'red' : (todayConcerns.length ? 'amber' : 'green')
   const L = LEVELS[level]
+  // הצבע נשאר לפי הרמזור; הסמל מתאר את השלב
+  const flagIcon = { waiting_5_days: 'drop', waiting_hefsek: 'clock', counting_7: 'list', waiting_mikveh: 'wave', blocked: 'x' }[effectivePhase] ?? L.glyph
   const phase = PHASES[effectivePhase] ?? PHASES.tahorah
   const detail = phaseDetailText(cycle, effectivePhase, cleanState)
 
@@ -65,14 +78,13 @@ export default function Today() {
     return null
   }, [effectivePhase, cycle])
 
-  // ── טבעת המצב: התקדמות בימים ──
-  let segments = 0, filled = 0
+  // ── המקום בדרך (לאיור המדרגות): 1..5 המתנה · 6..12 נקיים · 13 מים · null טהורה ──
   const onset = cycle?.latestSighting?.hebrewDate
-  if (effectivePhase === 'counting_7') { segments = 7; filled = cycle?.hefsekTahara ? (currentCleanDayNumber(cycle.hefsekTahara.hebrewDate) ?? 7) : 0 }
-  else if (effectivePhase === 'waiting_mikveh') { segments = 7; filled = 7 }
-  else if (effectivePhase === 'blocked') { segments = 7; filled = 0 }
-  else if (effectivePhase === 'waiting_5_days' && onset) { segments = 5; filled = Math.min(5, daysBetween(onset, todayHD) + 1) }
-  else if (effectivePhase === 'waiting_hefsek') { segments = 5; filled = 5 }
+  let journeyPos = null
+  if (effectivePhase === 'waiting_5_days' && onset) journeyPos = Math.min(5, Math.max(1, daysBetween(onset, todayHD) + 1))
+  else if (effectivePhase === 'waiting_hefsek' || effectivePhase === 'blocked') journeyPos = 5
+  else if (effectivePhase === 'counting_7' && cycle?.hefsekTahara) journeyPos = 5 + (currentCleanDayNumber(cycle.hefsekTahara.hebrewDate) ?? 7)
+  else if (effectivePhase === 'waiting_mikveh') journeyPos = 13
 
   // ── הפסק טהרה ──
   const onsetHD = onset ?? cycle?.bleedings?.[0]?.hebrewDate ?? null
@@ -90,6 +102,41 @@ export default function Today() {
     done ? 'done' : (now >= start && now < end ? 'open' : (now >= end ? 'missed' : 'later'))
   const morning = bw ? bedikaState(rec?.morningCheck === 'clean', bw.morningStart, bw.morningEnd) : null
   const evening = bw ? bedikaState(rec?.eveningCheck === 'clean', bw.eveningStart, bw.eveningEnd) : null
+
+  // ── תזכורות במסך הבית: בדיקה פתוחה עכשיו / מתחילה בקרוב / הוחמצה, וחלון הפסק טהרה ──
+  const HOUR = 3600000
+  const soon = (start) => now < start && start - now <= HOUR
+  const reminders = []
+  const missed = []
+  if (bw) {
+    for (const [type, label, state, start, end] of [
+      ['morning', 'בוקר', morning, bw.morningStart, bw.morningEnd],
+      ['evening', 'ערב', evening, bw.eveningStart, bw.eveningEnd],
+    ]) {
+      if (state === 'open') {
+        reminders.push({ key: type, tone: 'now', title: `הגיע זמן בדיקת ${label}`,
+          sub: `אפשר עד ${fmtTime(end, tz)}`, act: () => doBedika(type), actLabel: 'נקייה' })
+      } else if (state === 'missed') {
+        missed.push(label)
+      } else if (state === 'later' && soon(start)) {
+        reminders.push({ key: type, tone: 'soon', title: `בדיקת ${label} בעוד ${Math.ceil((start - now) / 60000)} דקות`,
+          sub: `מ-${fmtTime(start, tz)} עד ${fmtTime(end, tz)}` })
+      }
+    }
+    if (missed.length) {
+      reminders.push({ key: 'missed', tone: 'late', title: `לא נרשמה בדיקת ${missed.join(' ו')}`,
+        sub: 'חלון הבדיקה של היום נסגר' })
+    }
+  }
+  if (canHefsek && hefsekWin) {
+    if (now >= hefsekWin.earliest && now < hefsekWin.latest) {
+      reminders.push({ key: 'hefsek', tone: 'now', title: 'אפשר לעשות הפסק טהרה',
+        sub: `עד ${fmtTime(hefsekWin.latest, tz)}`, act: () => setHefsekConfirm(true), actLabel: 'אישור' })
+    } else if (soon(hefsekWin.earliest)) {
+      reminders.push({ key: 'hefsek', tone: 'soon', title: `חלון הפסק טהרה נפתח בעוד ${Math.ceil((hefsekWin.earliest - now) / 60000)} דקות`,
+        sub: `מ-${fmtTime(hefsekWin.earliest, tz)} עד ${fmtTime(hefsekWin.latest, tz)}` })
+    }
+  }
 
   // ── טבילה ──
   const mikvehHD = cycle?.hefsekTahara?.hebrewDate
@@ -123,192 +170,246 @@ export default function Today() {
   const showPrep = ['counting_7', 'waiting_mikveh'].includes(effectivePhase) || mikvehDayReached
   const hasTasks = bw || canHefsek || mikvehDayReached || showPrep
 
+  // ── המשפט שמתחת למצב ──
+  let stateLine = detail
+  if (countdown) {
+    stateLine = countdown.n > 0
+      ? <>עוד <b>{countdown.n === 1 ? 'יום אחד' : `${countdown.n} ימים`}</b> {countdown.caption}</>
+      : <b>{countdown.caption}</b>
+  } else if (effectivePhase === 'tahorah' && level === 'amber') {
+    stateLine = <>חשש ווסת היום: <b>{concernOnahText}</b></>
+  }
+
+  // החלון המסומן על קו היום
+  const span = hefsekWin ? { start: hefsekWin.earliest, end: hefsekWin.latest }
+    : bw ? { start: bw.eveningStart, end: bw.eveningEnd } : null
+
   return (
-    <div className="tahara-home">
-      <Waves />
-      <div className="home-shell">
-        {/* ── שורה עליונה ── */}
-        <header className="home-top">
-          <span className="home-blessing">ב״ה</span>
-          <button className="round-btn" onClick={openSettings} aria-label="הגדרות">
-            <Icon name="gear" size={22} stroke={1.6} />
-          </button>
-        </header>
-
-        {/* ── מותג ── */}
-        <div className="home-brand">
-          <Lotus size={50} />
-          <h1>טהרה</h1>
-          <p className="tagline">בטחון. הלכה. שקט נפשי.</p>
-          <div className="gold-rule"><Icon name="drop" size={12} stroke={1.8} /></div>
-        </div>
-
-        {error && <p className="error-box">{error}</p>}
-
-        {/* ── תאריך ושעון ── */}
-        <div className="home-date">
-          <strong>
-            יום {DOW_HE[dow]}, {dayLabel(todayHD.day)} {monthLabel(todayHD.year, todayHD.month)} {toHebrewYear(todayHD.year)}
-          </strong>
-          {gregorian}
-        </div>
-        <div className="home-clock">
-          <time dir="ltr">{clock.h}:{clock.m}<small>{clock.s}</small></time>
-          <span className="holiday-chip" data-holiday={holiday ? 'true' : 'false'}>{holiday ?? 'יום חול'}</span>
-        </div>
-
-        {!dataLoaded ? (
-          <div style={{ height: 240, display: 'grid', placeItems: 'center' }}>
-            <span className="h-6 w-6 animate-spin rounded-full border-2 border-rule border-t-rose" />
-          </div>
-        ) : (
-          <>
-            {/* ── מצב ── */}
-            <StatusRing color={L.color} tint={L.tint} glyph={L.glyph} segments={segments} filled={filled}>
-              <span className="kicker">את נמצאת ב:</span>
-              <strong>{phase.label}</strong>
-              {countdown ? (
-                <>
-                  <p className="count"><b>{countdown.n}</b><span>{countdown.n === 1 ? 'יום' : 'ימים'}</span></p>
-                  <p className="note">{countdown.caption}</p>
-                </>
-              ) : (
-                (detail || level === 'amber') && (
-                  <p className="note">{level === 'amber' && effectivePhase === 'tahorah' ? 'חשש ווסת היום' : detail}</p>
-                )
-              )}
-            </StatusRing>
-
-            {/* ── יום / לילה ── */}
-            <OnahStrip
-              night={onah?.night} day={{ start: z.dayStart, end: z.dayEnd }}
-              tz={tz} period={onah?.period} pct={onah?.pct} height={92}
-            />
-
-            {/* ── פעולה ראשית ── */}
-            <button className="primary-action" onClick={() => openDay(todayHD)}>
-              <Icon name="plus" size={22} stroke={1.8} />
-              רישום ראייה
+    <div className="hm" data-sky={onah?.period === 'day' ? 'day' : 'night'}>
+      {/* ═══ השדה העליון: תאריך, שעה, מצב, והדרך אל המים ═══ */}
+      <section className="hm-sky">
+        <div className="hm-col">
+          <header className="hm-bar">
+            <div className="hm-brand"><b>טהרה</b><small>ב״ה</small></div>
+            <button className="hm-icon" onClick={openSettings} aria-label="הגדרות">
+              <Icon name="gear" size={22} stroke={1.5} />
             </button>
+          </header>
 
-            {/* ── התראות ── */}
-            {(todayConcerns.length > 0 || mikvehOverdue) && (
-              <>
-                <h2 className="section-title">לתשומת לב</h2>
-                <div className="task-card">
-                  {mikvehOverdue && <Alert color="#b3303c" title="עברה ליל הטבילה" sub="טרם נרשמה טבילה" />}
-                  {todayConcerns.map((c) => (
-                    <Alert key={c.id} color="#bc5a1e"
-                      title={`חשש ${c.label}${c.isKavua ? ' · קבוע' : ''}`} sub={ONAH_HE[c.onah]} />
+          <div className="hm-date">
+            <div>
+              <h1>{dayLabel(todayHD.day)} {monthLabel(todayHD.year, todayHD.month)}</h1>
+              <p><strong>יום {DOW_HE[dow]}, {toHebrewYear(todayHD.year)}</strong>{gregorian}</p>
+            </div>
+            <div className="hm-time">
+              <b>{clock.h}:{clock.m}<i>{clock.s}</i></b>
+              <span data-holiday={holiday ? 'true' : 'false'}>{holiday ?? 'יום חול'}</span>
+            </div>
+          </div>
+
+          {dataLoaded && (
+            <>
+              <div className="hm-state">
+                <span className="hm-flag" style={{ background: L.color }}>
+                  <Icon name={flagIcon} size={18} stroke={2.4} />
+                </span>
+                <div>
+                  <h2>{phase.label}</h2>
+                  {stateLine && <p>{stateLine}</p>}
+                </div>
+              </div>
+
+              <Journey pos={journeyPos} stalled={effectivePhase === 'blocked'} />
+              {journeyPos == null && (
+                <div className="hm-calm-fill">
+                  {nextConcern && (
+                    <p>
+                      החשש הקרוב: <b>{dayLabel(nextConcern.hebrewDate.day)} {monthLabel(nextConcern.hebrewDate.year, nextConcern.hebrewDate.month)}, {ONAH_HE[nextConcern.onah]}</b>
+                      <br />{nextConcern.label}
+                    </p>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+          {!dataLoaded && <div style={{ height: 220 }} />}
+        </div>
+      </section>
+
+      {/* ═══ הגיליון: מה קורה עכשיו ומה לעשות ═══ */}
+      <main className="hm-sheet">
+        <div className="hm-col">
+          {error && <p className="hm-error">{error}</p>}
+
+          {!dataLoaded ? (
+            <div style={{ height: 160, display: 'grid', placeItems: 'center' }}>
+              <span className="h-6 w-6 animate-spin rounded-full border-2 border-rule border-t-rose" />
+            </div>
+          ) : (
+            <>
+              {reminders.length > 0 && (
+                <div role="region" aria-label="תזכורות" aria-live="polite">
+                  {reminders.map((r) => (
+                    <div key={r.key} className="hm-nudge" data-tone={r.tone}>
+                      <div><strong>{r.title}</strong><span>{r.sub}</span></div>
+                      {r.act && <button disabled={busy} onClick={r.act}>{r.actLabel}</button>}
+                    </div>
                   ))}
                 </div>
-              </>
-            )}
+              )}
 
-            {/* ── לביצוע היום ── */}
-            {hasTasks && (
-              <>
-                <h2 className="section-title">לביצוע היום{cleanNum && <span>יום {cleanNum} מתוך 7</span>}</h2>
-                <div className="task-card">
-                  {bw && (
-                    <>
-                      <TaskRow
-                        icon="sunrise" title="בדיקת בוקר" state={morning}
-                        window={fmtRange(bw.morningStart, bw.morningEnd, tz)}
-                        onDo={() => doBedika('morning')} busy={busy}
-                      />
-                      <TaskRow
-                        icon="moon" title="בדיקת ערב" state={evening}
-                        window={fmtRange(bw.eveningStart, bw.eveningEnd, tz)}
-                        onDo={() => doBedika('evening')} busy={busy}
-                      />
-                    </>
-                  )}
+              <DayLine
+                night={onah?.night} day={{ start: z.dayStart, end: z.dayEnd }}
+                period={onah?.period} pct={onah?.pct} now={now} tz={tz} span={span}
+              />
 
-                  {canHefsek && (
-                    <div style={{ padding: '14px 0' }} className="task-row-block">
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
-                        <p className="task-title">הפסק טהרה</p>
-                        {hefsekWin && <p className="task-sub">{fmtRange(hefsekWin.earliest, hefsekWin.latest, tz)}</p>}
+              <button className="hm-primary" onClick={() => openDay(todayHD)}>
+                <Icon name="drop" size={20} stroke={1.9} />
+                רישום ראייה
+              </button>
+              {!cycle?.latestSighting && (
+                <p className="hm-first">אחרי רישום הראייה הראשונה יופיעו כאן ימי הספירה, הבדיקות וחששות הווסת.</p>
+              )}
+
+              {(todayConcerns.length > 0 || mikvehOverdue) && (
+                <>
+                  <h3 className="hm-h">לשים לב היום</h3>
+                  <div className="hm-list">
+                    {mikvehOverdue && (
+                      <div className="hm-row">
+                        <span className="hm-mark" data-state="missed"><Icon name="alert" size={20} /></span>
+                        <span className="body"><span className="t">עברה ליל הטבילה</span><span className="s">טרם נרשמה טבילה</span></span>
                       </div>
-                      <button className="wide-action" data-tone="hefsek" disabled={busy} onClick={doHefsek}>
-                        <Icon name="check" size={20} stroke={2} />
-                        {effectivePhase === 'blocked' ? 'הפסק טהרה חדש' : 'אישור הפסק טהרה'}
-                      </button>
-                    </div>
-                  )}
+                    )}
+                    {todayConcerns.map((c) => (
+                      <div key={c.id} className="hm-row">
+                        <span className="hm-mark" data-onah={c.onah}>
+                          <Icon name={c.onah === 'night' ? 'moon' : c.onah === 'day' ? 'sun' : 'clock'} size={21} stroke={1.8} />
+                        </span>
+                        <span className="body">
+                          <span className="t">חשש {c.label}</span>
+                          {c.isKavua && <span className="s">וסת קבוע</span>}
+                        </span>
+                        <span className="hm-onah" data-onah={c.onah}>{ONAH_HE[c.onah]}</span>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
 
-                  {showPrep && (
-                    <button
-                      onClick={() => setChafifaOpen(true)}
-                      className="task-row"
-                      style={{ width: '100%', textAlign: 'start', justifyContent: 'space-between' }}
-                    >
-                      <span style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                        <span className="task-icon" data-state={chafifa.done === chafifa.total ? 'done' : 'open'}>
+              {hasTasks && (
+                <>
+                  <h3 className="hm-h">לביצוע היום</h3>
+                  <div className="hm-list">
+                    {bw && (
+                      <>
+                        <TaskRow
+                          icon="sunrise" title="בדיקת בוקר" state={morning}
+                          window={fmtRange(bw.morningStart, bw.morningEnd, tz)}
+                          onDo={() => doBedika('morning')} busy={busy}
+                        />
+                        <TaskRow
+                          icon="moon" title="בדיקת ערב" state={evening}
+                          window={fmtRange(bw.eveningStart, bw.eveningEnd, tz)}
+                          onDo={() => doBedika('evening')} busy={busy}
+                        />
+                      </>
+                    )}
+
+                    {canHefsek && (
+                      <div className="hm-block">
+                        <div className="head">
+                          <span className="hm-row-t" style={{ fontSize: 16.5, fontWeight: 500 }}>הפסק טהרה</span>
+                          {hefsekWin && <span style={{ fontSize: 13, color: 'var(--muted)' }}>{fmtRange(hefsekWin.earliest, hefsekWin.latest, tz)}</span>}
+                        </div>
+                        <button className="hm-wide" data-tone="hefsek" disabled={busy} onClick={() => setHefsekConfirm(true)}>
+                          <Icon name="check" size={20} stroke={2} />
+                          {effectivePhase === 'blocked' ? 'הפסק טהרה חדש' : 'אישור הפסק טהרה'}
+                        </button>
+                      </div>
+                    )}
+
+                    {showPrep && (
+                      <button className="hm-row" onClick={() => setChafifaOpen(true)}>
+                        <span className="hm-mark" data-state={chafifa.done === chafifa.total ? 'done' : undefined}>
                           <Icon name={chafifa.done === chafifa.total ? 'check' : 'list'} size={20} />
                         </span>
-                        <span>
-                          <span className="task-title" style={{ display: 'block' }}>רשימת הכנה לטבילה</span>
-                          <span className="task-sub" style={{ display: 'block' }}>{chafifa.done} מתוך {chafifa.total} סומנו</span>
+                        <span className="body">
+                          <span className="t">רשימת הכנה לטבילה</span>
+                          <span className="s">{chafifa.done} מתוך {chafifa.total} סומנו</span>
                         </span>
-                      </span>
-                      <Icon name="chevL" size={20} className="text-ink-mute" />
-                    </button>
-                  )}
+                        <Icon name="chevL" size={20} />
+                      </button>
+                    )}
 
-                  {mikvehDayReached && (
-                    <div style={{ padding: '14px 0' }}>
-                      {canMikveh ? (
-                        <button className="wide-action" data-tone="mikveh" disabled={busy} onClick={doMikveh}>
-                          <Icon name="wave" size={20} stroke={1.8} />
-                          הלכתי למקווה
-                        </button>
-                      ) : (
-                        <p className="hint">אישור הטבילה יהיה זמין הערב, משקיעה</p>
-                      )}
-                      <p className="fine">טבילה בליל הטבילה — יש לוודא אישור/בירור עם רב במקרה של ספק</p>
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
-          </>
-        )}
-      </div>
+                    {mikvehDayReached && (
+                      <div className="hm-block">
+                        {canMikveh ? (
+                          <button className="hm-wide" data-tone="mikveh" disabled={busy} onClick={doMikveh}>
+                            <Icon name="wave" size={20} stroke={1.8} />
+                            הלכתי למקווה
+                          </button>
+                        ) : (
+                          <p className="hm-hint">אישור הטבילה יהיה זמין הערב, משקיעה</p>
+                        )}
+                        <p className="hm-fine">טבילה בליל הטבילה — יש לוודא אישור/בירור עם רב במקרה של ספק</p>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+
+              {bw && cycle?.hefsekTahara && (
+                <>
+                  <h3 className="hm-h">ימי הבדיקה<small>יום {cleanNum} מתוך 7</small></h3>
+                  <BedikaPlan
+                    hefsekHD={cycle.hefsekTahara.hebrewDate} cleanDays={cycle.cleanDays ?? []}
+                    todayNum={cleanNum} todayMorning={morning} todayEvening={evening}
+                  />
+                  <div className="bp-legend">
+                    <span><i style={{ background: '#2b7a5a' }} />נעשתה</span>
+                    <span><i style={{ background: '#f0a63a' }} />פתוחה עכשיו</span>
+                    <span><i style={{ background: '#fbe9ec', border: '1px solid #a8213f' }} />הוחמצה</span>
+                    <span><i style={{ background: '#a8213f' }} />נמצא דם</span>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+        </div>
+      </main>
+
+      {hefsekConfirm && (
+        <div className="confirm-overlay" role="dialog" aria-modal="true" aria-label="אישור הפסק טהרה">
+          <div className="confirm-box">
+            <h3>לאשר הפסק טהרה?</h3>
+            <p>ההפסק יירשם עכשיו ({fmtTime(now, tz)}) ותתחיל ספירת שבעה הנקיים. אם לחצת בטעות, לחצי ״ביטול״.</p>
+            <div className="confirm-actions">
+              <button className="no" onClick={() => setHefsekConfirm(false)}>ביטול</button>
+              <button className="yes" disabled={busy} onClick={async () => { await doHefsek(); setHefsekConfirm(false) }}>כן, לאשר</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {chafifaOpen && <ChafifaSheet cycle={cycle} onRefresh={refresh} onClose={() => setChafifaOpen(false)} mikveh={mikvehInfo} />}
     </div>
   )
 }
 
-function Alert({ color, title, sub }) {
-  return (
-    <div className="alert-row">
-      <i style={{ background: color }} />
-      <div>
-        <p className="task-title" style={{ fontSize: 16 }}>{title}</p>
-        {sub && <p className="task-sub">{sub}</p>}
-      </div>
-    </div>
-  )
-}
-
-const STATE_TEXT = { done: 'נעשתה', later: 'עוד לא הגיע הזמן', missed: 'הוחמצה', open: '' }
+const STATE_TEXT = { done: 'נעשתה', later: 'עוד לא הגיע הזמן', missed: 'הוחמצה', open: 'אפשר עכשיו' }
 
 function TaskRow({ icon, title, state, window, onDo, busy }) {
   return (
-    <div className="task-row">
-      <span className="task-icon" data-state={state}>
+    <div className="hm-row">
+      <span className="hm-mark" data-state={state}>
         <Icon name={state === 'done' ? 'check' : state === 'missed' ? 'alert' : icon} size={20} />
       </span>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <p className="task-title" style={state === 'later' ? { color: 'var(--th-muted)' } : undefined}>{title}</p>
-        <p className="task-sub">{window}{STATE_TEXT[state] ? ` · ${STATE_TEXT[state]}` : ''}</p>
-      </div>
-      {state === 'open' && (
-        <button className="mini-action" onClick={onDo} disabled={busy}>נקייה</button>
-      )}
+      <span className="body">
+        <span className="t">{title}</span>
+        <span className="s">{window}, {STATE_TEXT[state]}</span>
+      </span>
+      {state === 'open' && <button className="hm-mini" onClick={onDo} disabled={busy}>נקייה</button>}
     </div>
   )
 }

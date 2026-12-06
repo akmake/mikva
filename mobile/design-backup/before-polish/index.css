@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    font-feature-settings: 'tnum' 1;
+    overscroll-behavior: none;
+    background-color: #ffffff;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:disabled { cursor: default; }
+  input, select { font: inherit; color: inherit; }
+  h1, h2, h3, p { margin: 0; }
+  ::selection { background: #24122f22; }
+}
+
+@layer components {
+  /* תווית קטנה מעל אזור — כמו כותרת-משנה בספר */
+  .eyebrow {
+    @apply text-micro font-semibold text-rose;
+  }
+  /* קו כפול דק לפתיחת פרקים */
+  .rule-double {
+    border-top: 1px solid #e9e4ed;
+    box-shadow: none;
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .scroll-clean::-webkit-scrollbar { display: none; }
+  .scroll-clean { scrollbar-width: none; }
+}
+
+/* ── MapLibre: פופאפ וכפתורים בסגנון האפליקציה ── */
+.maplibregl-popup-content {
+  background: #ffffff !important;
+  border: 1px solid #e9e4ed;
+  border-radius: 4px !important;
+  padding: 14px 14px 12px !important;
+  box-shadow: 0 10px 28px -10px rgba(59, 31, 47, 0.45) !important;
+  font-family: Heebo, system-ui, sans-serif;
+  color: #24122f;
+}
+.maplibregl-popup-tip { display: none; }
+.maplibregl-popup-close-button {
+  right: auto !important;
+  left: 4px;
+  top: 2px;
+  font-size: 20px;
+  color: #7d6e87;
+}
+.maplibregl-ctrl-group {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  border: 1px solid #e9e4ed;
+  background: #ffffff !important;
+}
+.maplibregl-ctrl-group button { border-color: #e9e4ed !important; }
+.maplibregl-ctrl-attrib { background: rgba(245, 239, 225, 0.8) !important; font-size: 10px; }

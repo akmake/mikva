@@ -112,3 +112,11 @@
 @media (prefers-reduced-motion: reduce) {
   .tahara-calendar *, .tahara-calendar *::before, .tahara-calendar *::after { animation: none !important; transition: none !important; }
 }
+
+/* נקודת חשש בצד של העונה (RTL: start = ימין = לילה, end = שמאל = יום) */
+.tahara-calendar .tc-day .mark.dot { inset-inline-end: auto; inset-inline-start: 4px; }
+.tahara-calendar .tc-day .mark.dot.day-side { inset-inline-start: auto; inset-inline-end: 4px; }
+
+/* חשש: החצי של העונה בכתום חזק, והאייקון (ירח/שמש) מודגש ומלא */
+.tahara-calendar .tc-day .halves svg.concern-ico { opacity: 1; stroke-width: 2.4; bottom: 4px; }
+.tahara-calendar .tc-day .mark.dot { width: 11px; height: 11px; background: #8f3d06 !important; box-shadow: 0 0 0 2px #fffdfb; }

@@ -1,0 +1,336 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { JewishCalendar } from 'kosher-zmanim'
+import { useApp } from '../AppState'
+import { cycleForDate, getDayStatus, PHASES } from '../lib/status'
+import { dayLabel, DAY_LETTERS, holidayLabel, monthLabel, toHebrewYear, WEEKDAY_SHORT } from '../lib/hebrewText'
+import { daysBetween, hebrewDateEquals, DOW_HE, ONAH_HE } from '../lib/hebrewCalendar'
+import { hebrewDayZmanim, onahNow } from '../lib/zmanimDay'
+import { TONES } from '../ui/tones'
+import Icon from '../ui/Icon'
+import Waterline from '../ui/Waterline'
+import { ChafifaSheet, useChafifa } from '../sheets/Chafifa'
+
+const JERUSALEM = { lat: 31.7767, lng: 35.2345, tz: 'Asia/Jerusalem' }
+const GREG_MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר']
+
+function nextMonth(year, month) {
+  const leap = JewishCalendar.isJewishLeapYear(year)
+  if (month === 6)  return { year: year + 1, month: 7 }
+  if (month === 12) return leap ? { year, month: 13 } : { year, month: 1 }
+  if (month === 13) return { year, month: 1 }
+  return { year, month: month + 1 }
+}
+function prevMonth(year, month) {
+  const leap = JewishCalendar.isJewishLeapYear(year)
+  if (month === 7) return { year: year - 1, month: 6 }
+  if (month === 1) return leap ? { year, month: 13 } : { year, month: 12 }
+  return { year, month: month - 1 }
+}
+
+const jcOf = (hd) => {
+  const jc = new JewishCalendar()
+  jc.setJewishDate(hd.year, hd.month, hd.day)
+  return jc
+}
+
+// תאים של חודש עברי בשורות של 7: null = ריק; אחרת { day, greg, gregMonth }
+function buildCells(year, month) {
+  const c = new JewishCalendar()
+  c.setJewishDate(year, month, 1)
+  const start = c.getDayOfWeek()
+  const total = c.getDaysInJewishMonth()
+  const cells = []
+  for (let i = 1; i < start; i++) cells.push(null)
+  for (let d = 1; d <= total; d++) {
+    const g = jcOf({ year, month, day: d }).getDate()
+    cells.push({ day: d, greg: g.day, gregMonth: g.month })
+  }
+  while (cells.length % 7) cells.push(null)
+  const weeks = []
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7))
+  return { weeks, total }
+}
+
+// "נובמבר – דצמבר 2026"
+function gregRange(year, month, total) {
+  const a = jcOf({ year, month, day: 1 }).getDate()
+  const b = jcOf({ year, month, day: total }).getDate()
+  if (a.year === b.year && a.month === b.month) return `${GREG_MONTHS[a.month - 1]} ${a.year}`
+  if (a.year === b.year) return `${GREG_MONTHS[a.month - 1]} – ${GREG_MONTHS[b.month - 1]} ${a.year}`
+  return `${GREG_MONTHS[a.month - 1]} ${a.year} – ${GREG_MONTHS[b.month - 1]} ${b.year}`
+}
+
+// מקרא: צבע (טון קיים) + אייקון + טקסט. n = חצי הלילה, d = חצי היום
+const LEGEND = [
+  { label: 'ראייה',      n: 'blood',       d: 'bloodMid',    icon: 'drop' },
+  { label: 'ימי המתנה',  n: 'bloodTint',   d: 'bloodWash' },
+  { label: 'הפסק טהרה',  n: 'bloodWash',   d: 'hefsek',      icon: 'clock' },
+  { label: 'שבעה נקיים', n: 'countTint',   d: 'countWash' },
+  { label: 'מקווה',      n: 'mikvehTint',  d: 'none',        icon: 'wave' },
+  { label: 'טהורה',      n: 'tahorTint',   d: 'tahorWash' },
+  { label: 'חשש בלילה',  n: 'concernTint', d: 'none',        icon: 'moon' },
+  { label: 'חשש ביום',   n: 'none',        d: 'concernTint', icon: 'sun' },
+  { label: 'חשש שעבר',   n: 'passedTint',  d: 'passedWash' },
+]
+
+// תיאור קצר של סוג היום (מהסיווג הקיים של getDayStatus, ללא חישוב חדש)
+const TYPE_LABEL = {
+  sighting: 'יום ראייה', waiting: 'ימי המתנה', hefsek: 'הפסק טהרה',
+  mikveh: 'טבילה', mikveh_planned: 'יום הטבילה המתוכנן',
+  concern: 'יום חשש ווסת', concern_passed: 'חשש שעבר', tahorah: 'טהורה', normal: 'יום רגיל',
+}
+function statusText(st) {
+  if (['clean', 'clean_7'].includes(st.type)) return { title: `יום נקי ${st.dayNum}`, sub: 'מתוך 7' }
+  if (st.type === 'clean_blocked') return { title: `יום ${st.dayNum}`, sub: 'הספירה נפסקה' }
+  return { title: TYPE_LABEL[st.type] ?? 'יום רגיל', sub: null }
+}
+const TYPE_ICON = {
+  sighting: 'drop', waiting: 'drop', hefsek: 'clock', clean: 'list', clean_7: 'list', clean_blocked: 'x',
+  mikveh: 'wave', mikveh_planned: 'wave', concern: 'alert', concern_passed: 'alert', tahorah: 'check', normal: 'calendar',
+}
+// צבע ריבוע הסטטוס בפרטי היום
+const TYPE_TONE = {
+  sighting: 'blood', waiting: 'bloodTint', hefsek: 'hefsek', clean: 'countTint', clean_7: 'countTint', clean_blocked: 'blood',
+  mikveh: 'mikveh', mikveh_planned: 'mikvehTint', concern: 'concernTint', concern_passed: 'passedTint', tahorah: 'tahorTint', normal: 'passedWash',
+}
+// סימן קטן בתא לפי סוג (בנוסף לצבע — כדי שלא להסתמך על צבע בלבד)
+const CELL_MARK = { sighting: 'drop', hefsek: 'clock', mikveh: 'wave', mikveh_planned: 'wave' }
+const WHITE_TEXT = ['blood', 'bloodMid', 'countDeep', 'mikveh']
+
+export default function Calendar() {
+  const {
+    cycles, sightings, vesetMap, dataLoaded, effectivePhase, location, now,
+    todayHD, openDay, openSettings, setViewMonth, refresh,
+  } = useApp()
+  const { lat, lng, tz } = location ?? JERUSALEM
+
+  const [disp, setDisp] = useState({ year: todayHD.year, month: todayHD.month })
+  const [sel, setSel] = useState(todayHD)
+  const touch = useRef(null)
+  const [prepOpen, setPrepOpen] = useState(false)
+  const isCurrent = disp.year === todayHD.year && disp.month === todayHD.month
+  const atToday = isCurrent && hebrewDateEquals(sel, todayHD)
+
+  // סדרת העונה הבינונית מתרחבת עד החודש הנצפה
+  useEffect(() => { setViewMonth({ year: disp.year, month: disp.month, day: 1 }) }, [disp, setViewMonth])
+  useEffect(() => () => setViewMonth(todayHD), [setViewMonth, todayHD])
+
+  const { weeks, total } = useMemo(() => buildCells(disp.year, disp.month), [disp])
+  const range = useMemo(() => gregRange(disp.year, disp.month, total), [disp, total])
+
+  // מחוג העכשיו בתא של היום, וצבע השמיים לפי העונה הנוכחית
+  const z = useMemo(() => hebrewDayZmanim(todayHD, lat, lng, tz), [todayHD, lat, lng, tz])
+  const onah = onahNow(z, now)
+
+  const phase = PHASES[effectivePhase] ?? PHASES.tahorah
+  const go = (fn) => setDisp((d) => fn(d.year, d.month))
+  const backToToday = () => { setDisp({ year: todayHD.year, month: todayHD.month }); setSel(todayHD) }
+
+  // החלקה על הלוח (כמו דפדוף בספר עברי): ימינה = החודש הבא, שמאלה = הקודם
+  const onTouchStart = (e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }
+  const onTouchEnd = (e) => {
+    const from = touch.current
+    touch.current = null
+    if (!from) return
+    const dx = e.changedTouches[0].clientX - from.x
+    const dy = e.changedTouches[0].clientY - from.y
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx > 0 ? nextMonth : prevMonth)
+  }
+
+  // ── פרטי היום הנבחר ──
+  const selJc = useMemo(() => jcOf(sel), [sel])
+  const selSt = dataLoaded ? getDayStatus(sel, sightings, cycles, vesetMap) : null
+  const selGreg = (() => {
+    const g = selJc.getDate()
+    return `${g.day} ב${GREG_MONTHS[g.month - 1]} ${g.year}`
+  })()
+  const selHoliday = holidayLabel(selJc)
+  const selText = selSt ? statusText(selSt) : null
+  const selConcerns = selSt ? [
+    ...selSt.nightConcerns.map((c) => ({ c, o: 'night' })),
+    ...selSt.dayConcerns.map((c) => ({ c, o: 'day' })),
+  ] : []
+  const selTone = selSt ? TONES[TYPE_TONE[selSt.type] ?? 'passedWash'] : null
+  // רשימת ההכנה לטבילה זמינה מהלוח בימי שבעה נקיים וביום הטבילה, עד שנרשמה טבילה
+  const selCycle = ['clean', 'clean_7', 'mikveh_planned'].includes(selSt?.type) ? cycleForDate(cycles, sel) : null
+  const prepCycle = selCycle && !selCycle.mikveDate?.actual ? selCycle : null
+  const prep = useChafifa(prepCycle, refresh)
+
+  return (
+    <div className="hm cl" data-sky={onah?.period === 'day' ? 'day' : 'night'}>
+      {/* ═══ השמיים: שם החודש והניווט ═══ */}
+      <section className="hm-sky">
+        <div className="hm-col">
+          <header className="hm-bar">
+            <div className="hm-brand"><b>לוח שנה</b><small>ב״ה</small></div>
+            <button className="hm-icon" onClick={openSettings} aria-label="הגדרות">
+              <Icon name="gear" size={22} stroke={1.5} />
+            </button>
+          </header>
+
+          <nav className="cl-month" aria-label="ניווט בין חודשים">
+            <button className="cl-step" onClick={() => go(prevMonth)} aria-label="החודש הקודם">
+              <Icon name="chevR" size={22} stroke={1.8} />
+            </button>
+            <div className="cl-title" aria-live="polite">
+              <h1>{monthLabel(disp.year, disp.month)}</h1>
+              <p><strong>{toHebrewYear(disp.year)}</strong><span>{range}</span></p>
+            </div>
+            <button className="cl-step" onClick={() => go(nextMonth)} aria-label="החודש הבא">
+              <Icon name="chevL" size={22} stroke={1.8} />
+            </button>
+          </nav>
+
+          <div className="cl-now">
+            <p>מצב כעת: <b>{phase.label}</b></p>
+            {!atToday && <button onClick={backToToday}>חזרה להיום</button>}
+          </div>
+        </div>
+        {/* קו המים — אותה שפה כמו במסך הבית */}
+        <Waterline />
+      </section>
+
+      {/* ═══ הגיליון: הלוח, היום הנבחר והמקרא ═══ */}
+      <main className="hm-sheet">
+        <div className="hm-col">
+          <section className="cl-board" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+            <div className="cl-week cl-heads" aria-hidden="true">
+              {WEEKDAY_SHORT.map((w) => <div key={w}>{w}</div>)}
+            </div>
+
+            {!dataLoaded ? (
+              <div style={{ height: 320, display: 'grid', placeItems: 'center' }}>
+                <span className="h-6 w-6 animate-spin rounded-full border-2 border-rule border-t-rose" />
+              </div>
+            ) : (
+              <div className="cl-grid" role="grid" aria-label={`${monthLabel(disp.year, disp.month)} ${toHebrewYear(disp.year)}`}>
+                {weeks.map((week, wi) => (
+                  <div key={wi} className="cl-week" role="row">
+                    {week.map((cell, i) => {
+                      if (!cell) return <div key={i} role="gridcell" aria-hidden="true" />
+                      const hd = { year: disp.year, month: disp.month, day: cell.day }
+                      const st = getDayStatus(hd, sightings, cycles, vesetMap)
+                      const today = hebrewDateEquals(hd, todayHD)
+                      const selected = hebrewDateEquals(hd, sel)
+                      const nT = TONES[st.nightTone], dT = TONES[st.dayTone]
+                      const white = WHITE_TEXT.includes(st.nightTone) && WHITE_TEXT.includes(st.dayTone)
+                      const mark = CELL_MARK[st.type]
+                      const nc = st.nightConcerns.length > 0, dc = st.dayConcerns.length > 0
+                      const label = `${DAY_LETTERS[cell.day]} ${monthLabel(disp.year, disp.month)}, ${cell.greg} · ${statusText(st).title}${nc ? ' · חשש בלילה' : ''}${dc ? ' · חשש ביום' : ''}${today ? ' · היום' : ''}`
+                      return (
+                        <button
+                          key={i}
+                          role="gridcell"
+                          aria-selected={selected}
+                          aria-label={label}
+                          // לחיצה ראשונה בוחרת את היום; לחיצה על יום שכבר נבחר פותחת את הפרטים והפעולות
+                          onClick={() => (selected ? openDay(hd) : setSel(hd))}
+                          className="cl-day"
+                          data-today={today}
+                          data-white={white}
+                        >
+                          {/* חצי לילה (ימין) | חצי יום (שמאל) */}
+                          <span className="cl-halves">
+                            <span style={{ background: nT.bg }} data-concern={nc}>
+                              <Icon name="moon" size={nc ? 13 : 10} stroke={nc ? 2.4 : 1.6} style={{ color: nT.fg }} />
+                              {today && onah?.period === 'night' && <i className="cl-needle" style={{ right: `${onah.pct}%` }} />}
+                            </span>
+                            <span style={{ background: dT.bg }} data-concern={dc}>
+                              <Icon name="sun" size={dc ? 13 : 10} stroke={dc ? 2.4 : 1.6} style={{ color: dT.fg }} />
+                              {today && onah?.period === 'day' && <i className="cl-needle" style={{ right: `${onah.pct}%` }} />}
+                            </span>
+                          </span>
+                          <span className="cl-heb">{DAY_LETTERS[cell.day]}</span>
+                          <span className="cl-greg">{cell.greg === 1 || cell.day === 1 ? `${cell.greg}.${cell.gregMonth}` : cell.greg}</span>
+                          {mark && <span className="cl-mark"><Icon name={mark} size={10} stroke={2.2} /></span>}
+                          {/* "עברה ליל הטבילה" מוצג רק לימים שכבר הגיעו, לא לעתיד */}
+                          {st.mikvehOverdue && daysBetween(hd, todayHD) >= 0 && <i className="cl-late" />}
+                        </button>
+                      )
+                    })}
+                  </div>
+                ))}
+              </div>
+            )}
+            <p className="cl-hint">בכל יום: חצי ימין הוא הלילה, חצי שמאל הוא היום</p>
+          </section>
+
+          <div className="cl-side">
+            {selSt && (
+              <section aria-live="polite">
+                <div className="cl-sel-head">
+                  <div>
+                    <h2>יום {DOW_HE[selJc.getDayOfWeek()]}, {dayLabel(sel.day)} {monthLabel(sel.year, sel.month)}</h2>
+                    <p>{selGreg}</p>
+                  </div>
+                  {selHoliday && <span className="cl-holiday">{selHoliday}</span>}
+                </div>
+
+                <div className="hm-list">
+                  <div className="hm-row">
+                    <span className="hm-mark" style={{ background: selTone.bg, color: selTone.fg }}>
+                      <Icon name={TYPE_ICON[selSt.type] ?? 'calendar'} size={20} stroke={1.9} />
+                    </span>
+                    <span className="body">
+                      <span className="t">{selText.title}</span>
+                      {selText.sub && <span className="s">{selText.sub}</span>}
+                    </span>
+                  </div>
+                  {selConcerns.map(({ c, o }) => (
+                    <div key={`${c.id}-${o}`} className="hm-row">
+                      <span className="hm-mark" data-onah={o}><Icon name={o === 'night' ? 'moon' : 'sun'} size={20} stroke={1.9} /></span>
+                      <span className="body"><span className="t">חשש {c.label ?? 'ווסת'}</span></span>
+                      <span className="hm-onah" data-onah={o}>{ONAH_HE[o]}</span>
+                    </div>
+                  ))}
+                  {selSt.mikvehOverdue && daysBetween(sel, todayHD) >= 0 && (
+                    <div className="hm-row">
+                      <span className="hm-mark" data-state="missed"><Icon name="alert" size={20} /></span>
+                      <span className="body"><span className="t">עברה ליל הטבילה</span><span className="s">טרם נרשמה טבילה</span></span>
+                    </div>
+                  )}
+                </div>
+
+                {prepCycle && (
+                  <button className="cl-prep" onClick={() => setPrepOpen(true)}>
+                    <span className="ico"><Icon name={prep.done === prep.total ? 'check' : 'list'} size={22} stroke={2} /></span>
+                    <span className="body">
+                      <b>רשימת הכנה לטבילה</b>
+                      <small>{prep.done} מתוך {prep.total} סומנו</small>
+                      <span className="ck-bar" style={{ display: 'block' }}><span style={{ width: `${(prep.done / prep.total) * 100}%` }} /></span>
+                    </span>
+                    <Icon name="chevL" size={20} />
+                  </button>
+                )}
+
+                <button className="cl-open" onClick={() => openDay(sel)}>פרטים ופעולות ליום זה</button>
+              </section>
+            )}
+
+            <section className="cl-key">
+              <h3 className="hm-h">מקרא</h3>
+              <div className="cl-legend">
+                {LEGEND.map((l) => (
+                  <div key={l.label}>
+                    <span className="cl-swatch">
+                      <span style={{ background: TONES[l.n].bg }} />
+                      <span style={{ background: TONES[l.d].bg }} />
+                      {l.icon && <Icon name={l.icon} size={13} stroke={2.2} style={{ color: l.n === 'blood' ? '#fff' : '#24122f' }} />}
+                    </span>
+                    {l.label}
+                  </div>
+                ))}
+                <div>
+                  <span className="cl-swatch dot"><i /></span>
+                  עברה ליל הטבילה
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      {prepOpen && prepCycle && <ChafifaSheet cycle={prepCycle} onRefresh={refresh} onClose={() => setPrepOpen(false)} />}
+    </div>
+  )
+}

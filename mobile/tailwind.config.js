@@ -1,5 +1,5 @@
 /** @type {import('tailwindcss').Config} */
-// מערכת העיצוב של האפליקציה: רקע ורוד-פודרה רך, דיו שזיף, ואקסנט שזיף-ורדרד.
+// מערכת העיצוב של האפליקציה: לבן, דיו חצילי, ואקסנט סגול דמדומים (כמו מסך הבית).
 // צבעי המצב ההלכתי (דם/הפסק/חשש/ספירה/טהרה/מקווה) נשארים נבדלים וברורים.
 // כל הערכים כאן — אין צבעי Tailwind גולמיים במסכים.
 export default {
@@ -8,38 +8,38 @@ export default {
     extend: {
       colors: {
         paper: {
-          DEFAULT: '#F8ECEC', // רקע האפליקציה (פודרה)
-          deep: '#F0DADD',
-          raised: '#FDF7F6', // כרטיסים/גיליונות
-          bright: '#FFFCFB',
+          DEFAULT: '#f6f4f8', // רקע
+          deep: '#ebe6f0',
+          raised: '#ffffff', // גיליונות
+          bright: '#ffffff',
         },
         ink: {
-          DEFAULT: '#3B1F2F', // שזיף עמוק
-          soft: '#6E4B5E',
-          mute: '#9B7F8E',
-          faint: '#CDB5BF',
+          DEFAULT: '#24122f',
+          soft: '#54445f',
+          mute: '#7d6e87',
+          faint: '#c4bacb',
         },
         rule: {
-          DEFAULT: '#EBD3D8', // קו שערה
-          strong: '#3B1F2F',
+          DEFAULT: '#e9e4ed',
+          strong: '#24122f',
         },
-        // אקסנט ראשי: שזיף-ורדרד (כפתורים, לשונית פעילה)
-        rose: { DEFAULT: '#93416A', deep: '#7A3358', tint: '#F0D2DE', wash: '#F8E3EB' },
+        // אקסנט ראשי: סגול דמדומים
+        rose: { DEFAULT: '#46336a', deep: '#35254f', tint: '#d9cfe8', wash: '#efeaf6' },
         night: {
           DEFAULT: '#2E1D3A', // לילה — חציל עמוק
           soft: '#42304F',
           text: '#F4E6EA',
         },
         // סמנטיים
-        blood:   { DEFAULT: '#A9303A', tint: '#EBC0C4', wash: '#F6D9DB' },
-        hefsek:  { DEFAULT: '#B98A22', tint: '#EDD9A0', wash: '#F6EBC7' },
-        concern: { DEFAULT: '#BC5A1E', tint: '#EFCBA9', wash: '#F6DFC8' },
-        count:   { DEFAULT: '#2C747A', tint: '#B8D8D6', wash: '#D8EAE6' },
-        tahor:   { DEFAULT: '#3B7A55', tint: '#BDDCC6', wash: '#DAEBDB' },
-        mikveh:  { DEFAULT: '#3A5F94', tint: '#C3D2E8', wash: '#DCE6F2' },
+        blood:   { DEFAULT: '#a8213f', tint: '#efc3d0', wash: '#f8e1e8' },
+        hefsek:  { DEFAULT: '#a8700a', tint: '#f9dc8c', wash: '#fdf1dc' },
+        concern: { DEFAULT: '#b85a0a', tint: '#fbc795', wash: '#fdead9' },
+        count:   { DEFAULT: '#177183', tint: '#a4dde7', wash: '#e3f4f6' },
+        tahor:   { DEFAULT: '#2b7a5a', tint: '#c2e5d1', wash: '#def1e6' },
+        mikveh:  { DEFAULT: '#136777', tint: '#a4dde7', wash: '#e3f4f6' },
       },
       fontFamily: {
-        serif: ['"Frank Ruhl Libre"', 'Georgia', 'serif'],
+        serif: ['Bellefair', '"Frank Ruhl Libre"', 'Georgia', 'serif'],
         sans: ['Heebo', 'system-ui', 'sans-serif'],
       },
       fontSize: {

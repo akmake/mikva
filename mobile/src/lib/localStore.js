@@ -126,7 +126,7 @@ export async function getSightings() {
 // פורט של POST /api/sightings — כולל השיוך הכרונולוגי (תיעוד-עבר) וכלל 7 הימים.
 export async function recordSighting(payload) {
   await load()
-  const { gregorianDatetime, hebrewDate, onah, sourceType, isOpenSource, lat, lng, notes } = payload
+  const { gregorianDatetime, hebrewDate, onah, sourceType, isOpenSource, lat, lng, notes, birthDate } = payload
 
   const sighting = {
     _id: genId(),
@@ -137,6 +137,8 @@ export async function recordSighting(payload) {
     isOpenSource: isOpenSource ?? false,
     hefsekTahara: undefined,
     lat, lng, notes,
+    // דם לידה — תאריך הלידה (כמו בשרת: נשמר רק כשהסוג הוא leida)
+    birthDate: (sourceType === 'leida' && birthDate) ? new Date(birthDate).toISOString() : undefined,
     createdAt: nowIso(),
   }
   _db.sightings.push(sighting)
@@ -239,6 +241,8 @@ export async function recordHefsek(payload) {
   cycle.hefsekTahara = { gregorianDatetime: new Date(gregorianDatetime).toISOString(), hebrewDate }
   cycle.phase = 'counting_7'
   cycle.cleanDays = []
+  // ספירה חדשה = הכנה חדשה: רשימת ההכנה לטבילה מתחילה ריקה
+  cycle.chafifaChecklist = {}
 
   // חותם את ההפסק על *הדם האחרון* של הנידה — ממנו נמדדת ההפלגה (שוע"ר) ועקירת V-24.
   const lastId = cycle.bleedings[cycle.bleedings.length - 1]
@@ -290,6 +294,8 @@ export async function recordMikveh(payload) {
   cycle.phase = 'tahorah'
   cycle.mikveDate = { ...cycle.mikveDate, actual: new Date(gregorianDatetime).toISOString() }
   cycle.status = 'completed'
+  // אחרי הטבילה רשימת ההכנה מתאפסת — בפעם הבאה מתחילים מחדש
+  cycle.chafifaChecklist = {}
   await save()
   return serialize(cycle)
 }

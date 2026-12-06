@@ -1,0 +1,54 @@
+/* ═══ התאמה לדפדפן: טאבלט ומחשב. בטלפון הכול נשאר כמו שהוא. ═══ */
+
+/* הגלים רחבים מהמסך כדי שיוכלו לזוז — חותכים אותם בגבולות השדה העליון */
+.hm-sky { overflow: hidden; }
+.jr-wrap { overflow: hidden; padding-top: 8px; margin-top: 2px; }
+.jr-calm { overflow: hidden; }
+
+/* ── טאבלט: המים נמשכים לכל רוחב המסך ── */
+@media (min-width: 600px) and (max-width: 999px) {
+  .hm-sky > .hm-col, .hm-sheet > .hm-col { width: min(100%, 620px); }
+  .jr-calm { width: 100vw; height: 170px; margin-inline: calc(50% - 50vw); }
+  .jr-legend, .hm-calm-fill { box-shadow: 0 0 0 100vmax var(--water-deep); clip-path: inset(0 -100vmax); }
+}
+
+/* ── מחשב ── */
+@media (min-width: 1000px) {
+  .app-frame { padding-right: 104px; } /* מקום לסרגל הצד (RTL: מימין) */
+
+  /* סרגל הניווט הופך לסרגל צד */
+  .tahara-nav, .tahara-nav.is-home {
+    top: 0; bottom: 0; right: 0; left: auto; transform: none; width: 104px; max-width: none;
+    flex-direction: column; justify-content: flex-start; gap: 8px; padding: 24px 10px;
+    border: 0; border-left: 1px solid #e9e4ed; border-radius: 0; background: #fff; box-shadow: none;
+  }
+  .tahara-nav a, .tahara-nav button, .tahara-nav.is-home a, .tahara-nav.is-home button { flex: none; min-height: 72px; border-radius: 14px; font-size: 13px; }
+  .tahara-nav a:not([aria-current='page']):hover, .tahara-nav button:hover { background: #f4f1f7; }
+
+  /* מסך הבית: שני טורים — השמיים והמדרגות מימין, הפעולות משמאל */
+  .hm { display: grid; grid-template-columns: clamp(440px, 42vw, 720px) minmax(0, 1fr); height: 100dvh; min-height: 560px; overflow: hidden; }
+  .hm-sky { display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; }
+  .hm-sky > .hm-col { display: flex; flex-direction: column; flex: 1 0 auto; width: 100%; padding-top: 20px; }
+  .hm-bar, .hm-date, .hm-state { padding-inline: 44px; }
+  .hm-date { padding-top: 28px; }
+  .hm-date h1 { font-size: clamp(58px, 5vw, 86px); }
+  .hm-date p, .hm-date p strong { font-size: 16px; }
+  .hm-time b { font-size: 48px; }
+  .hm-state { padding-top: 36px; }
+  .hm-state h2 { font-size: clamp(42px, 3.4vw, 58px); }
+  .hm-state p { font-size: 18px; }
+  .hm-flag { margin-top: 12px; }
+  .jr-wrap, .jr-calm { flex: none; margin-top: auto; }
+  .jr-calm { flex: none; height: clamp(150px, 28vh, 280px); }
+  .jr-legend { font-size: 14px; padding-bottom: 28px; }
+  .hm-calm-fill { padding: 8px 44px 40px; font-size: 16px; }
+  .hm-sheet { margin-top: 0; border-radius: 0; overflow-y: auto; }
+  .hm-sheet > .hm-col { width: min(100%, 660px); padding: 64px 48px; }
+  .hm-primary:hover { background: #961b37; }
+  button.hm-row:hover .t { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* גיליונות תחתונים הופכים לחלון במרכז */
+  .ui-sheet { justify-content: center; padding: 32px; }
+  .ui-sheet-panel { max-height: 86vh; border-radius: 20px; }
+  .ui-sheet-handle { visibility: hidden; }
+}

@@ -4,18 +4,18 @@ import Icon from './Icon'
 // ── כפתור ───────────────────────────────────────────────────────────────────
 // tone: ink | blood | mikveh | quiet (קו מתאר)
 const BTN = {
-  ink:    'bg-rose text-paper-bright shadow-lift active:bg-rose-deep',
-  blood:  'bg-blood text-paper-bright shadow-lift active:bg-[#8A262E]',
-  mikveh: 'bg-mikveh text-paper-bright active:bg-[#2D4C7A]',
-  count:  'bg-count text-paper-bright active:bg-[#225D62]',
-  hefsek: 'bg-[#D6A93A] text-[#3E2C05] active:bg-[#C49A30]',
-  quiet:  'border border-rose/40 bg-paper-bright text-rose active:bg-rose-wash',
+  ink:    'bg-rose text-paper-bright active:bg-rose-deep',
+  blood:  'bg-blood text-paper-bright active:bg-[#8b1a34]',
+  mikveh: 'bg-mikveh text-paper-bright active:bg-[#0f5461]',
+  count:  'bg-count text-paper-bright active:bg-[#115765]',
+  hefsek: 'bg-[#f0a63a] text-[#35200a] active:bg-[#dc9328]',
+  quiet:  'bg-paper text-rose active:bg-rose-wash',
 }
 export function Button({ tone = 'ink', icon, children, className = '', size = 'lg', ...rest }) {
   const h = size === 'lg' ? 'h-14 text-[17px]' : 'h-11 text-[15px]'
   return (
     <button
-      className={`flex w-full items-center justify-center gap-2.5 rounded-md font-semibold transition-colors disabled:opacity-40 ${h} ${BTN[tone]} ${className}`}
+      className={`flex w-full items-center justify-center gap-2.5 rounded font-bold transition-colors disabled:opacity-40 ${h} ${BTN[tone]} ${className}`}
       {...rest}
     >
       {icon && <Icon name={icon} size={size === 'lg' ? 20 : 18} stroke={1.8} />}
@@ -43,7 +43,7 @@ export function Toggle({ on, onChange, disabled }) {
       disabled={disabled}
       onClick={() => onChange(!on)}
       className={`relative h-[26px] w-[46px] shrink-0 rounded-full border transition-colors ${
-        on ? 'border-rose bg-rose' : 'border-ink-faint bg-paper-deep'
+        on ? 'border-rose bg-rose' : 'border-[#c6bbcd] bg-[#d9d1e0]'
       } ${disabled ? 'opacity-40' : ''}`}
     >
       <span
@@ -105,21 +105,21 @@ export function Sheet({ title, eyebrow, onClose, children, footer }) {
   }, [])
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end" dir="rtl">
+    <div className="ui-sheet fixed inset-0 z-50 flex flex-col justify-end" dir="rtl">
       <div className="absolute inset-0 bg-ink/50" onClick={onClose} />
-      <div className="relative mx-auto flex max-h-[92vh] w-full max-w-xl flex-col rounded-t-sheet bg-paper-raised shadow-sheet">
-        <div className="flex justify-center pb-1 pt-2.5">
+      <div className="ui-sheet-panel relative mx-auto flex max-h-[92vh] w-full max-w-xl flex-col rounded-t-sheet bg-paper-raised shadow-sheet">
+        <div className="ui-sheet-handle flex justify-center pb-1 pt-2.5">
           <span className="h-[3px] w-9 rounded-full bg-ink-faint" />
         </div>
         <div className="flex items-start justify-between px-5 pb-3 pt-2">
           <div>
             {eyebrow && <p className="eyebrow mb-1">{eyebrow}</p>}
-            <h2 className="font-serif text-[30px] font-medium leading-none text-ink">{title}</h2>
+            <h2 className="font-serif text-[34px] leading-none text-ink">{title}</h2>
           </div>
           <button
             onClick={onClose}
             aria-label="סגירה"
-            className="-me-2 flex h-10 w-10 items-center justify-center text-ink-soft"
+            className="-me-1 flex h-11 w-11 items-center justify-center rounded-sm bg-paper text-ink-soft"
           >
             <Icon name="x" size={22} />
           </button>
@@ -138,9 +138,12 @@ export function Sheet({ title, eyebrow, onClose, children, footer }) {
 // ── שורת אירוע בגיליון (פס צבעוני בצד + טקסט) ───────────────────────────────
 export function EventRow({ color, title, sub, right, muted }) {
   return (
-    <div className={`flex items-stretch gap-3 border-b border-rule py-3 last:border-b-0 ${muted ? 'opacity-55' : ''}`}>
-      <span className="w-[3px] shrink-0 rounded-full" style={{ background: color }} />
-      <div className="min-w-0 flex-1">
+    <div
+      className={`mb-2 flex min-h-[58px] items-stretch gap-3 rounded px-3 py-2.5 last:mb-0 ${muted ? 'opacity-55' : ''}`}
+      style={{ background: `color-mix(in srgb, ${color} 11%, #fff)` }}
+    >
+      <span className="w-[5px] shrink-0 rounded-full" style={{ background: color }} />
+      <div className="min-w-0 flex-1 self-center">
         <p className={`text-[16px] font-semibold leading-tight ${muted ? 'line-through' : ''}`}>{title}</p>
         {sub && <p className="mt-0.5 text-[13px] text-ink-soft">{sub}</p>}
       </div>

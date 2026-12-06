@@ -122,3 +122,54 @@
 .tahara-nav a[aria-current='page'] { background: #f8e2e8; color: #54223c; font-weight: 700; }
 .tahara-nav a:focus-visible, .tahara-nav button:focus-visible { outline: 3px solid #d7a75e; outline-offset: 2px; }
 
+
+/* ── עונה של חשש (לילה / יום) — תג ברור ── */
+.tahara-home .onah-pill { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #f6dfc8; color: #7a3a0e; }
+.tahara-home .onah-pill[data-onah='night'] { background: var(--th-night); color: #fff; }
+.tahara-home .onah-pill[data-onah='day'] { background: #fbeccb; color: #6e4d10; }
+
+/* ── ימי הבדיקה: 7 ימים, בוקר וערב לכל יום ── */
+.tahara-home .bedika-plan { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding: 14px 0 6px; }
+.tahara-home .bp-col { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0 8px; border-radius: 16px; border: 2px solid transparent; }
+.tahara-home .bp-col[data-today='true'] { border-color: var(--th-gold); background: #fffaf0; }
+.tahara-home .bp-dow { font-size: 11px; color: var(--th-muted); font-weight: 600; }
+.tahara-home .bp-day { font-family: 'Frank Ruhl Libre', serif; font-size: 18px; font-weight: 700; line-height: 1; color: var(--th-plum); }
+.tahara-home .bp-slot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid #e6d6da; color: #c9b4bb; background: #fff; }
+.tahara-home .bp-slot[data-state='done'] { background: var(--th-sage); border-color: var(--th-sage); color: #fff; }
+.tahara-home .bp-slot[data-state='stain'] { background: #a9303a; border-color: #a9303a; color: #fff; }
+.tahara-home .bp-slot[data-state='missed'] { border-color: #b3303c; color: #b3303c; background: #fdeff0; }
+.tahara-home .bp-slot[data-state='open'] { border-color: var(--th-rose); background: var(--th-rose-soft); color: var(--th-rose); box-shadow: 0 0 0 3px #ad365926; }
+.tahara-home .bp-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 6px 2px 2px; font-size: 11.5px; color: var(--th-muted); }
+.tahara-home .bp-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.tahara-home .bp-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+/* ── תזכורת בראש מסך הבית ── */
+.tahara-home .reminders { margin-top: 14px; display: grid; gap: 8px; }
+.tahara-home .reminder { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; background: #fffaf0; border: 1.5px solid #e9cf9c; box-shadow: 0 8px 22px #c9a16c26; }
+.tahara-home .reminder[data-tone='late'] { background: #fdeff0; border-color: #e8b2b8; box-shadow: 0 8px 22px #a9303a1f; }
+.tahara-home .reminder[data-tone='soon'] { background: var(--th-paper); border-color: var(--th-line); box-shadow: 0 6px 18px #4e213a0d; }
+.tahara-home .reminder .r-ico { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #9a6f1c; }
+.tahara-home .reminder[data-tone='late'] .r-ico { color: #b3303c; }
+.tahara-home .reminder[data-tone='soon'] .r-ico { color: var(--th-rose); }
+.tahara-home .reminder .r-body { flex: 1; min-width: 0; }
+.tahara-home .reminder .r-kicker { font-size: 11.5px; font-weight: 700; color: #9a6f1c; letter-spacing: .03em; }
+.tahara-home .reminder[data-tone='late'] .r-kicker { color: #b3303c; }
+.tahara-home .reminder[data-tone='soon'] .r-kicker { color: var(--th-rose); }
+.tahara-home .reminder .r-title { font-size: 16px; font-weight: 700; color: var(--th-plum); line-height: 1.2; margin-top: 1px; }
+.tahara-home .reminder .r-sub { font-size: 12.5px; color: var(--th-muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tahara-home .reminder .r-act { flex: none; min-height: 44px; padding: 0 16px; border-radius: 14px; background: var(--th-sage); color: #fff; font-weight: 700; font-size: 14px; }
+.tahara-home .reminder .r-act:disabled { opacity: .5; }
+
+/* תוויות עונת חשש חזקות יותר */
+.tahara-home .onah-pill[data-onah='day'] { background: #f2a65e; color: #4a2005; }
+.tahara-home .onah-pill[data-onah='full_day'] { background: #f2a65e; color: #4a2005; }
+
+/* חלון אישור לפני רישום הפסק טהרה */
+.tahara-home .confirm-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(48, 32, 63, .55); }
+.tahara-home .confirm-box { width: min(100%, 360px); background: var(--th-paper); border-radius: 26px; padding: 22px 20px 18px; box-shadow: 0 24px 60px #30203f66; text-align: center; }
+.tahara-home .confirm-box h3 { font-family: 'Frank Ruhl Libre', serif; font-size: 24px; font-weight: 700; color: var(--th-plum); line-height: 1.15; }
+.tahara-home .confirm-box p { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--th-muted); }
+.tahara-home .confirm-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 18px; }
+.tahara-home .confirm-actions button { min-height: 50px; border-radius: 16px; font-weight: 700; font-size: 15px; }
+.tahara-home .confirm-actions .no { background: var(--th-paper); border: 1px solid var(--th-line); color: var(--th-plum); }
+.tahara-home .confirm-actions .yes { background: linear-gradient(115deg, #b0852f, #d6a93a); color: #3f2b08; }

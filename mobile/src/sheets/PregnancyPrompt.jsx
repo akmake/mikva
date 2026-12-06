@@ -24,9 +24,8 @@ export default function PregnancyPrompt({ cycle, onRefresh, onClose }) {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center px-5" dir="rtl">
       <div className="absolute inset-0 bg-ink/60" />
-      <div className="relative w-full max-w-sm rounded-lg border border-rule bg-paper-raised p-6 shadow-lift">
-        <p className="eyebrow mb-2">שאלה אחת</p>
-        <h2 className="font-serif text-[30px] font-medium leading-tight">האם את בהריון?</h2>
+      <div className="relative w-full max-w-sm rounded-lg bg-paper-raised p-6">
+        <h2 className="font-serif text-[34px] leading-tight">האם את בהריון?</h2>
         <p className="mb-6 mt-3 text-[15px] leading-relaxed text-ink-soft">
           עברו <span className="tabular font-semibold text-ink">{days}</span> ימים מהראייה האחרונה ללא ראייה חדשה.
           אם את בהריון, לאחר שלושה חודשים נפסיק להציג חששות ווסת (מצב מסולקת דמים).
