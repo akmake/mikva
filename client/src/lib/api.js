@@ -1,4 +1,6 @@
-const BASE = 'http://localhost:5001/api'
+// כתובת יחסית — בפיתוח Vite מבצע proxy של /api אל השרת (vite.config.js),
+// כך שאין בעיות CORS ואין צורך בפורט קשיח. בפרודקשן מוגש מאותו origin.
+const BASE = '/api'
 
 async function request(path, options = {}) {
   const res = await fetch(`${BASE}${path}`, {

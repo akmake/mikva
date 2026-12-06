@@ -15,7 +15,7 @@ router.get('/', async (_req, res) => {
 
 router.post('/', async (req, res) => {
   try {
-    const { gregorianDatetime, hebrewDate, onah, sourceType, isOpenSource, lat, lng, notes } = req.body
+    const { gregorianDatetime, hebrewDate, onah, sourceType, isOpenSource, lat, lng, notes, birthDate, babyGender } = req.body
 
     const sighting = await Sighting.create({
       gregorianDatetime: new Date(gregorianDatetime),
@@ -23,6 +23,9 @@ router.post('/', async (req, res) => {
       onah,
       sourceType: sourceType ?? 'veset',
       isOpenSource: isOpenSource ?? false,
+      // דם לידה בלבד — תאריך לידה ומין הילוד (מתעלמים כשהסוג אינו 'leida')
+      birthDate: sourceType === 'leida' && birthDate ? new Date(birthDate) : undefined,
+      babyGender: sourceType === 'leida' ? babyGender : undefined,
       lat, lng, notes,
     })
 

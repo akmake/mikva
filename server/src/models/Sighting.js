@@ -17,6 +17,10 @@ const sightingSchema = new mongoose.Schema(
       default: 'veset',
     },
     isOpenSource: { type: Boolean, default: false },
+    // דם לידה (sourceType = 'leida') — תאריך הלידה ומין הילוד.
+    // נשמרים לתיעוד ולהצגה; מין הילוד רלוונטי למנהגי ימי טוהר/טומאה של יולדת.
+    birthDate: { type: Date, default: undefined },
+    babyGender: { type: String, enum: ['male', 'female'], default: undefined },
     // תאריך הפסק הטהרה של המחזור שראייה זו פתחה (סוף הדימום).
     // משמש לחישוב שוע"ר (סוף→תחילה) ולעקירת המשך-ראייה בווסת החודש (V-24).
     hefsekTahara: { type: hebrewDateSchema, default: undefined },

@@ -22,7 +22,7 @@ import {
   shouldAskPregnancy,
 } from './Dashboard'
 import { evaluateCleanDays } from '../lib/cleanDaysEngine'
-import { hebrewDateEquals } from '../lib/hebrewCalendar'
+import { hebrewDateEquals, ONAH_HE } from '../lib/hebrewCalendar'
 import { daysUntilHefsekAllowed, currentCleanDayNumber } from '../lib/cycleCalculator'
 
 // ── Hebrew helpers ────────────────────────────────────────────────────────────
@@ -399,7 +399,7 @@ export default function HebrewCalendarPage() {
               </p>
               {todayConcerns.length > 0 && (
                 <p className="truncate text-xs font-semibold text-orange-600">
-                  חשש {todayConcerns[0].label}{todayConcerns.length > 1 ? ` (+${todayConcerns.length - 1})` : ''}
+                  חשש {todayConcerns[0].label} · {ONAH_HE[todayConcerns[0].onah]}{todayConcerns.length > 1 ? ` (+${todayConcerns.length - 1})` : ''}
                 </p>
               )}
             </div>
@@ -463,11 +463,12 @@ export default function HebrewCalendarPage() {
               const isNormal    = !colors || colors.type === 'normal'
               const nightColor  = isNormal ? 'bg-indigo-100' : (colors?.nightColor ?? 'bg-transparent')
               const dayColor    = isNormal ? 'bg-amber-50'   : (colors?.dayColor   ?? 'bg-transparent')
-              const hasConcern    = (colors?.nightConcerns?.length ?? 0) > 0
-                                 || (colors?.dayConcerns?.length   ?? 0) > 0
-              const hasPassed     = !hasConcern && (
-                                    (colors?.nightPassed?.length ?? 0) > 0
-                                 || (colors?.dayPassed?.length   ?? 0) > 0)
+              // חשש פר-עונה — כדי לסמן את הנקודה בחצי הנכון (לילה=ימין, יום=שמאל)
+              // כך שהעונה שבה חוששים נקראת ישירות מהלוח בלי לפתוח את היום.
+              const nightConcern  = (colors?.nightConcerns?.length ?? 0) > 0
+              const dayConcern    = (colors?.dayConcerns?.length   ?? 0) > 0
+              const nightPassedDot = !nightConcern && (colors?.nightPassed?.length ?? 0) > 0
+              const dayPassedDot   = !dayConcern   && (colors?.dayPassed?.length   ?? 0) > 0
 
               return (
                 <button
@@ -512,10 +513,17 @@ export default function HebrewCalendarPage() {
                     {DAY_LETTERS[day]}
                   </span>
 
-                  {hasConcern && (
-                    <span className="absolute bottom-1.5 left-1.5 h-1.5 w-1.5 rounded-full bg-orange-400" />
+                  {/* נקודת חשש בחצי הלילה (ימין) / היום (שמאל) */}
+                  {nightConcern && (
+                    <span className="absolute bottom-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-orange-400" title="חשש בעונת הלילה" />
                   )}
-                  {hasPassed && (
+                  {dayConcern && (
+                    <span className="absolute bottom-1.5 left-1.5 h-1.5 w-1.5 rounded-full bg-orange-400" title="חשש בעונת היום" />
+                  )}
+                  {nightPassedDot && (
+                    <span className="absolute bottom-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-gray-400" />
+                  )}
+                  {dayPassedDot && (
                     <span className="absolute bottom-1.5 left-1.5 h-1.5 w-1.5 rounded-full bg-gray-400" />
                   )}
                   {(activeNight || activeDay) && (

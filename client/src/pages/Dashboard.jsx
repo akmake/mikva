@@ -372,7 +372,11 @@ export function DaySheet({ hd, cellColors, cycle, cleanState, sightings, vesetCo
   const [view, setView]         = useState('main')
   const [timeInput, setTimeInput] = useState('')
   const [sourceType, setSourceType] = useState(SOURCE_TYPE.VESET)
+  const [birthDate, setBirthDate] = useState('')   // דם לידה — תאריך הלידה
+  const [babyGender, setBabyGender] = useState('') // דם לידה — מין הילוד
   const [loading, setLoading]   = useState(false)
+
+  const isLeida = sourceType === SOURCE_TYPE.LEIDA
 
   const tz  = location?.tz ?? 'Asia/Jerusalem'
   const lat = location?.lat ?? 31.7683
@@ -475,12 +479,15 @@ export function DaySheet({ hd, cellColors, cycle, cleanState, sightings, vesetCo
         hebrewDate: hd,
         onah: computedOnah,
         sourceType,
+        ...(isLeida ? { birthDate: birthDate || null, babyGender: babyGender || null } : {}),
         lat, lng,
       })
       await onRefresh()
       setView('main')
       setTimeInput('')
       setSourceType(SOURCE_TYPE.VESET)
+      setBirthDate('')
+      setBabyGender('')
     } catch (e) { alert(e.message) }
     finally { setLoading(false) }
   }
@@ -584,8 +591,15 @@ export function DaySheet({ hd, cellColors, cycle, cleanState, sightings, vesetCo
             <div key={i} className="flex items-center gap-3 bg-rose-50 border border-rose-100 rounded-2xl px-4 py-3 mb-2">
               <div className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
               <div className="flex-1 min-w-0">
-                <p className="text-rose-700 font-semibold">ראיה</p>
+                <p className="text-rose-700 font-semibold">{SOURCE_LABEL[s.sourceType] ?? 'ראיה'}</p>
                 <p className="text-rose-400 text-sm">{ONAH_HE[s.onah]}</p>
+                {s.sourceType === 'leida' && (s.birthDate || s.babyGender) && (
+                  <p className="mt-0.5 text-xs text-rose-400">
+                    {s.birthDate ? `לידה: ${new Date(s.birthDate).toLocaleDateString('he-IL')}` : ''}
+                    {s.birthDate && s.babyGender ? ' · ' : ''}
+                    {s.babyGender ? (s.babyGender === 'male' ? 'זכר' : 'נקבה') : ''}
+                  </p>
+                )}
               </div>
               <button
                 onClick={() => doDeleteSighting(s._id)}
@@ -736,6 +750,37 @@ export function DaySheet({ hd, cellColors, cycle, cleanState, sightings, vesetCo
                 רק ראיה ובדיקה נכנסות לחישוב הווסתות · שאר הסוגים מטמאים בלבד
               </p>
 
+              {/* ── דם לידה — תאריך הלידה ומין הילוד ── */}
+              {isLeida && (
+                <div className="mb-5 rounded-2xl border border-rose-100 bg-rose-50/60 p-4">
+                  <p className="mb-3 text-xs font-semibold text-rose-800">פרטי הלידה</p>
+                  <label htmlFor="birth-date" className="mb-1.5 block text-xs font-medium text-stone-600">תאריך הלידה</label>
+                  <input
+                    id="birth-date"
+                    type="date"
+                    value={birthDate}
+                    onChange={e => setBirthDate(e.target.value)}
+                    className="mb-4 w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-center font-mono text-base text-stone-900 outline-none transition focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10"
+                    style={{ direction: 'ltr' }}
+                  />
+                  <p className="mb-1.5 text-xs font-medium text-stone-600">מין הילוד</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[{ v: 'male', l: 'זכר' }, { v: 'female', l: 'נקבה' }].map(({ v, l }) => (
+                      <button
+                        key={v}
+                        type="button"
+                        onClick={() => setBabyGender(babyGender === v ? '' : v)}
+                        className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition ${
+                          babyGender === v
+                            ? 'border-rose-600 bg-rose-100 text-rose-800'
+                            : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300'
+                        }`}
+                      >{l}</button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <label htmlFor="sighting-time" className="mb-2 block text-xs font-semibold text-stone-700">שעת הראייה</label>
 
               {/* Time input */}
@@ -769,11 +814,11 @@ export function DaySheet({ hd, cellColors, cycle, cleanState, sightings, vesetCo
               )}
 
               <div className="flex gap-2 border-t border-stone-200 pt-4">
-                <button onClick={() => { setView('main'); setTimeInput(''); setSourceType(SOURCE_TYPE.VESET) }}
+                <button onClick={() => { setView('main'); setTimeInput(''); setSourceType(SOURCE_TYPE.VESET); setBirthDate(''); setBabyGender('') }}
                   className="flex-1 rounded-xl border border-stone-200 bg-white py-3 text-sm font-medium text-stone-600 transition hover:border-stone-300 hover:bg-stone-50">
                   ביטול
                 </button>
-                <button onClick={doRecordSighting} disabled={loading || !timeInput || !computedOnah}
+                <button onClick={doRecordSighting} disabled={loading || !timeInput || !computedOnah || (isLeida && !birthDate)}
                   className="flex-1 rounded-xl bg-rose-700 py-3 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(190,18,60,0.18)] transition hover:-translate-y-0.5 hover:bg-rose-800 hover:shadow-[0_10px_26px_rgba(190,18,60,0.24)] disabled:translate-y-0 disabled:opacity-40">
                   {loading ? 'שומר…' : 'שמירת עדכון'}
                 </button>
@@ -1261,7 +1306,7 @@ export default function Dashboard() {
                     <span className="text-sm font-semibold text-orange-700">
                       חשש {c.label}{c.isKavua ? ' (קבוע)' : ''}
                     </span>
-                    <span className="text-sm text-orange-400">· {ONAH_HE[c.onah]}</span>
+                    <span className="text-sm font-semibold text-orange-500">· {ONAH_HE[c.onah]}</span>
                   </div>
                 ))}
               </div>
