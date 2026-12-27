@@ -2,9 +2,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { JewishCalendar } from 'kosher-zmanim'
 import { useMikvaEngine } from './lib/useMikvaEngine'
 import { useLocation, useNow } from './lib/useEnv'
+import { useReminderSync } from './lib/useReminderSync'
 import { shouldAskPregnancy, cycleForDate, effectivePhaseFor, getDayStatus } from './lib/status'
 import { evaluateCleanDays } from './lib/cleanDaysEngine'
 import { daysBetween } from './lib/hebrewCalendar'
+import { isAbroad } from './lib/region'
+import StatsSheet from './sheets/StatsSheet'
 import DaySheet from './sheets/DaySheet'
 import SettingsSheet from './sheets/SettingsSheet'
 import PregnancyPrompt from './sheets/PregnancyPrompt'
@@ -25,9 +28,12 @@ export function AppProvider({ children }) {
   const engine = useMikvaEngine(viewHD)
   const location = useLocation()
   const now = useNow(1000)
+  const abroad = isAbroad(engine.cycle?.region, location)
+  useReminderSync(engine, location, abroad)
 
   const [dayHD, setDayHD] = useState(null)         // היום שנפתח ב-DaySheet
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [statsOpen, setStatsOpen] = useState(false)
   const [pregOpen, setPregOpen] = useState(false)
   const pregAsked = useRef(false)
 
@@ -52,6 +58,7 @@ export function AppProvider({ children }) {
   const value = {
     ...engine, location, now, todayCal, todayHD,
     openDay: setDayHD, openSettings: () => setSettingsOpen(true), setViewMonth,
+    abroad, openStats: () => setStatsOpen(true),
   }
 
   // נתוני DaySheet לתאריך הנבחר
@@ -72,14 +79,20 @@ export function AppProvider({ children }) {
           sightings={engine.sightings}
           vesetConcerns={engine.vesetConcerns}
           location={location}
+          abroad={abroad}
           phase={dayPhase}
           onClose={() => setDayHD(null)}
           onRefresh={engine.refresh}
         />
       )}
       {settingsOpen && (
-        <SettingsSheet cycle={engine.cycle} onClose={() => setSettingsOpen(false)} onRefresh={engine.refresh} />
+        <SettingsSheet
+          cycle={engine.cycle} abroad={abroad} location={location} onRefresh={engine.refresh}
+          onClose={() => setSettingsOpen(false)}
+          onStats={() => { setSettingsOpen(false); setStatsOpen(true) }}
+        />
       )}
+      {statsOpen && <StatsSheet cycles={engine.cycles} onClose={() => setStatsOpen(false)} />}
       {pregOpen && (
         <PregnancyPrompt cycle={engine.cycle} onRefresh={engine.refresh} onClose={() => setPregOpen(false)} />
       )}

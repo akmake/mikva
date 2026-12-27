@@ -14,7 +14,7 @@
   position: relative;
   isolation: isolate;
   overflow-x: clip;
-  font-family: 'Heebo', 'Assistant', sans-serif;
+  font-family: var(--body);
   direction: rtl;
   color: var(--th-ink);
   background: radial-gradient(circle at 20% 8%, #f9e9e8 0, transparent 40%), var(--th-bg);
@@ -34,7 +34,7 @@
 .tahara-home .home-brand { text-align: center; }
 .tahara-home .home-brand svg.lotus { display: block; margin: 0 auto 2px; }
 .tahara-home .home-brand h1 {
-  font-family: 'Frank Ruhl Libre', serif; font-size: 52px; font-weight: 700; line-height: 1;
+  font-family: var(--display); font-size: 52px; font-weight: 700; line-height: 1;
   color: var(--th-plum); letter-spacing: -0.02em;
 }
 .tahara-home .home-brand .tagline { margin-top: 5px; font-size: 13.5px; color: var(--th-muted); letter-spacing: .04em; }
@@ -58,10 +58,10 @@
 .tahara-home .status-badge { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; border: 3px solid #fffdfb; box-shadow: 0 6px 14px #4e213a30; }
 .tahara-home .status-body { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 24px; }
 .tahara-home .status-body .kicker { font-size: 12.5px; color: var(--th-muted); }
-.tahara-home .status-body strong { font-family: 'Frank Ruhl Libre', serif; font-size: 30px; font-weight: 700; line-height: 1.05; color: var(--th-plum); margin-top: 2px; }
-.tahara-home .status-body .count { margin-top: 5px; color: var(--th-rose); font-family: 'Frank Ruhl Libre', serif; line-height: 1; }
+.tahara-home .status-body strong { font-family: var(--display); font-size: 30px; font-weight: 700; line-height: 1.05; color: var(--th-plum); margin-top: 2px; }
+.tahara-home .status-body .count { margin-top: 5px; color: var(--th-rose); font-family: var(--display); line-height: 1; }
 .tahara-home .status-body .count b { font-size: 40px; font-weight: 700; }
-.tahara-home .status-body .count span { font-size: 15px; color: var(--th-muted); margin-inline-start: 6px; font-family: 'Heebo', sans-serif; }
+.tahara-home .status-body .count span { font-size: 15px; color: var(--th-muted); margin-inline-start: 6px; font-family: var(--body); }
 .tahara-home .status-body .note { margin-top: 5px; font-size: 12px; line-height: 1.25; color: var(--th-muted); }
 
 /* ── יום/לילה ── */
@@ -133,7 +133,7 @@
 .tahara-home .bp-col { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0 8px; border-radius: 16px; border: 2px solid transparent; }
 .tahara-home .bp-col[data-today='true'] { border-color: var(--th-gold); background: #fffaf0; }
 .tahara-home .bp-dow { font-size: 11px; color: var(--th-muted); font-weight: 600; }
-.tahara-home .bp-day { font-family: 'Frank Ruhl Libre', serif; font-size: 18px; font-weight: 700; line-height: 1; color: var(--th-plum); }
+.tahara-home .bp-day { font-family: var(--display); font-size: 18px; font-weight: 700; line-height: 1; color: var(--th-plum); }
 .tahara-home .bp-slot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid #e6d6da; color: #c9b4bb; background: #fff; }
 .tahara-home .bp-slot[data-state='done'] { background: var(--th-sage); border-color: var(--th-sage); color: #fff; }
 .tahara-home .bp-slot[data-state='stain'] { background: #a9303a; border-color: #a9303a; color: #fff; }
@@ -167,7 +167,7 @@
 /* חלון אישור לפני רישום הפסק טהרה */
 .tahara-home .confirm-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(48, 32, 63, .55); }
 .tahara-home .confirm-box { width: min(100%, 360px); background: var(--th-paper); border-radius: 26px; padding: 22px 20px 18px; box-shadow: 0 24px 60px #30203f66; text-align: center; }
-.tahara-home .confirm-box h3 { font-family: 'Frank Ruhl Libre', serif; font-size: 24px; font-weight: 700; color: var(--th-plum); line-height: 1.15; }
+.tahara-home .confirm-box h3 { font-family: var(--display); font-size: 24px; font-weight: 700; color: var(--th-plum); line-height: 1.15; }
 .tahara-home .confirm-box p { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--th-muted); }
 .tahara-home .confirm-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 18px; }
 .tahara-home .confirm-actions button { min-height: 50px; border-radius: 16px; font-weight: 700; font-size: 15px; }

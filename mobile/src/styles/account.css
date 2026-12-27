@@ -1,0 +1,35 @@
+/* מסכי החשבון והמנוי */
+.ac { min-height: 100dvh; background: #fff; color: #24122f; }
+.ac-wait { display: grid; place-items: center; background: #46336a; color: #fff; }
+.ac-sky { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: calc(env(safe-area-inset-top) + 28px) 20px 0; background: linear-gradient(#3b2c5f, #46336a 55%, #7a5688); color: #fff; text-align: center; }
+.ac-sky .stars { z-index: -1; }
+.ac-sky h1 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.2; }
+.ac-sky > p { font-size: 14px; color: #e9def2; }
+.ac-sky .cl-water { align-self: stretch; width: calc(100% + 40px); margin-inline: -20px; margin-top: 14px; }
+.ac-body { width: 100%; max-width: 420px; margin: 0 auto; padding: 18px 22px calc(env(safe-area-inset-bottom) + 28px); }
+.ac-body h2 { margin-bottom: 12px; font-family: var(--display); font-weight: 400; font-size: 26px; }
+.ac label { display: block; margin-bottom: 12px; font-size: 13px; font-weight: 700; }
+.ac input, .ac-delete input { display: block; width: 100%; height: 48px; margin-top: 4px; padding: 0 12px; border: 1px solid #c9bfd4; border-radius: 12px; background: #fff; font-size: 16px; }
+.ac-btn { display: block; width: 100%; min-height: 52px; margin-top: 10px; border-radius: 14px; background: #a8213f; color: #fff; font-size: 16px; font-weight: 700; }
+.ac-btn:disabled { opacity: .5; }
+.ac-btn-quiet { background: #f4f1f7; color: #46336a; }
+.ac-btn-danger { background: #7d1730; }
+.ac-link { display: block; width: 100%; min-height: 44px; font-size: 14px; font-weight: 700; color: #46336a; text-decoration: underline; text-underline-offset: 3px; }
+.ac-danger { color: #a8213f; }
+.ac-error { margin: 6px 0; font-size: 14px; font-weight: 600; color: #a8213f; }
+.ac-note { margin: 6px 0; font-size: 14px; color: #4a3b55; }
+.ac-small { margin-top: 14px; font-size: 12.5px; line-height: 1.6; color: #6b5f74; }
+.ac-legal { display: flex; justify-content: center; gap: 18px; margin-top: 12px; font-size: 13px; text-decoration: underline; }
+.ac-plans { display: grid; gap: 10px; }
+.ac-plans button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 76px; padding: 12px 16px; border: 2px solid #e2dbe8; border-radius: 16px; text-align: start; }
+.ac-plans button[aria-checked='true'] { border-color: #46336a; background: #f4f1f7; }
+.ac-plans span { font-size: 16px; font-weight: 700; }
+.ac-plans em { display: inline-block; margin-inline-start: 8px; padding: 2px 8px; border-radius: 999px; background: #f0a63a; color: #35200a; font-style: normal; font-size: 12px; }
+.ac-plans b { font-size: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ac-plans small { font-size: 13px; font-weight: 500; color: #6b5f74; }
+.ac-foot { margin-top: 18px; padding-top: 12px; border-top: 1px solid #ece7f0; text-align: center; font-size: 13px; color: #6b5f74; }
+.ac-delete { padding: 14px; margin-top: 6px; border-radius: 14px; background: #fbe9ec; color: #24122f; font-size: 13.5px; line-height: 1.55; text-align: start; }
+.ac-delete p { margin-bottom: 10px; }
+.ac-delete a { text-decoration: underline; }
+.ac-sky .stars svg:nth-of-type(2) { display: none; } /* נופל על שורת המשנה */
+.ac-manage { display: flex; align-items: center; justify-content: center; background: #fff; color: #46336a; }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- מה שנראה מאחורי פסי המערכת (Android 15+): שזיף מאחורי שורת השעה, לבן מאחורי כפתורי הניווט -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="#FFFFFF" /></item>
+    <item android:height="96dp" android:gravity="top|fill_horizontal">
+        <shape><solid android:color="#3B2C5F" /></shape>
+    </item>
+</layer-list>

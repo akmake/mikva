@@ -1,0 +1,33 @@
+/* ═══ טיפוגרפיה — שכבה אחרונה, מאחדת את כל המסכים ═══
+   כותרות ומספרים גדולים ב-Bona Nova, טקסט ב-Rubik — כמו באפליקציית "הלוח היהודי".
+   הקבצים מוטמעים ב-src/fonts (רישיון OFL). אותם גופנים גם בווידג׳ט. */
+@font-face { font-family: 'Bona Nova'; font-weight: 100 900; font-display: swap; src: url('../fonts/bona_nova_bold.ttf') format('truetype'); }
+@font-face { font-family: 'Rubik'; font-weight: 100 500; font-display: swap; src: url('../fonts/rubik_regular.ttf') format('truetype'); }
+@font-face { font-family: 'Rubik'; font-weight: 600 900; font-display: swap; src: url('../fonts/rubik_semibold.ttf') format('truetype'); }
+:root { --display: 'Bona Nova', serif; --body: 'Rubik', system-ui, sans-serif; }
+/* lnum: ספרות אחידות בגובהן (ברירת המחדל של Bona Nova היא ספרות "ישנות") */
+html { font-synthesis: none; font-feature-settings: 'lnum' 1; }
+button, input, select, textarea { font-feature-settings: inherit; }
+body { text-rendering: optimizeLegibility; font-kerning: normal; }
+
+/* כותרות קטע: אותה כותרת בכל מקום — בית, לוח, כרטיס מקווה, צ׳ק ליסט והגדרות */
+.hm .hm-h,
+.mk-card h3,
+.ck-group h3,
+.sec-h {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 1.15;
+  letter-spacing: .005em;
+  color: #46336a;
+}
+.hm .hm-h small { font-family: var(--body); letter-spacing: 0; }
+
+/* מספרים ושעות ב-Rubik, כמו ב"הלוח היהודי" (Bona Nova שמור לכותרות בעברית) */
+.hm-time b { font-family: var(--body); font-weight: 600; font-size: 38px; letter-spacing: -.01em; }
+@media (max-width: 360px) { .hm-time b { font-size: 33px; } }
+@media (min-width: 1000px) { .hm-time b { font-size: 50px; } }
+
+/* טקסט רץ נושם יותר */
+.hm p, .mk-card dd, .mk-note { line-height: 1.55; }

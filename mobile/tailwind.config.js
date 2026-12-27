@@ -39,8 +39,8 @@ export default {
         mikveh:  { DEFAULT: '#136777', tint: '#a4dde7', wash: '#e3f4f6' },
       },
       fontFamily: {
-        serif: ['Bellefair', '"Frank Ruhl Libre"', 'Georgia', 'serif'],
-        sans: ['Heebo', 'system-ui', 'sans-serif'],
+        serif: ['"Bona Nova"', 'Georgia', 'serif'],
+        sans: ['Rubik', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         micro: ['11px', { lineHeight: '14px', letterSpacing: '0.06em' }],

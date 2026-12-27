@@ -1,12 +1,14 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Icon from './Icon'
 import ChabadLogo from './ChabadLogo'
 import { hasBorChabad, supervisorsOf } from '../lib/supervision'
-import { AppleMapsLogo, GoogleMapsLogo, WazeLogo } from './NavLogos'
+import { navLinks } from '../lib/navLinks'
+import SuggestSheet from '../sheets/SuggestSheet'
 
 // כרטיס המקווה שנפתח מהמפה: ניווט (Waze / Google / Apple), חיוג, שעות ושירותים.
 
-const PHONE_RE = /0\d(?:[\d-]{6,11})\d/g
+// מספר בינלאומי (+1-718-…) או ישראלי (0…)
+const PHONE_RE = /\+\d[\d-]{8,}\d|0\d(?:[\d-]{6,11})\d/g
 
 // כל המספרים מהשדות "טלפון" ו"איש קשר", עם שם איש הקשר כשקיים
 function phonesOf(m) {
@@ -62,30 +64,13 @@ function servicesOf(text) {
   return found
 }
 
-// כשהנקודה במפה משוערת (לפי רחוב או יישוב) מנווטים לפי הכתובת ולא לפי הנקודה
-function navLinks(m) {
-  const ll = `${m.lat},${m.lng}`
-  if (m.geoPrecision !== 'exact') {
-    const q = encodeURIComponent([m.address, String(m.address ?? '').includes(m.city) ? '' : m.city].filter(Boolean).join(', '))
-    return [
-      { key: 'waze', name: 'Waze', Logo: WazeLogo, href: `https://waze.com/ul?q=${q}&navigate=yes` },
-      { key: 'google', name: 'Google Maps', Logo: GoogleMapsLogo, href: `https://www.google.com/maps/search/?api=1&query=${q}` },
-      { key: 'apple', name: 'Apple Maps', Logo: AppleMapsLogo, href: `https://maps.apple.com/?q=${q}` },
-    ]
-  }
-  return [
-    { key: 'waze', name: 'Waze', Logo: WazeLogo, href: m.waze || `https://waze.com/ul?ll=${ll}&navigate=yes` },
-    { key: 'google', name: 'Google Maps', Logo: GoogleMapsLogo, href: m.googleMaps || `https://www.google.com/maps/dir/?api=1&destination=${ll}` },
-    { key: 'apple', name: 'Apple Maps', Logo: AppleMapsLogo, href: `https://maps.apple.com/?daddr=${ll}&dirflg=d` },
-  ]
-}
-
 const SUPERVISOR = {
   center: 'בפיקוח המרכז הארצי לטהרת המשפחה',
   chabad: 'בפיקוח מרכז מקוואות חב״ד',
 }
 
 export default function MikvaCard({ mikva, onClose }) {
+  const [fixing, setFixing] = useState(false)
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey)
@@ -100,7 +85,8 @@ export default function MikvaCard({ mikva, onClose }) {
   const phones = phonesOf(mikva)
   const hours = hoursOf(mikva.openingHours)
   const services = servicesOf(mikva.services)
-  const where = [mikva.address, mikva.city].filter(Boolean).join(', ')
+  // כל חלק מבודד לפי השפה שלו, כדי שכתובת באנגלית לא תתהפך
+  const where = [mikva.address, mikva.city].filter(Boolean)
   // איש קשר בלי מספר טלפון — עדיין כדאי להציג את שמו
   const contactOnly = mikva.contact && !String(mikva.contact).match(PHONE_RE) ? mikva.contact : null
 
@@ -109,7 +95,7 @@ export default function MikvaCard({ mikva, onClose }) {
       <header className="mk-head">
         <div>
           <h2>{mikva.name}</h2>
-          {where && <p>{where}</p>}
+          {where.length > 0 && <p>{where.map((w, i) => <span key={w}>{i > 0 && ', '}<bdi>{w}</bdi></span>)}</p>}
         </div>
         <button onClick={onClose} aria-label="סגירה"><Icon name="x" size={22} /></button>
       </header>
@@ -121,7 +107,13 @@ export default function MikvaCard({ mikva, onClose }) {
             {SUPERVISOR[s]}
           </p>
         ))}
-        {supervisors.length === 0 && (
+        {mikva.supervisionNote && (
+          <p className="mk-badge" data-kind="bor">
+            <Icon name="check" size={15} stroke={2.4} />
+            {mikva.supervisionNote}
+          </p>
+        )}
+        {supervisors.length === 0 && !mikva.supervisionNote && (
           <p className="mk-badge" data-kind="none">
             <Icon name="alert" size={15} stroke={2.4} />
             {mikva.source === 'taharat.org.il' ? 'אינו בפיקוח המרכז הארצי, יש לברר מול רבני המקום' : 'לא צוין פיקוח, יש לברר טלפונית'}
@@ -190,9 +182,18 @@ export default function MikvaCard({ mikva, onClose }) {
       ) : (
         <p className="mk-empty">לא רשומות שעות פתיחה.</p>
       )}
+      {mikva.hoursNote && <p className="mk-note">{mikva.hoursNote}</p>}
+      {mikva.scheduleUrl && (
+        <p className="mk-note"><a className="underline" href={mikva.scheduleUrl} target="_blank" rel="noreferrer">לוח השעות המעודכן באתר המקווה</a></p>
+      )}
       <p className="mk-note">כדאי להתקשר ולוודא את השעות לפני ההגעה.</p>
       {filled?.sameStreet && <p className="mk-note">חלק מהפרטים נלקחו מרשומה ב־{filled.source} באותו רחוב ({filled.sameStreet}). יש לוודא שזה אותו מקווה.</p>}
+      {mikva.addressFrom && <p className="mk-note">הכתובת הושלמה מתוך {mikva.addressFrom}.</p>}
+      {mikva.sourceUpdated && <p className="mk-note">הפרטים באתר המקור עודכנו לאחרונה ב־{new Date(mikva.sourceUpdated).toLocaleDateString('he-IL')}, ולכן חשוב לוודא טלפונית.</p>}
       <p className="mk-note">מקור: {mikva.source ?? 'mikvaot.co.il'}{mikva.sourceDate ? `, נאסף ב־${new Date(mikva.sourceDate).toLocaleDateString('he-IL')}` : ''}</p>
+
+      <button className="mk-fix" onClick={() => setFixing(true)}>טעות בפרטים? שליחת עדכון אלינו</button>
+      {fixing && <SuggestSheet initial={{ kind: 'תיקון פרטים', city: mikva.city ?? '', name: mikva.name ?? '' }} onClose={() => setFixing(false)} />}
 
       {services.length > 0 && (
         <>

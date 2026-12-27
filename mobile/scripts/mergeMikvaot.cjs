@@ -208,6 +208,23 @@ for (const [id, { name, ...fix }] of Object.entries(LOCATION_FIX)) {
 const bare = all.filter((m) => !hasPhone(m.phone) && !hasPhone(m.contact) && !m.localOffice && !/[0-9]/.test(m.openingHours ?? ''))
 console.log('בלי שום מספר או שעות:', bare.map((m) => m.name))
 
+// ד. השלמות מ-25.12.2026 (בדיקת הערים החרדיות): כתובות לרשומות בלי כתובת, ומקוואות שחסרו.
+const MORE = require('./data/additions-2026-12-25.json')
+for (const [id, { address, from }] of Object.entries(MORE.addresses)) {
+  const m = all.find((x) => String(x.externalId) === id)
+  if (m && !m.address) Object.assign(m, { address, addressFrom: from })
+}
+for (const [id, point] of Object.entries(MORE.coords)) {
+  const m = all.find((x) => String(x.externalId) === id)
+  if (m && !m.lat) Object.assign(m, point, { waze: '', googleMaps: '' })
+}
+for (const m of MORE.add) {
+  all.push({ services: '', supervised: false, supervisors: [], waze: '', googleMaps: '', source: 'mikve.net', sourceDate: '2026-12-25', ...m })
+}
+
+// חוץ לארץ: קראון הייטס, ברוקלין (מלוחות המקוואות עצמם)
+all.push(...require('./data/brooklyn-2026-12-26.json'))
+
 // שמות ערים אחידים, כדי שאותה עיר לא תופיע פעמיים בבורר
 const CITY = (c) => String(c ?? '').trim().replace(/^קריית /, 'קרית ').replace(/^פתח תקוה$/, 'פתח תקווה')
 all.forEach((m) => { m.city = CITY(m.city) })

@@ -17,7 +17,7 @@ const C = {
   blood: '#a8213f', hefsek: '#e0a100', count: '#197f91', mikveh: '#136777', concern: '#e8791c', mute: '#8d7f97',
 }
 
-export default function DaySheet({ hd, status, cycle, cleanState, sightings, vesetConcerns = [], location, phase, onClose, onRefresh }) {
+export default function DaySheet({ hd, status, cycle, cleanState, sightings, vesetConcerns = [], location, abroad, phase, onClose, onRefresh }) {
   const [view, setView] = useState('main') // main | sighting | bedika
   const [timeInput, setTimeInput] = useState('')
   const [sourceType, setSourceType] = useState(SOURCE_TYPE.VESET)
@@ -35,7 +35,7 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
     return c
   }, [hd])
   const zmanim = useMemo(() => hebrewDayZmanim(hd, lat, lng, tz), [hd, lat, lng, tz])
-  const holiday = useMemo(() => holidayLabel(jc), [jc])
+  const holiday = useMemo(() => holidayLabel(jc, abroad), [jc, abroad])
 
   // עונה מחושבת מהשעה שהוזנה ומזמני היום בפועל
   const computedOnah = useMemo(() => {

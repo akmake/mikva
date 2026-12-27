@@ -3,11 +3,13 @@ import { JewishCalendar } from 'kosher-zmanim'
 import { useApp } from '../AppState'
 import { cycleForDate, getDayStatus, PHASES } from '../lib/status'
 import { dayLabel, DAY_LETTERS, holidayLabel, monthLabel, toHebrewYear, WEEKDAY_SHORT } from '../lib/hebrewText'
-import { daysBetween, hebrewDateEquals, DOW_HE, ONAH_HE } from '../lib/hebrewCalendar'
+import { daysBetween, hebrewDateEquals, hebrewDateToGregorian, DOW_HE, ONAH_HE } from '../lib/hebrewCalendar'
 import { hebrewDayZmanim, onahNow } from '../lib/zmanimDay'
 import { TONES } from '../ui/tones'
+import { api } from '../lib/api'
 import Icon from '../ui/Icon'
 import Waterline from '../ui/Waterline'
+import { Moon, Stars } from '../ui/Sky'
 import { ChafifaSheet, useChafifa } from '../sheets/Chafifa'
 
 const JERUSALEM = { lat: 31.7767, lng: 35.2345, tz: 'Asia/Jerusalem' }
@@ -33,22 +35,47 @@ const jcOf = (hd) => {
   return jc
 }
 
-// תאים של חודש עברי בשורות של 7: null = ריק; אחרת { day, greg, gregMonth }
-function buildCells(year, month) {
-  const c = new JewishCalendar()
-  c.setJewishDate(year, month, 1)
-  const start = c.getDayOfWeek()
-  const total = c.getDaysInJewishMonth()
-  const cells = []
-  for (let i = 1; i < start; i++) cells.push(null)
-  for (let d = 1; d <= total; d++) {
-    const g = jcOf({ year, month, day: d }).getDate()
-    cells.push({ day: d, greg: g.day, gregMonth: g.month })
-  }
+const hdOfGreg = (year, month, day) => {
+  const jc = new JewishCalendar(new Date(year, month, day, 12))
+  return { year: jc.getJewishYear(), month: jc.getJewishMonth(), day: jc.getJewishDayOfMonth() }
+}
+
+// שורות של 7, עם ריפוד null לפני ואחרי
+function toWeeks(start, days) {
+  const cells = [...Array(start).fill(null), ...days]
   while (cells.length % 7) cells.push(null)
   const weeks = []
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7))
-  return { weeks, total }
+  return weeks
+}
+
+// תאים של חודש עברי: { hd, greg, gregMonth }
+function buildCells(year, month) {
+  const c = new JewishCalendar()
+  c.setJewishDate(year, month, 1)
+  const total = c.getDaysInJewishMonth()
+  const days = Array.from({ length: total }, (_, i) => {
+    const hd = { year, month, day: i + 1 }
+    const g = jcOf(hd).getDate()
+    return { hd, greg: g.day, gregMonth: g.month }
+  })
+  return { weeks: toWeeks(c.getDayOfWeek() - 1, days), total }
+}
+
+// תאים של חודש לועזי (month: 0..11)
+function buildGregCells(year, month) {
+  const total = new Date(year, month + 1, 0).getDate()
+  const days = Array.from({ length: total }, (_, i) => ({ hd: hdOfGreg(year, month, i + 1), greg: i + 1, gregMonth: month + 1 }))
+  return { weeks: toWeeks(new Date(year, month, 1).getDay(), days), total }
+}
+
+// "כסלו – טבת תשפ״ז"
+function hebrewRange(year, month, total) {
+  const a = hdOfGreg(year, month, 1)
+  const b = hdOfGreg(year, month, total)
+  const name = (h) => monthLabel(h.year, h.month)
+  if (a.year !== b.year) return `${name(a)} ${toHebrewYear(a.year)} – ${name(b)} ${toHebrewYear(b.year)}`
+  return `${a.month === b.month ? name(a) : `${name(a)} – ${name(b)}`} ${toHebrewYear(a.year)}`
 }
 
 // "נובמבר – דצמבר 2026"
@@ -100,31 +127,63 @@ const WHITE_TEXT = ['blood', 'bloodMid', 'countDeep', 'mikveh']
 export default function Calendar() {
   const {
     cycles, sightings, vesetMap, dataLoaded, effectivePhase, location, now,
-    todayHD, openDay, openSettings, setViewMonth, refresh,
+    todayHD, openDay, openSettings, setViewMonth, refresh, cycle, abroad, openStats,
   } = useApp()
   const { lat, lng, tz } = location ?? JERUSALEM
 
   const [disp, setDisp] = useState({ year: todayHD.year, month: todayHD.month })
+  // לוח לועזי: אותו תוכן, מסודר לפי החודש הלועזי
+  const greg = cycle?.calendarMode === 'greg'
+  const [gdisp, setGdisp] = useState(() => ({ year: now.getFullYear(), month: now.getMonth() }))
   const [sel, setSel] = useState(todayHD)
   const touch = useRef(null)
   const [prepOpen, setPrepOpen] = useState(false)
-  const isCurrent = disp.year === todayHD.year && disp.month === todayHD.month
+  const isCurrent = greg
+    ? gdisp.year === now.getFullYear() && gdisp.month === now.getMonth()
+    : disp.year === todayHD.year && disp.month === todayHD.month
   const atToday = isCurrent && hebrewDateEquals(sel, todayHD)
 
   // סדרת העונה הבינונית מתרחבת עד החודש הנצפה
-  useEffect(() => { setViewMonth({ year: disp.year, month: disp.month, day: 1 }) }, [disp, setViewMonth])
+  useEffect(() => {
+    setViewMonth(greg ? hdOfGreg(gdisp.year, gdisp.month + 1, 0) : { year: disp.year, month: disp.month, day: 1 })
+  }, [greg, disp, gdisp, setViewMonth])
   useEffect(() => () => setViewMonth(todayHD), [setViewMonth, todayHD])
 
-  const { weeks, total } = useMemo(() => buildCells(disp.year, disp.month), [disp])
-  const range = useMemo(() => gregRange(disp.year, disp.month, total), [disp, total])
+  const { weeks, total } = useMemo(
+    () => (greg ? buildGregCells(gdisp.year, gdisp.month) : buildCells(disp.year, disp.month)),
+    [greg, disp, gdisp],
+  )
+  const title = greg ? `${GREG_MONTHS[gdisp.month]} ${gdisp.year}` : monthLabel(disp.year, disp.month)
+  const subtitle = greg
+    ? <span>{hebrewRange(gdisp.year, gdisp.month, total)}</span>
+    : <><strong>{toHebrewYear(disp.year)}</strong><span>{gregRange(disp.year, disp.month, total)}</span></>
 
   // מחוג העכשיו בתא של היום, וצבע השמיים לפי העונה הנוכחית
   const z = useMemo(() => hebrewDayZmanim(todayHD, lat, lng, tz), [todayHD, lat, lng, tz])
   const onah = onahNow(z, now)
 
   const phase = PHASES[effectivePhase] ?? PHASES.tahorah
-  const go = (fn) => setDisp((d) => fn(d.year, d.month))
-  const backToToday = () => { setDisp({ year: todayHD.year, month: todayHD.month }); setSel(todayHD) }
+  // dir: 1 = החודש הבא, ‎-1 = הקודם
+  const go = (dir) => {
+    if (!greg) { setDisp((d) => (dir > 0 ? nextMonth : prevMonth)(d.year, d.month)); return }
+    setGdisp((d) => {
+      const next = new Date(d.year, d.month + dir, 1)
+      return { year: next.getFullYear(), month: next.getMonth() }
+    })
+  }
+  const backToToday = () => {
+    setDisp({ year: todayHD.year, month: todayHD.month })
+    setGdisp({ year: now.getFullYear(), month: now.getMonth() })
+    setSel(todayHD)
+  }
+  // במעבר בין הלוחות נשארים על החודש של היום הנבחר
+  async function setMode(mode) {
+    const g = hebrewDateToGregorian(sel)
+    setGdisp({ year: g.getFullYear(), month: g.getMonth() })
+    setDisp({ year: sel.year, month: sel.month })
+    await api.updateSettings({ calendarMode: mode })
+    await refresh()
+  }
 
   // החלקה על הלוח (כמו דפדוף בספר עברי): ימינה = החודש הבא, שמאלה = הקודם
   const onTouchStart = (e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY } }
@@ -134,7 +193,7 @@ export default function Calendar() {
     if (!from) return
     const dx = e.changedTouches[0].clientX - from.x
     const dy = e.changedTouches[0].clientY - from.y
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx > 0 ? nextMonth : prevMonth)
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx > 0 ? 1 : -1)
   }
 
   // ── פרטי היום הנבחר ──
@@ -144,7 +203,9 @@ export default function Calendar() {
     const g = selJc.getDate()
     return `${g.day} ב${GREG_MONTHS[g.month - 1]} ${g.year}`
   })()
-  const selHoliday = holidayLabel(selJc)
+  const selHoliday = holidayLabel(selJc, abroad)
+  // ליל היום העברי הוא הערב שלפניו
+  const selEvening = new Date(+hebrewDateToGregorian(sel) - 16 * 3600000)
   const selText = selSt ? statusText(selSt) : null
   const selConcerns = selSt ? [
     ...selSt.nightConcerns.map((c) => ({ c, o: 'night' })),
@@ -160,6 +221,7 @@ export default function Calendar() {
     <div className="hm cl" data-sky={onah?.period === 'day' ? 'day' : 'night'}>
       {/* ═══ השמיים: שם החודש והניווט ═══ */}
       <section className="hm-sky">
+        <Stars />
         <div className="hm-col">
           <header className="hm-bar">
             <div className="hm-brand"><b>לוח שנה</b><small>ב״ה</small></div>
@@ -169,17 +231,23 @@ export default function Calendar() {
           </header>
 
           <nav className="cl-month" aria-label="ניווט בין חודשים">
-            <button className="cl-step" onClick={() => go(prevMonth)} aria-label="החודש הקודם">
+            <button className="cl-step" onClick={() => go(-1)} aria-label="החודש הקודם">
               <Icon name="chevR" size={22} stroke={1.8} />
             </button>
             <div className="cl-title" aria-live="polite">
-              <h1>{monthLabel(disp.year, disp.month)}</h1>
-              <p><strong>{toHebrewYear(disp.year)}</strong><span>{range}</span></p>
+              <h1 data-greg={greg}>{title}</h1>
+              <p>{subtitle}</p>
             </div>
-            <button className="cl-step" onClick={() => go(nextMonth)} aria-label="החודש הבא">
+            <button className="cl-step" onClick={() => go(1)} aria-label="החודש הבא">
               <Icon name="chevL" size={22} stroke={1.8} />
             </button>
           </nav>
+
+          <div className="cl-mode" role="radiogroup" aria-label="סוג הלוח">
+            {[['heb', 'לוח עברי'], ['greg', 'לוח לועזי']].map(([key, label]) => (
+              <button key={key} role="radio" aria-checked={(key === 'greg') === greg} onClick={() => setMode(key)}>{label}</button>
+            ))}
+          </div>
 
           <div className="cl-now">
             <p>מצב כעת: <b>{phase.label}</b></p>
@@ -203,12 +271,12 @@ export default function Calendar() {
                 <span className="h-6 w-6 animate-spin rounded-full border-2 border-rule border-t-rose" />
               </div>
             ) : (
-              <div className="cl-grid" role="grid" aria-label={`${monthLabel(disp.year, disp.month)} ${toHebrewYear(disp.year)}`}>
+              <div className="cl-grid" role="grid" aria-label={title}>
                 {weeks.map((week, wi) => (
                   <div key={wi} className="cl-week" role="row">
                     {week.map((cell, i) => {
                       if (!cell) return <div key={i} role="gridcell" aria-hidden="true" />
-                      const hd = { year: disp.year, month: disp.month, day: cell.day }
+                      const hd = cell.hd
                       const st = getDayStatus(hd, sightings, cycles, vesetMap)
                       const today = hebrewDateEquals(hd, todayHD)
                       const selected = hebrewDateEquals(hd, sel)
@@ -218,7 +286,7 @@ export default function Calendar() {
                       const split = WHITE_TEXT.includes(st.nightTone) !== WHITE_TEXT.includes(st.dayTone)
                       const mark = CELL_MARK[st.type]
                       const nc = st.nightConcerns.length > 0, dc = st.dayConcerns.length > 0
-                      const label = `${DAY_LETTERS[cell.day]} ${monthLabel(disp.year, disp.month)}, ${cell.greg} · ${statusText(st).title}${nc ? ' · חשש בלילה' : ''}${dc ? ' · חשש ביום' : ''}${today ? ' · היום' : ''}`
+                      const label = `${DAY_LETTERS[hd.day]} ${monthLabel(hd.year, hd.month)}, ${cell.greg}.${cell.gregMonth} · ${statusText(st).title}${nc ? ' · חשש בלילה' : ''}${dc ? ' · חשש ביום' : ''}${today ? ' · היום' : ''}`
                       return (
                         <button
                           key={i}
@@ -243,8 +311,12 @@ export default function Calendar() {
                               {today && onah?.period === 'day' && <i className="cl-needle" style={{ right: `${onah.pct}%` }} />}
                             </span>
                           </span>
-                          <span className="cl-heb">{DAY_LETTERS[cell.day]}</span>
-                          <span className="cl-greg">{cell.greg === 1 || cell.day === 1 ? `${cell.greg}.${cell.gregMonth}` : cell.greg}</span>
+                          <span className="cl-heb" data-greg={greg}>{greg ? cell.greg : DAY_LETTERS[hd.day]}</span>
+                          <span className="cl-greg">
+                            {greg
+                              ? (hd.day === 1 ? monthLabel(hd.year, hd.month) : DAY_LETTERS[hd.day])
+                              : (cell.greg === 1 || hd.day === 1 ? `${cell.greg}.${cell.gregMonth}` : cell.greg)}
+                          </span>
                           {mark && <span className="cl-mark"><Icon name={mark} size={10} stroke={2.2} /></span>}
                           {/* "עברה ליל הטבילה" מוצג רק לימים שכבר הגיעו, לא לעתיד */}
                           {st.mikvehOverdue && daysBetween(hd, todayHD) >= 0 && <i className="cl-late" />}
@@ -266,7 +338,10 @@ export default function Calendar() {
                     <h2>יום {DOW_HE[selJc.getDayOfWeek()]}, {dayLabel(sel.day)} {monthLabel(sel.year, sel.month)}</h2>
                     <p>{selGreg}</p>
                   </div>
-                  {selHoliday && <span className="cl-holiday">{selHoliday}</span>}
+                  <div className="cl-sel-side">
+                    {selHoliday && <span className="cl-holiday">{selHoliday}</span>}
+                    <Moon date={selEvening} size={46} tone="ink" />
+                  </div>
                 </div>
 
                 <div className="hm-list">
@@ -309,6 +384,12 @@ export default function Calendar() {
                 <button className="cl-open" onClick={() => openDay(sel)}>פרטים ופעולות ליום זה</button>
               </section>
             )}
+
+            <button className="cl-stats" onClick={openStats}>
+              <Icon name="chart" size={20} stroke={1.8} />
+              <span>סטטיסטיקה של המחזורים</span>
+              <Icon name="chevL" size={20} />
+            </button>
 
             <section className="cl-key">
               <h3 className="hm-h">מקרא</h3>

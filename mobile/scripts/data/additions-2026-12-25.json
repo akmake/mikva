@@ -1,0 +1,147 @@
+{
+  "addresses": {
+    "739": {
+      "address": "הנביאים פינת אלנטאון",
+      "from": "mikve.net (אותו מספר טלפון)"
+    },
+    "757": {
+      "address": "הממציא 17",
+      "from": "מאגר המקוואות של עיריית ירושלים (אותה נקודה על המפה)"
+    },
+    "807": {
+      "address": "אריה לוין 59 א'",
+      "from": "mikve.net (אותו מספר טלפון)"
+    },
+    "808": {
+      "address": "סטרומה 13, רמת אפרים",
+      "from": "mikve.net (אותו מספר טלפון)"
+    },
+    "820": {
+      "address": "הקנאים 59",
+      "from": "mikve.net (אותו מספר טלפון)"
+    },
+    "825": {
+      "address": "עזרא ונחמיה 39",
+      "from": "mikve.net (אותו מספר טלפון)"
+    }
+  },
+  "add": [
+    {
+      "externalId": "n-halmog",
+      "name": "אהבת שלום - עין התכלת",
+      "city": "נתניה",
+      "address": "האלמוג 1, עין התכלת",
+      "phone": "052-3417712",
+      "contact": "052-3417712 איבון",
+      "openingHours": "מקווה תורן, אפשר לפנות גם בשעות הלילה",
+      "lat": 32.3502883,
+      "lng": 34.8606767,
+      "geoPrecision": "street",
+      "sourceUrl": "https://mikve.net/mikve/%d7%90%d7%94%d7%91%d7%aa-%d7%a9%d7%9c%d7%95%d7%9d-%d7%a2%d7%99%d7%9f-%d7%94%d7%aa%d7%9b%d7%9c%d7%aa/"
+    },
+    {
+      "externalId": "n269",
+      "name": "קרית מנחם",
+      "city": "נתיבות",
+      "address": "רחוב קרית מנחם, ליד מרכז להבה",
+      "phone": "054-7704664",
+      "contact": "מזל חדד 08-9945411",
+      "openingHours": "",
+      "lat": 31.415259,
+      "lng": 34.568127,
+      "geoPrecision": "city",
+      "sourceUrl": "https://mikve.net/mikve/269/",
+      "sourceUpdated": "2013-07-18"
+    },
+    {
+      "externalId": "n5011",
+      "name": "טוהר לבנה (מקווה פרטי)",
+      "city": "טבריה",
+      "address": "אלחדיף 46 פינת אבולעפיה",
+      "phone": "052-6425770",
+      "contact": "052-6425770 מרים דה מדינא",
+      "openingHours": "בתיאום מראש בלבד, יומיים לפני ובתשלום מראש בהעברה בנקאית. לטבילה בשישי יש להזמין עד יום רביעי ב־16:00.",
+      "lat": 32.7910053,
+      "lng": 35.5383024,
+      "geoPrecision": "street",
+      "sourceUrl": "https://mikve.net/mikve/5011/",
+      "sourceUpdated": "2018-06-04"
+    },
+    {
+      "externalId": "n967",
+      "name": "מורדות טבריה - שיזף",
+      "city": "טבריה",
+      "address": "שיזף פינת כליל החורש",
+      "phone": "050-4445724",
+      "contact": "מרסל אסרף 050-4445724, 077-2001851, 058-4499610",
+      "openingHours": "",
+      "lat": 32.7842782,
+      "lng": 35.5258571,
+      "geoPrecision": "street",
+      "sourceUrl": "https://mikve.net/mikve/967/",
+      "sourceUpdated": "2016-10-27"
+    }
+  ],
+  "coords": {
+    "810": {
+      "lat": 32.0695012,
+      "lng": 35.2624802,
+      "geoPrecision": "city"
+    },
+    "816": {
+      "lat": 32.9192408,
+      "lng": 35.0909984,
+      "geoPrecision": "street"
+    },
+    "839": {
+      "lat": 32.0952929,
+      "lng": 34.9533225,
+      "geoPrecision": "city"
+    },
+    "843": {
+      "lat": 31.8893157,
+      "lng": 34.8191482,
+      "geoPrecision": "street"
+    },
+    "1624": {
+      "lat": 31.2489423,
+      "lng": 34.7900026,
+      "geoPrecision": "city"
+    },
+    "1625": {
+      "lat": 31.2663952,
+      "lng": 34.7617226,
+      "geoPrecision": "city"
+    },
+    "3012": {
+      "lat": 31.9405884,
+      "lng": 34.837528,
+      "geoPrecision": "street"
+    },
+    "3275": {
+      "lat": 31.9635712,
+      "lng": 34.80471,
+      "geoPrecision": "city"
+    },
+    "3835": {
+      "lat": 32.3302353,
+      "lng": 34.8680683,
+      "geoPrecision": "street"
+    },
+    "3937": {
+      "lat": 31.7634091,
+      "lng": 35.2072514,
+      "geoPrecision": "street"
+    },
+    "3938": {
+      "lat": 31.8595937,
+      "lng": 35.153904,
+      "geoPrecision": "street"
+    },
+    "3976": {
+      "lat": 31.0687738,
+      "lng": 35.0455093,
+      "geoPrecision": "street"
+    }
+  }
+}

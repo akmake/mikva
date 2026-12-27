@@ -10,6 +10,8 @@ dotenv.config({ path: fileURLToPath(new URL('../.env', import.meta.url)) })
 const app = express()
 const PORT = process.env.PORT || 5000
 
+// הצעות נשלחות מהאפליקציה בטלפון (מקור https://localhost), ולכן פתוח רק לנתיב הזה
+app.use('/api/suggestions', cors())
 app.use(cors({ origin: /^http:\/\/localhost:\d+$/ }))
 app.use(express.json())
 

@@ -28,7 +28,7 @@ export function Button({ tone = 'ink', icon, children, className = '', size = 'l
 export function SectionHead({ children, aside }) {
   return (
     <div className="mb-3 flex items-end justify-between">
-      <h2 className="eyebrow">{children}</h2>
+      <h2 className="sec-h">{children}</h2>
       {aside && <span className="text-[12px] text-ink-mute tabular">{aside}</span>}
     </div>
   )
@@ -114,7 +114,7 @@ export function Sheet({ title, eyebrow, onClose, children, footer }) {
         <div className="flex items-start justify-between px-5 pb-3 pt-2">
           <div>
             {eyebrow && <p className="eyebrow mb-1">{eyebrow}</p>}
-            <h2 className="font-serif text-[34px] leading-none text-ink">{title}</h2>
+            <h2 className="font-serif text-[27px] leading-tight text-ink">{title}</h2>
           </div>
           <button
             onClick={onClose}

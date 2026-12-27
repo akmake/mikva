@@ -8,6 +8,8 @@ export default defineConfig({
   base: './',
   server: {
     port: 3100,
+    // קבצי הבנייה של אנדרואיד ננעלים בזמן cap sync ומפילים את שרת הפיתוח
+    watch: { ignored: ['**/android/**'] },
     proxy: {
       '/api': {
         target: 'http://localhost:5001',

@@ -24,6 +24,11 @@ function defaultSettings() {
     day30Policy: 'tzemach_tzedek',
     pregnancyPromptDays: 60,
     pregnancyPromptSnoozedFor: null,
+    reminders: undefined, // העדפות תזכורות (ברירות המחדל ב-reminderPlan.js)
+    rav: undefined, // הרב שהזוג רגיל לשאול: { name, phone }
+    region: 'auto', // auto | israel | abroad — חגים, הדלקת נרות ויום טוב שני
+    candleMinutes: 'auto', // דקות לפני השקיעה להדלקת נרות
+    calendarMode: 'heb', // heb | greg
   }
 }
 
@@ -111,6 +116,11 @@ function serialize(cycleRaw) {
     day30Policy: s.day30Policy,
     pregnancyPromptDays: s.pregnancyPromptDays,
     pregnancyPromptSnoozedFor: s.pregnancyPromptSnoozedFor,
+    reminders: s.reminders,
+    rav: s.rav,
+    region: s.region ?? 'auto',
+    candleMinutes: s.candleMinutes ?? 'auto',
+    calendarMode: s.calendarMode ?? 'heb',
   }
 }
 
@@ -305,7 +315,7 @@ export async function updateSettings(payload) {
   const {
     isPregnant, pregnancyStart, isMeineket, meinaketStart,
     useShuar, onaBeinonit31, day30Policy,
-    pregnancyPromptDays, pregnancyPromptSnoozedFor,
+    pregnancyPromptDays, pregnancyPromptSnoozedFor, reminders, rav, region, candleMinutes, calendarMode,
   } = payload
   const s = _db.settings
   if (isPregnant !== undefined) s.isPregnant = isPregnant
@@ -317,6 +327,11 @@ export async function updateSettings(payload) {
   if (day30Policy !== undefined) s.day30Policy = day30Policy
   if (pregnancyPromptDays !== undefined) s.pregnancyPromptDays = pregnancyPromptDays
   if (pregnancyPromptSnoozedFor !== undefined) s.pregnancyPromptSnoozedFor = pregnancyPromptSnoozedFor
+  if (reminders !== undefined) s.reminders = { ...s.reminders, ...reminders }
+  if (rav !== undefined) s.rav = rav
+  if (region !== undefined) s.region = region
+  if (candleMinutes !== undefined) s.candleMinutes = candleMinutes
+  if (calendarMode !== undefined) s.calendarMode = calendarMode
 
   await save()
   return serialize(currentCycleRaw())

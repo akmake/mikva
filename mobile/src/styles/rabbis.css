@@ -1,0 +1,84 @@
+/* ═══ לשונית המקוואות: מתג מפה / שאלת רב, ומסך הרבנים ═══ */
+.mk-tabs { flex: none; display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: color-mix(in srgb, var(--on) 13%, transparent); }
+.mk-tabs a { display: grid; place-items: center; min-height: 36px; padding: 0 14px; border-radius: 9px; font-size: 13.5px; font-weight: 700; color: var(--on); }
+.mk-tabs a.active { background: #fff; color: #24122f; box-shadow: 0 2px 8px -3px #24122f66; }
+.mk-tabs a:focus-visible { outline: 3px solid var(--honey); outline-offset: 2px; }
+
+.hm.rb { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.rb-lead { padding: 10px 22px 0; font-size: 15px; line-height: 1.5; color: var(--on-soft); }
+.rb .cl-water { display: block; width: 100%; height: 34px; margin-top: 12px; }
+.rb-body { padding: 4px 18px 0; }
+.rb-body h2 { margin: 28px 4px 10px; font-family: var(--display); font-weight: 400; font-size: 21px; line-height: 1.1; color: #46336a; }
+
+.rb-line, .rb-mine { display: block; width: 100%; padding: 16px; border: 1px solid var(--line); border-radius: 18px; text-align: start; }
+.rb-line + .rb-line { margin-top: 10px; }
+.rb-line h3, .rb-mine h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.rb-who { margin-top: 3px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.rb-call { display: flex; align-items: center; gap: 12px; min-height: 62px; margin-top: 12px; padding: 9px 12px; border-radius: 14px; background: #def1e6; }
+.rb-call span { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: #2b7a5a; color: #fff; }
+.rb-call b { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rb-call small { font-size: 12.5px; color: #35604c; }
+.rb-call em { margin-inline-start: auto; font-style: normal; font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 9px; background: #2b7a5a; color: #fff; }
+.rb-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.rb-more a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 12px; background: #f4f1f7; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.rb-small { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.rb-hours { display: flex; gap: 7px; margin-top: 11px; font-size: 13px; line-height: 1.5; color: #4a3b55; }
+.rb-hours svg { flex: none; margin-top: 2px; color: #46336a; }
+.rb-source { display: inline-block; margin-top: 8px; padding: 6px 0; font-size: 13px; font-weight: 700; color: #46336a; text-decoration: underline; text-underline-offset: 3px; }
+
+.rb-mine { margin-top: 14px; }
+.rb-add { display: flex; align-items: center; gap: 12px; border-style: dashed; border-width: 1.5px; border-color: #b9a8d0; color: #46336a; }
+.rb-add b { display: block; font-size: 16px; }
+.rb-add small { display: block; font-size: 13px; color: var(--muted); }
+.rb-form label { display: block; margin-bottom: 10px; font-size: 13px; font-weight: 700; }
+.rb-form input { display: block; width: 100%; height: 46px; margin-top: 4px; padding: 0 12px; border: 1px solid #c9bfd4; border-radius: 12px; font-size: 16px; text-align: right; }
+.rb-form div { display: flex; gap: 8px; }
+.rb-form button { flex: 1; min-height: 46px; border-radius: 12px; background: #f4f1f7; font-weight: 700; }
+.rb-form button[type='submit'] { background: #46336a; color: #fff; }
+.rb-note { margin: 22px 4px 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+
+/* להגיע לרב: מתג, עיר, מפה וכרטיסים */
+.rb-views { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 8px; padding: 4px; border-radius: 16px; background: #f4f1f7; }
+.rb-views button { min-height: 44px; border-radius: 12px; font-size: 15px; font-weight: 700; color: #46336a; }
+.rb-views button[aria-selected='true'] { background: #46336a; color: #fff; box-shadow: 0 4px 12px -6px #24122f99; }
+.rb-where { display: flex; gap: 8px; align-items: flex-end; margin-top: 14px; }
+.rb-where label { flex: 1; min-width: 0; }
+.rb-where label span { display: block; margin: 0 4px 4px; font-size: 13px; font-weight: 700; }
+.rb-where select { width: 100%; height: 46px; padding: 0 10px; border: 1px solid #c9bfd4; border-radius: 12px; background: #fff; font-size: 16px; }
+.rb-where button { flex: none; display: flex; align-items: center; gap: 6px; height: 46px; padding: 0 14px; border-radius: 12px; background: #f4f1f7; color: #46336a; font-size: 14px; font-weight: 700; }
+.rb-map { position: relative; height: 270px; margin-top: 12px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #f6f4f8; }
+.rb-pin { width: 30px; height: 34px; }
+.rb-pin::before { content: ''; position: absolute; left: 2px; top: 2px; width: 26px; height: 26px; box-sizing: border-box; border-radius: 50% 50% 50% 0; border: 3px solid #fff; background: #46336a; box-shadow: 0 3px 10px #24122f66; transform: rotate(-45deg); }
+.rb-pin[data-kind='beit']::before { background: #197f91; }
+.rb-pin[data-on] { z-index: 2; }
+.rb-pin[data-on]::before { background: #f0a63a; transform: rotate(-45deg) scale(1.3); }
+.rb-pin:focus-visible { outline: 3px solid var(--honey); border-radius: 8px; }
+.rb-far { margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; background: #fdf1dc; font-size: 14px; line-height: 1.5; }
+.rb-tip { margin: 14px 4px 10px; font-size: 13.5px; line-height: 1.5; color: #4a3b55; }
+.rb-place { padding: 16px; border: 1px solid var(--line); border-radius: 18px; scroll-margin-block: 90px; }
+.rb-place + .rb-place { margin-top: 10px; }
+.rb-place[data-on] { border-color: #f0a63a; box-shadow: 0 0 0 2px #f0a63a; }
+.rb-place header { display: flex; align-items: flex-start; gap: 10px; }
+.rb-place header button { flex: 1; min-width: 0; text-align: start; }
+.rb-place h3 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.25; }
+.rb-addr { margin-top: 3px; font-size: 14.5px; line-height: 1.4; }
+.rb-km { flex: none; padding: 4px 10px; border-radius: 99px; background: #e2f2f5; color: #125c69; font-size: 12.5px; font-weight: 700; }
+.rb-box { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 8px; background: #def1e6; color: #1f5f45; font-size: 13px; font-weight: 700; }
+.rb-go { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.rb-go a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 64px; border-radius: 12px; background: #f4f1f7; font-size: 12px; font-weight: 700; }
+.rb-go svg { width: 24px; height: 24px; }
+.rb-place .rb-call { min-height: 52px; margin-top: 8px; padding: 6px 10px; }
+.rb-place .rb-call span { width: 36px; height: 36px; }
+.rb-place .rb-call b { font-size: 18px; }
+.rb-place footer { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }
+.rb-place footer button:disabled { text-decoration: none; color: #2b7a5a; }
+.rb-all { width: 100%; min-height: 48px; margin-top: 10px; border-radius: 14px; background: #f4f1f7; color: #46336a; font-weight: 700; }
+.rb-missing { margin-top: 8px; }
+.rb-missing p { margin: 0 4px 12px; font-size: 14px; line-height: 1.5; color: #4a3b55; }
+.rb-wide { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; border-radius: 14px; background: #46336a; color: #fff; font-weight: 700; text-align: center; }
+.rb-wide-alt { margin-top: 8px; background: #f4f1f7; color: #46336a; }
+
+@media (min-width: 1000px) {
+  .hm.rb { padding-bottom: 0; }
+  .rb-body { overflow-y: auto; width: 100%; max-width: 620px; padding-bottom: 32px; }
+}

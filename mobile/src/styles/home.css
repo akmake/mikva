@@ -15,7 +15,7 @@
   min-height: 100dvh;
   background: var(--sheet);
   color: var(--ink);
-  font-family: 'Heebo', system-ui, sans-serif;
+  font-family: var(--body);
 }
 .hm button:focus-visible { outline: 3px solid var(--honey); outline-offset: 2px; }
 
@@ -28,12 +28,12 @@
 
 .hm-bar { display: flex; align-items: center; justify-content: space-between; padding: 0 22px; min-height: 44px; }
 .hm-brand { display: flex; align-items: baseline; gap: 10px; }
-.hm-brand b { font-family: 'Bellefair', 'Frank Ruhl Libre', serif; font-weight: 400; font-size: 30px; line-height: 1; letter-spacing: .01em; }
+.hm-brand b { font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1; letter-spacing: .01em; }
 .hm-brand small { font-size: 12px; color: var(--on-soft); }
 .hm-icon { width: 44px; height: 44px; margin-inline-end: -10px; display: grid; place-items: center; border-radius: 12px; color: var(--on); }
 
 .hm-date { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 18px 22px 0; }
-.hm-date h1 { font-family: 'Bellefair', 'Frank Ruhl Libre', serif; font-weight: 400; font-size: clamp(46px, 14.5vw, 62px); line-height: .92; }
+.hm-date h1 { font-family: var(--display); font-weight: 400; font-size: clamp(38px, 11.5vw, 50px); line-height: 1.02; }
 .hm-date p { margin-top: 8px; font-size: 14px; line-height: 1.45; color: var(--on-soft); }
 .hm-date p strong { display: block; color: var(--on); font-weight: 500; font-size: 15px; }
 .hm-time { flex: none; text-align: left; direction: ltr; font-variant-numeric: tabular-nums; }
@@ -44,7 +44,7 @@
 
 .hm-state { display: flex; align-items: flex-start; gap: 14px; padding: 30px 22px 0; }
 .hm-flag { flex: none; width: 34px; height: 34px; margin-top: 7px; border-radius: 50%; display: grid; place-items: center; color: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--on) 16%, transparent); }
-.hm-state h2 { font-family: 'Bellefair', 'Frank Ruhl Libre', serif; font-weight: 400; font-size: 40px; line-height: 1.02; }
+.hm-state h2 { font-family: var(--display); font-weight: 400; font-size: 31px; line-height: 1.15; }
 .hm-state p { margin-top: 6px; font-size: 15.5px; line-height: 1.45; color: var(--on-soft); max-width: 32ch; }
 .hm-state p b { color: var(--on); font-weight: 700; }
 
@@ -78,7 +78,7 @@
 .jr-crest.c { stroke-width: 1.4; opacity: .55; }
 .jr-marker { fill: var(--honey); stroke: var(--on); stroke-width: 2.5; }
 .jr-marker[data-stalled='true'] { fill: var(--pom); }
-.jr-num { font-family: 'Heebo', sans-serif; font-size: 13px; font-weight: 700; fill: #24122f; }
+.jr-num { font-family: var(--body); font-size: 13px; font-weight: 700; fill: #24122f; }
 .jr-marker[data-stalled='true'] + .jr-num { fill: #fff; }
 /* המקרא יושב על רצועת המים התחתונה */
 .jr-legend { display: grid; grid-template-columns: 115fr 161fr 84fr; background: var(--water-deep); color: #e2f7f9; font-size: 12px; text-align: center; padding: 6px 0 24px; margin-top: -1px; }
@@ -155,7 +155,7 @@
 .hm .bp-col { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 0; border-radius: 12px; }
 .hm .bp-col[data-today='true'] { background: #fdf1dc; }
 .hm .bp-dow { font-size: 11px; color: var(--muted); }
-.hm .bp-day { font-family: 'Bellefair', 'Frank Ruhl Libre', serif; font-weight: 400; font-size: 21px; line-height: 1; }
+.hm .bp-day { font-family: var(--display); font-weight: 400; font-size: 17px; line-height: 1; }
 .hm .bp-slot { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: #f4f1f7; color: #b4a8bd; }
 .hm .bp-slot[data-state='done'] { background: var(--leaf); color: #fff; }
 .hm .bp-slot[data-state='stain'] { background: var(--pom); color: #fff; }
@@ -168,7 +168,7 @@
 /* ── אישור הפסק טהרה ── */
 .hm .confirm-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(36, 18, 47, .6); }
 .hm .confirm-box { width: min(100%, 360px); padding: 22px 20px 18px; border-radius: 18px; background: #fff; color: var(--ink); }
-.hm .confirm-box h3 { font-family: 'Bellefair', 'Frank Ruhl Libre', serif; font-weight: 400; font-size: 30px; line-height: 1.1; }
+.hm .confirm-box h3 { font-family: var(--display); font-weight: 400; font-size: 23px; line-height: 1.1; }
 .hm .confirm-box p { margin-top: 8px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
 .hm .confirm-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 18px; }
 .hm .confirm-actions button { min-height: 50px; border-radius: 12px; font-weight: 700; font-size: 15px; }

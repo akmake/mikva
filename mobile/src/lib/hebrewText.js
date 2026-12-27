@@ -1,5 +1,5 @@
 import { JewishCalendar, HebrewDateFormatter } from 'kosher-zmanim'
-import { MONTH_NAMES } from './hebrewCalendar'
+import { MONTH_NAMES } from './hebrewCalendar.js'
 
 // ── טקסט עברי: אותיות יום/שנה, שם חודש, חגים, שעות ────────────────────────────
 
@@ -42,7 +42,9 @@ export function monthLabel(year, month) {
 
 // שם החג/המועד של יום עברי נתון (null אם יום חול רגיל). שבת קודש נבדקת בנפרד
 // כי getDayOfWeek אינו Yom Tov — חשוב לזיהוי ימים שבהם הלכות/זמני הבדיקה שונים.
-export function holidayLabel(jCal) {
+export function holidayLabel(jCal, abroad = false) {
+  // בלי זה kosher-zmanim מניח חוץ לארץ, ומציג יום טוב שני גם בארץ
+  jCal.setInIsrael(!abroad)
   const hdf = new HebrewDateFormatter()
   hdf.setHebrewFormat(true)
   let label = hdf.formatYomTov(jCal)

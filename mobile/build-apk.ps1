@@ -3,16 +3,18 @@
 #
 #   powershell -ExecutionPolicy Bypass -File .\build-apk.ps1
 #
-# Requires: Android SDK installed, and a JDK 17/21 (uses Android Studio's bundled JDK).
+# Requires: Android SDK installed, and a JDK 21 (picked up from %USERPROFILE%\.jdks or Android Studio).
 
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Definition
 
-# Android Studio's bundled JDK (JDK 21) -- compatible with Capacitor 6's Gradle/AGP
-$jbr = "C:\Program Files\Android\Android Studio\jbr"
-if (-not (Test-Path "$jbr\bin\java.exe")) {
-  throw "JDK not found at $jbr -- install Android Studio or point JAVA_HOME to a JDK 17/21."
-}
+# JDK 21 בדיוק (Capacitor 8 דורש 21, ו־Gradle לא רץ על Java 25 שמגיע עם Android Studio החדש)
+$candidates = @(Get-ChildItem "$env:USERPROFILE\.jdks" -Directory -ErrorAction SilentlyContinue | ForEach-Object FullName) +
+  "C:\Program Files\Android\Android Studio\jbr"
+$jbr = $candidates | Where-Object {
+  (Test-Path "$_\release") -and (Select-String -Path "$_\release" -Pattern '^JAVA_VERSION="21\.' -Quiet)
+} | Select-Object -First 1
+if (-not $jbr) { throw "JDK 21 not found -- install one (Android Studio > Gradle JDK > Download JDK)." }
 $env:JAVA_HOME = $jbr
 $env:Path = "$jbr\bin;$env:Path"
 
@@ -31,7 +33,7 @@ try {
 Write-Host "==> Gradle assembleDebug..." -ForegroundColor Cyan
 Push-Location "$here\android"
 try {
-  cmd /c ".\gradlew.bat assembleDebug"
+  cmd /c ".\gradlew.bat clean assembleDebug"
   if ($LASTEXITCODE -ne 0) { throw "Gradle failed (exit $LASTEXITCODE)" }
 } finally { Pop-Location }
 

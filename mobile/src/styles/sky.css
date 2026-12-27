@@ -1,0 +1,65 @@
+/* ═══ שמיים (כל המסכים), ירח/שמש, וכרטיסי הבדיקה ═══ */
+.hm .hm-sky { position: relative; isolation: isolate; background: linear-gradient(180deg, #3b2c5f 0%, #57407a 48%, #835b91 100%); }
+.hm[data-sky='day'] .hm-sky { background: linear-gradient(180deg, #d9d3f2 0%, #e9def0 52%, #fbe3dc 100%); }
+
+.stars { position: absolute; z-index: -1; inset: 0 0 auto; height: 250px; pointer-events: none; }
+.stars i { position: absolute; border-radius: 50%; background: #fff; opacity: .55; }
+.stars svg { position: absolute; fill: #fff3d6; opacity: .85; }
+.hm[data-sky='day'] .stars { display: none; }
+
+.moon { display: block; overflow: visible; }
+.moon-dark { fill: rgba(255, 255, 255, .13); }
+.moon-lit { fill: #fff3d6; }
+.moon-sea { fill: #ecd9a8; opacity: .75; }
+.moon[data-tone='ink'] .moon-dark { fill: #46336a; }
+.sun { display: block; }
+.sun-disc { fill: #f6b247; }
+.sun-rays path { stroke: #f6b247; stroke-width: 4; stroke-linecap: round; }
+
+.hm-orb { position: absolute; z-index: -1; top: calc(env(safe-area-inset-top) + 12px); left: calc(50% - 29px); }
+
+/* המים מחזירים את אור הירח */
+.hm[data-sky='night'] .jr-crest.c { stroke: #fff3d6; stroke-width: 2; opacity: .9; }
+
+.hm-primary { box-shadow: 0 10px 20px -10px rgba(168, 33, 63, .7); }
+
+/* ── ערב שבת וחג ── */
+.hm-holy { margin-top: 18px; padding: 14px 16px; border-radius: 16px; background: #fff4dd; color: #3d2a05; }
+.hm-holy .top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.hm-holy strong { font-family: var(--display); font-weight: 400; font-size: 21px; line-height: 1.2; }
+.hm-holy .top span { font-size: 14px; }
+.hm-holy .top b { font-size: 19px; font-variant-numeric: tabular-nums; }
+.hm-holy p { margin-top: 8px; font-size: 13.5px; line-height: 1.55; }
+.hm-holy p.mk:first-child { margin-top: 0; }
+.hm-holy + .hm-error { margin-top: 10px; }
+
+/* ── כרטיסי הבדיקה ── */
+.bt-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+.bt { display: flex; flex-direction: column; align-items: flex-start; padding: 14px 14px 12px; border-radius: 16px; }
+.bt[data-when='morning'] { background: linear-gradient(180deg, #ffd9c6 0%, #ffeccb 100%); color: #3a1f2b; }
+.bt[data-when='evening'] { background: linear-gradient(180deg, #33244f 0%, #654779 100%); color: #fff; }
+.bt[data-state='open'] { box-shadow: 0 0 0 3px var(--honey), 0 10px 20px -12px rgba(36, 18, 47, .55); }
+.bt-art { width: 64px; height: 40px; align-self: flex-end; fill: none; stroke-linecap: round; }
+.bt[data-when='morning'] .bt-glow { fill: #f29a3a; }
+.bt[data-when='morning'] .bt-rays { stroke: #f29a3a; stroke-width: 2.6; }
+.bt[data-when='morning'] .bt-line { stroke: #b4543f; stroke-width: 1.8; opacity: .6; }
+.bt[data-when='evening'] .bt-glow { fill: #fff3d6; }
+.bt[data-when='evening'] .bt-line { stroke: #8fdde2; stroke-width: 1.8; }
+.bt h4 { margin-top: 8px; font-size: 14.5px; font-weight: 700; line-height: 1.2; }
+.bt p { margin-top: 4px; font-weight: 600; font-size: clamp(18px, 5.4vw, 21px); line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bt button { align-self: stretch; min-height: 44px; margin-top: 12px; border-radius: 11px; font-weight: 700; font-size: 15px; }
+.bt[data-when='morning'] button { background: #24122f; color: #fff; }
+.bt[data-when='evening'] button { background: var(--honey); color: #35200a; }
+.bt-state { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; margin-top: 8px; font-size: 12.5px; font-weight: 600; opacity: .88; }
+.bt[data-state='done'] .bt-state, .bt[data-state='missed'] .bt-state { padding: 0 11px; border-radius: 8px; opacity: 1; }
+.bt[data-state='done'] .bt-state { background: #2b7a5a; color: #fff; }
+.bt[data-state='missed'] .bt-state { background: #fbe9ec; color: #8b1330; }
+.bt-pair + .hm-list:not(:empty) { margin-top: 8px; }
+
+/* היום הנבחר בלוח: מופע הירח של אותו ליל */
+.cl-sel-side { flex: none; display: flex; align-items: center; gap: 10px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hm-orb { animation: orb-rise .9s cubic-bezier(.16, 1, .3, 1) both; }
+  @keyframes orb-rise { from { transform: translateY(34px); opacity: 0; } }
+}

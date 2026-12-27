@@ -44,7 +44,7 @@
   border-radius: 4px !important;
   padding: 14px 14px 12px !important;
   box-shadow: 0 10px 28px -10px rgba(59, 31, 47, 0.45) !important;
-  font-family: Heebo, system-ui, sans-serif;
+  font-family: var(--body);
   color: #24122f;
 }
 .maplibregl-popup-tip { display: none; }

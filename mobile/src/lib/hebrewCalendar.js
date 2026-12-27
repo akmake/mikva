@@ -9,7 +9,9 @@ import tzlookup from 'tz-lookup'
 
 const DEFAULT_LAT = 31.7683
 const DEFAULT_LNG = 35.2137
-const DEFAULT_ELEVATION = 800
+// כל הזמנים מחושבים בגובה פני הים, בארץ ובחו״ל. גובה אחיד של 800 מ׳ הציג
+// בחוף שקיעה מאוחרת בכ־5 דקות, ולכן גם מועד מאוחר להפסק טהרה ולבדיקת ערב.
+const ELEVATION = 0
 
 export const MONTH_NAMES = {
   1: 'ניסן', 2: 'אייר', 3: 'סיוון', 4: 'תמוז', 5: 'אב', 6: 'אלול',
@@ -36,7 +38,7 @@ export function getTz(lat, lng) {
 function buildCal(jsDate, lat, lng) {
   const tz = getTz(lat, lng)
   const dt = DateTime.fromJSDate(jsDate, { zone: tz })
-  const geo = new GeoLocation('', lat, lng, DEFAULT_ELEVATION, tz)
+  const geo = new GeoLocation('', lat, lng, ELEVATION, tz)
   const cal = new ComplexZmanimCalendar(geo)
   cal.setDate(dt)
   return { cal, tz }
@@ -49,7 +51,7 @@ export function getZmanimForDate(jsDate, lat = DEFAULT_LAT, lng = DEFAULT_LNG) {
     sunset:       z.Sunset       ? new Date(z.Sunset)       : null,
     minchaKetana: z.MinchaKetana ? new Date(z.MinchaKetana) : null,
     alotHaShachar:z.Alos72       ? new Date(z.Alos72)       : null,
-    tzais:        z.Tzais8Point5Degrees ? new Date(z.Tzais8Point5Degrees) : null,
+    tzais:        z.TzaisGeonim8Point5Degrees ? new Date(z.TzaisGeonim8Point5Degrees) : null,
     sunrise:      z.Sunrise      ? new Date(z.Sunrise)      : null,
   }
 }

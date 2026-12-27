@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">מקווה</string>
+    <string name="title_activity_main">מקווה</string>
+    <string name="package_name">com.mikva.app</string>
+    <string name="custom_url_scheme">com.mikva.app</string>
+    <string name="widget_name">לוח מצב ותזכורות</string>
+    <string name="widget_description">המצב היום והתזכורות הקרובות</string>
+    <string name="widget_empty">פתחי את האפליקציה לעדכון</string>
+</resources>

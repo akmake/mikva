@@ -7,12 +7,14 @@ const ENDPOINT = 'https://nominatim.openstreetmap.org/search'
 const cache = new Map()
 let lastCall = 0
 
-async function ask(text) {
+async function ask(text, abroad) {
   const wait = lastCall + 1100 - Date.now()
   if (wait > 0) await new Promise((r) => setTimeout(r, wait))
   lastCall = Date.now()
   const params = new URLSearchParams({
-    q: text, format: 'jsonv2', addressdetails: '1', limit: '5', countrycodes: 'il,ps', 'accept-language': 'he',
+    q: text, format: 'jsonv2', addressdetails: '1', limit: '5', 'accept-language': 'he',
+    // בארץ מגבילים לישראל; בחו״ל מחפשים בכל העולם
+    ...(abroad ? {} : { countrycodes: 'il,ps' }),
   })
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), 12000)
@@ -46,16 +48,17 @@ function toPlace(row, askedNumber) {
   }
 }
 
-export async function searchAddress(input) {
+export async function searchAddress(input, abroad = false) {
   const text = input.trim().replace(/\s+/g, ' ')
-  if (cache.has(text)) return cache.get(text)
+  const key = `${abroad}|${text}`
+  if (cache.has(key)) return cache.get(key)
   const number = text.match(/(^|\s)\d{1,4}[א-ת]?(?=\s|,|$)/)?.[0]
-  let rows = await ask(text)
+  let rows = await ask(text, abroad)
   // מספר בית שלא קיים במפה: מנסים שוב לפי הרחוב בלבד
-  if (!rows.length && number) rows = await ask(text.replace(number, ' ').trim())
+  if (!rows.length && number) rows = await ask(text.replace(number, ' ').trim(), abroad)
   const seen = new Set()
   const places = rows.map((r) => toPlace(r, !!number)).filter((p) => !seen.has(p.label) && seen.add(p.label))
-  cache.set(text, places)
+  cache.set(key, places)
   return places
 }
 

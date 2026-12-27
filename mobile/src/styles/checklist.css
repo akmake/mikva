@@ -1,7 +1,7 @@
 /* ═══ רשימת ההכנה לטבילה: שורות לחיצות, וי שנמתח בסימון, ופס מים שמתמלא ═══ */
 .ck { color: #24122f; }
 .ck-progress p { display: flex; align-items: baseline; gap: 6px; font-size: 14px; color: #6d6075; }
-.ck-progress p b { font-family: 'Bellefair', 'Frank Ruhl Libre', serif; font-weight: 400; font-size: 30px; line-height: 1; color: #24122f; }
+.ck-progress p b { font-family: var(--display); font-weight: 400; font-size: 25px; line-height: 1; color: #24122f; }
 .ck-progress[data-full='true'] p b { color: #1b5e41; }
 .ck-bar { height: 12px; margin-top: 9px; border-radius: 6px; background: #ebe6f0; overflow: hidden; }
 .ck-bar span { display: block; height: 100%; border-radius: 6px; background: linear-gradient(180deg, #8fdde2, #2ea0b2); transition: width .45s cubic-bezier(.2, .8, .2, 1); }

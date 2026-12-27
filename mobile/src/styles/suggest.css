@@ -1,0 +1,18 @@
+/* טופס "שליחה למערכת" וכפתור התיקון בכרטיס המקווה */
+.sg-lead { margin-bottom: 12px; font-size: 14.5px; line-height: 1.5; color: #4a3b55; }
+.sg-kinds { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-bottom: 14px; }
+.sg-kinds button { min-height: 44px; border-radius: 12px; background: #f4f1f7; font-size: 14px; font-weight: 700; }
+.sg-kinds button[aria-checked='true'] { background: #46336a; color: #fff; }
+.sg-form label { display: block; margin-bottom: 10px; font-size: 13px; font-weight: 700; }
+.sg-form input, .sg-form textarea { display: block; width: 100%; margin-top: 4px; padding: 0 12px; border: 1px solid #c9bfd4; border-radius: 12px; background: #fff; font-size: 16px; }
+.sg-form input { height: 46px; text-align: right; }
+.sg-form textarea { padding-block: 10px; resize: vertical; font: inherit; font-size: 16px; }
+.sg-small { margin: 2px 0 12px; font-size: 12.5px; color: #6b5f74; }
+.sg-main, .sg-alt { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; border-radius: 14px; font-size: 15px; font-weight: 700; }
+.sg-main { background: #46336a; color: #fff; }
+.sg-main:disabled { opacity: .45; }
+.sg-alt { margin-top: 8px; background: #f4f1f7; color: #46336a; }
+.sg-done p { margin-bottom: 14px; font-size: 15.5px; line-height: 1.55; }
+.mk-fix { display: block; width: 100%; min-height: 44px; margin-top: 6px; font-size: 13px; font-weight: 700; color: #46336a; text-decoration: underline; text-underline-offset: 3px; }
+.sg-err { display: block; margin-top: 4px; font-style: normal; font-weight: 600; color: #a8213f; }
+.sg-pair { display: grid; grid-template-columns: 1fr 108px; gap: 8px; align-items: start; }

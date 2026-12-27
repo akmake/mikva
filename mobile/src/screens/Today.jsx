@@ -14,14 +14,19 @@ import Icon from '../ui/Icon'
 import Journey from '../ui/Journey'
 import DayLine from '../ui/DayLine'
 import BedikaPlan from '../ui/BedikaPlan'
+import BedikaTile from '../ui/BedikaTile'
+import { Moon, Sun, Stars } from '../ui/Sky'
 import { ChafifaSheet, useChafifa } from '../sheets/Chafifa'
+import { reminderPrefs, mikvehDayOf, husbandMessage, mikvehEvening } from '../lib/reminderPlan'
+import { holyEvePlan, mikvehHolyNote, noonOf } from '../lib/holy'
+import { isNative } from '../lib/nativeReminders'
 
 const JERUSALEM = { lat: 31.7767, lng: 35.2345, tz: 'Asia/Jerusalem' }
 
 export default function Today() {
   const {
     cycle, dataLoaded, error, refresh, cleanState, effectivePhase, vesetConcerns,
-    location, now, todayCal, todayHD, openDay, openSettings,
+    location, now, todayCal, todayHD, openDay, openSettings, abroad,
   } = useApp()
   const { lat, lng, tz } = location ?? JERUSALEM
 
@@ -33,7 +38,7 @@ export default function Today() {
 
   // ── תאריך ──
   const dow = todayCal.getDayOfWeek()
-  const holiday = useMemo(() => holidayLabel(todayCal), [todayCal])
+  const holiday = useMemo(() => holidayLabel(todayCal, abroad), [todayCal, abroad])
   const clock = fmtClock(now, tz)
   const gregorian = now.toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: tz })
 
@@ -170,6 +175,21 @@ export default function Today() {
   const showPrep = ['counting_7', 'waiting_mikveh'].includes(effectivePhase) || mikvehDayReached
   const hasTasks = bw || canHefsek || mikvehDayReached || showPrep
 
+  // ── תזכורות בטלפון, ותזכורת לבעל ליום המקווה ──
+  const prefs = reminderPrefs(cycle?.reminders)
+  const giftHD = prefs.husband && ['counting_7', 'waiting_mikveh'].includes(effectivePhase)
+    ? mikvehDayOf(cycle, cleanState) : null
+  const gift = giftHD ? husbandMessage(giftHD, prefs.husbandPhone, { lat, lng, tz, abroad }) : null
+  const giftDate = gift?.day.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })
+
+  // ── ערב שבת / חג, וליל טבילה שסמוך להם ──
+  const eve = holyEvePlan({ now, location: { lat, lng }, abroad, candle: cycle?.candleMinutes })
+  const upcomingHD = ['counting_7', 'waiting_mikveh'].includes(effectivePhase) ? mikvehDayOf(cycle, cleanState) : null
+  const upcomingEve = upcomingHD ? mikvehEvening(upcomingHD) : null
+  const daysToMikveh = upcomingEve ? Math.round((upcomingEve - noonOf(now)) / 86400000) : null
+  const holyNote = daysToMikveh != null && daysToMikveh >= 0 && daysToMikveh <= 7
+    ? mikvehHolyNote(upcomingEve, abroad) : null
+
   // ── המשפט שמתחת למצב ──
   let stateLine = detail
   if (countdown) {
@@ -188,6 +208,8 @@ export default function Today() {
     <div className="hm" data-sky={onah?.period === 'day' ? 'day' : 'night'}>
       {/* ═══ השדה העליון: תאריך, שעה, מצב, והדרך אל המים ═══ */}
       <section className="hm-sky">
+        <Stars />
+        <div className="hm-orb">{onah?.period === 'day' ? <Sun size={58} /> : <Moon date={now} size={58} />}</div>
         <div className="hm-col">
           <header className="hm-bar">
             <div className="hm-brand"><b>טהרה</b><small>ב״ה</small></div>
@@ -263,6 +285,25 @@ export default function Today() {
                 period={onah?.period} pct={onah?.pct} now={now} tz={tz} span={span}
               />
 
+              {(eve || holyNote) && (
+                <div className="hm-holy">
+                  {eve && (
+                    <>
+                      <div className="top">
+                        <strong>{eve.title}</strong>
+                        <span>{eve.candles.label} <b>{fmtTime(eve.candles.at, tz)}</b></span>
+                      </div>
+                      {eve.days > 1 && <p>{eve.days === 2 ? 'יומיים רצופים' : 'שלושה ימים רצופים'} של שבת וחג. כדאי להכין מראש את מה שצריך.</p>}
+                      {eve.eruv && <p><b>לא לשכוח עירוב תבשילין</b> היום, לפני החג.</p>}
+                    </>
+                  )}
+                  {holyNote && <p className="mk"><b>{holyNote.title}.</b> {holyNote.text}</p>}
+                </div>
+              )}
+              {abroad && location && location.lat === JERUSALEM.lat && (
+                <p className="hm-error">לא התקבל מיקום, ולכן הזמנים מחושבים לפי ירושלים. אשרי גישה למיקום.</p>
+              )}
+
               <button className="hm-primary" onClick={() => openDay(todayHD)}>
                 <Icon name="drop" size={20} stroke={1.9} />
                 רישום ראייה
@@ -300,22 +341,21 @@ export default function Today() {
               {hasTasks && (
                 <>
                   <h3 className="hm-h">לביצוע היום</h3>
+                  {bw && (
+                    <div className="bt-pair">
+                      <BedikaTile
+                        when="morning" title="בדיקת בוקר" state={morning}
+                        window={fmtRange(bw.morningStart, bw.morningEnd, tz)}
+                        onDo={() => doBedika('morning')} busy={busy}
+                      />
+                      <BedikaTile
+                        when="evening" title="בדיקת ערב" state={evening}
+                        window={fmtRange(bw.eveningStart, bw.eveningEnd, tz)}
+                        onDo={() => doBedika('evening')} busy={busy}
+                      />
+                    </div>
+                  )}
                   <div className="hm-list">
-                    {bw && (
-                      <>
-                        <TaskRow
-                          icon="sunrise" title="בדיקת בוקר" state={morning}
-                          window={fmtRange(bw.morningStart, bw.morningEnd, tz)}
-                          onDo={() => doBedika('morning')} busy={busy}
-                        />
-                        <TaskRow
-                          icon="moon" title="בדיקת ערב" state={evening}
-                          window={fmtRange(bw.eveningStart, bw.eveningEnd, tz)}
-                          onDo={() => doBedika('evening')} busy={busy}
-                        />
-                      </>
-                    )}
-
                     {canHefsek && (
                       <div className="hm-block">
                         <div className="head">
@@ -359,6 +399,28 @@ export default function Today() {
                 </>
               )}
 
+              {gift && (
+                <>
+                  <h3 className="hm-h">לקראת המקווה</h3>
+                  <div className="hm-list">
+                    <button className="hm-row" onClick={() => window.open(gift.url, '_blank')}>
+                      <span className="hm-mark"><Icon name="gift" size={20} /></span>
+                      <span className="body">
+                        <span className="t">תזכורת לבעל: מתנה</span>
+                        <span className="s">שליחה בוואטסאפ עם קישור ליומן, ל{giftDate}</span>
+                      </span>
+                      <Icon name="chevL" size={20} />
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {isNative && !prefs.enabled && cycle?.latestSighting && (
+                <button className="hm-first" style={{ display: 'block', width: '100%', textDecoration: 'underline' }} onClick={openSettings}>
+                  התזכורות בטלפון כבויות. להפעלה בהגדרות
+                </button>
+              )}
+
               {bw && cycle?.hefsekTahara && (
                 <>
                   <h3 className="hm-h">ימי הבדיקה<small>יום {cleanNum} מתוך 7</small></h3>
@@ -393,23 +455,6 @@ export default function Today() {
       )}
 
       {chafifaOpen && <ChafifaSheet cycle={cycle} onRefresh={refresh} onClose={() => setChafifaOpen(false)} mikveh={mikvehInfo} />}
-    </div>
-  )
-}
-
-const STATE_TEXT = { done: 'נעשתה', later: 'עוד לא הגיע הזמן', missed: 'הוחמצה', open: 'אפשר עכשיו' }
-
-function TaskRow({ icon, title, state, window, onDo, busy }) {
-  return (
-    <div className="hm-row">
-      <span className="hm-mark" data-state={state}>
-        <Icon name={state === 'done' ? 'check' : state === 'missed' ? 'alert' : icon} size={20} />
-      </span>
-      <span className="body">
-        <span className="t">{title}</span>
-        <span className="s">{window}, {STATE_TEXT[state]}</span>
-      </span>
-      {state === 'open' && <button className="hm-mini" onClick={onDo} disabled={busy}>נקייה</button>}
     </div>
   )
 }

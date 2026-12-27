@@ -1,0 +1,17 @@
+/* גיליון הסטטיסטיקה */
+.st-empty { padding: 24px 0; font-size: 15.5px; line-height: 1.6; text-align: center; color: #4a3b55; }
+.st-hero { padding: 18px 16px; border-radius: 18px; background: #46336a; color: #fff; text-align: center; }
+.st-hero b { display: block; font-size: 60px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.st-hero span { display: block; margin-top: 8px; font-size: 14.5px; }
+.st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.st-grid div { padding: 12px 14px; border-radius: 14px; background: #f4f1f7; }
+.st-grid dt { font-size: 12.5px; color: #6b5f74; }
+.st-grid dd { margin-top: 2px; font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.st-since { margin: 14px 0; font-size: 14.5px; }
+.st section { margin-top: 18px; }
+.st-bars { margin-top: 8px; }
+.st-bars li { display: grid; grid-template-columns: 96px 1fr 30px; align-items: center; gap: 10px; min-height: 34px; border-bottom: 1px solid #ece7f0; font-size: 13.5px; }
+.st-bars i { display: block; height: 10px; }
+.st-bars em { display: block; height: 100%; border-start-end-radius: 4px; border-end-end-radius: 4px; background: #a8213f; }
+.st-bars b { text-align: end; font-variant-numeric: tabular-nums; }
+.st-note { margin-top: 16px; font-size: 12.5px; line-height: 1.6; color: #6b5f74; }
