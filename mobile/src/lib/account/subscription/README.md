@@ -4,4 +4,6 @@
 - `forget()` ← ביציאה מהחשבון ולפני מחיקתו.
 - `purchase` — קיים רק כשאפשר לקנות בתוך האפליקציה: `plans()`, `buy(plan)`, `restore(uid)`.
 
-`store.js` — Google Play דרך RevenueCat. `server.js` — שרת שמתעדכן מתשלום באתר.
+- `remove` — קיים במקור שרת: מבטל חיוב ומוחק נתונים כשמוחקים חשבון.
+
+`store.js` — App Store / Google Play דרך RevenueCat. `server.js` — השרת של האתר. `combined.js` — שניהם (אייפון).

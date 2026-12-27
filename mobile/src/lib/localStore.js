@@ -50,7 +50,15 @@ async function load() {
   return _db
 }
 
+// מי שרוצה לדעת שהנתונים השתנו (הגיבוי האוטומטי)
+const savers = new Set()
+export function onSave(fn) {
+  savers.add(fn)
+  return () => savers.delete(fn)
+}
+
 async function save() {
+  savers.forEach((fn) => fn())
   await Preferences.set({ key: KEY, value: JSON.stringify(_db) })
 }
 
@@ -374,6 +382,18 @@ export async function deleteObservation(id) {
   _db.observations = _db.observations.filter((o) => String(o._id) !== String(id))
   await save()
   return { ok: true }
+}
+
+// ── גיבוי ושחזור ─────────────────────────────────────────────────────────────
+export async function exportDb() {
+  await load()
+  return clone(_db)
+}
+
+// מחליף את כל הנתונים. אחרי הקריאה מרעננים את האפליקציה.
+export async function importDb(db) {
+  _db = { ...emptyDb(), ...db, settings: { ...defaultSettings(), ...db.settings } }
+  await save()
 }
 
 // ── מחיקת כל הנתונים ─────────────────────────────────────────────────────────

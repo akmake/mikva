@@ -3,6 +3,7 @@ import { api } from '../lib/api'
 import { CHAFIFA_GROUPS, CHAFIFA_ITEMS } from '../lib/status'
 import { Button, Sheet } from '../ui/controls'
 import Icon from '../ui/Icon'
+import { tr } from '../lib/i18n'
 
 // ── הכנה לטבילה: רשימות סימון (מה להסיר ומה לקחת), עם סימון שנשמר בנידה ────────
 export function useChafifa(cycle, onRefresh) {
@@ -36,8 +37,8 @@ export function ChafifaList({ cycle, onRefresh }) {
       <div className="ck-progress" data-full={done === total}>
         <p>
           {done === total
-            ? <b>הכול מסומן</b>
-            : <><b>{done}</b> מתוך {total} סומנו</>}
+            ? <b>{tr("הכול מסומן")}</b>
+            : <><b>{done}</b>{" " + tr("מתוך") + " "}{total}{" " + tr("סומנו")}</>}
         </p>
         <div className="ck-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
           <span style={{ width: `${pct}%` }} />
@@ -91,17 +92,17 @@ export function ChafifaList({ cycle, onRefresh }) {
 export function ChafifaSheet({ cycle, onRefresh, onClose, mikveh }) {
   return (
     <Sheet
-      title="הכנה לטבילה"
+      title={tr("הכנה לטבילה")}
       onClose={onClose}
       footer={mikveh && <MikvehMark {...mikveh} />}
     >
       {mikveh?.done ? (
-        <p className="py-6 text-center text-[15px] text-ink-mute">הטבילה נרשמה. הרשימה אופסה ותתחיל ריקה בפעם הבאה.</p>
+        <p className="py-6 text-center text-[15px] text-ink-mute">{tr("הטבילה נרשמה. הרשימה אופסה ותתחיל ריקה בפעם הבאה.")}</p>
       ) : (
         <>
           <ChafifaList cycle={cycle} onRefresh={onRefresh} />
           <p className="mt-4 text-[12.5px] leading-relaxed text-ink-mute">
-            הסימון הוא תיעוד בלבד. הרשימה כללית, ובמקרה של ספק יש לשאול רב או מדריכת כלות.
+            {tr("הסימון הוא תיעוד בלבד. הרשימה כללית, ובמקרה של ספק יש לשאול רב או מדריכת כלות.")}
           </p>
         </>
       )}
@@ -114,14 +115,14 @@ function MikvehMark({ done, doneAt, can, busy, onDo }) {
     return (
       <p className="flex items-center justify-center gap-2 rounded-md bg-tahor-wash px-4 py-3.5 text-[15px] font-semibold text-tahor">
         <Icon name="check" size={20} stroke={2.2} />
-        בוצעה טבילה{doneAt ? ` · ${doneAt}` : ''}
+        {tr("בוצעה טבילה")}{doneAt ? ` · ${doneAt}` : ''}
       </p>
     )
   }
   if (!can) {
-    return <p className="rounded bg-paper px-4 py-3.5 text-center text-[14px] text-ink-soft">סימון הטבילה יהיה זמין בליל הטבילה, משקיעה</p>
+    return <p className="rounded bg-paper px-4 py-3.5 text-center text-[14px] text-ink-soft">{tr("סימון הטבילה יהיה זמין בליל הטבילה, משקיעה")}</p>
   }
   return (
-    <Button tone="mikveh" icon="wave" disabled={busy} onClick={onDo}>סימון שבוצעה טבילה</Button>
+    <Button tone="mikveh" icon="wave" disabled={busy} onClick={onDo}>{tr("סימון שבוצעה טבילה")}</Button>
   )
 }

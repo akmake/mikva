@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Toggle, Segmented } from '../ui/controls'
 import { isNative, requestNotificationPermission, pinWidget } from '../lib/nativeReminders'
+import { tr } from '../lib/i18n'
 
 const FIELD = 'h-11 rounded-sm border-2 border-solid border-transparent bg-paper-bright px-2 text-[16px] outline-none focus:border-rose'
 
@@ -11,7 +12,7 @@ export default function ReminderSettings({ prefs, save, Group, Row }) {
   async function enable(on) {
     setNote('')
     if (on && !(await requestNotificationPermission())) {
-      setNote('אין הרשאה להתראות. אפשר לאשר בהגדרות הטלפון, תחת ״אפליקציות ← מקווה ← התראות״.')
+      setNote(tr("אין הרשאה להתראות. אפשר לאשר בהגדרות הטלפון, תחת ״אפליקציות ← מקווה ← התראות״."))
       return
     }
     set({ enabled: on })
@@ -19,21 +20,21 @@ export default function ReminderSettings({ prefs, save, Group, Row }) {
 
   async function addWidget() {
     setNote((await pinWidget())
-      ? 'אשרי את ההוספה בחלון שנפתח.'
-      : 'במסך הבית: לחיצה ארוכה, ״ווידג׳טים״, ואז ״מקווה״.')
+      ? tr("אשרי את ההוספה בחלון שנפתח.")
+      : tr("במסך הבית: לחיצה ארוכה, ״ווידג׳טים״, ואז ״מקווה״."))
   }
 
   const kinds = [
-    ['bedika', 'בדיקות בשבעה נקיים', 'לפני סוף זמן בדיקת בוקר וערב'],
-    ['hefsek', 'הפסק טהרה', 'לפני השקיעה, כשהגיע היום'],
-    ['veset', 'ימי חשש ווסת', 'לקראת העונה'],
-    ['mikveh', 'ליל הטבילה', 'בבוקר ולפני השקיעה'],
-    ['husband', 'מתנה מהבעל', 'ביום המקווה, וכפתור שליחה לבעל במסך הבית'],
+    ['bedika', tr("בדיקות בשבעה נקיים"), tr("לפני סוף זמן בדיקת בוקר וערב")],
+    ['hefsek', tr("הפסק טהרה"), tr("לפני השקיעה, כשהגיע היום")],
+    ['veset', tr("ימי חשש ווסת"), tr("לקראת העונה")],
+    ['mikveh', tr("ליל הטבילה"), tr("בבוקר ולפני השקיעה")],
+    ['husband', tr("מתנה מהבעל"), tr("ביום המקווה, וכפתור שליחה לבעל במסך הבית")],
   ]
 
   return (
-    <Group title="תזכורות">
-      <Row title="תזכורות בטלפון" desc={isNative ? 'התראה גם כשהאפליקציה סגורה' : 'ההתראות והווידג׳ט פועלים באפליקציה המותקנת בטלפון'}>
+    <Group title={tr("תזכורות")}>
+      <Row title={tr("תזכורות בטלפון")} desc={isNative ? tr("התראה גם כשהאפליקציה סגורה") : tr("ההתראות והווידג׳ט פועלים באפליקציה המותקנת בטלפון")}>
         <Toggle on={prefs.enabled} onChange={enable} />
       </Row>
 
@@ -44,21 +45,21 @@ export default function ReminderSettings({ prefs, save, Group, Row }) {
               <Toggle on={prefs[key]} onChange={(v) => set({ [key]: v })} />
             </Row>
           ))}
-          <Row title="כמה זמן לפני" desc="דקות לפני סוף הזמן">
+          <Row title={tr("כמה זמן לפני")} desc={tr("דקות לפני סוף הזמן")}>
             <Segmented
               value={String(prefs.lead)}
               onChange={(v) => set({ lead: Number(v) })}
               options={[{ value: '15', label: '15' }, { value: '30', label: '30' }, { value: '60', label: '60' }]}
             />
           </Row>
-          <Row title="לא בשבת ובחג" desc="במקום זאת, תזכורת אחת לפני הכניסה">
+          <Row title={tr("לא בשבת ובחג")} desc={tr("במקום זאת, תזכורת אחת לפני הכניסה")}>
             <Toggle on={prefs.shabbat} onChange={(v) => set({ shabbat: v })} />
           </Row>
         </>
       )}
 
       {prefs.husband && (
-        <Row title="טלפון של הבעל" desc="לשליחה ישירה בוואטסאפ (לא חובה)">
+        <Row title={tr("טלפון של הבעל")} desc={tr("לשליחה ישירה בוואטסאפ (לא חובה)")}>
           <input
             type="tel" dir="ltr" inputMode="tel" placeholder="050-0000000"
             defaultValue={prefs.husbandPhone}
@@ -67,12 +68,12 @@ export default function ReminderSettings({ prefs, save, Group, Row }) {
           />
         </Row>
       )}
-      <Row title="הודעות דיסקרטיות" desc="בהתראה ובווידג׳ט לא ייכתב במה מדובר">
+      <Row title={tr("הודעות דיסקרטיות")} desc={tr("בהתראה ובווידג׳ט לא ייכתב במה מדובר")}>
         <Toggle on={prefs.discreet} onChange={(v) => set({ discreet: v })} />
       </Row>
       {isNative && (
-        <Row title="ווידג׳ט למסך הבית" desc="לוח מצב והתזכורות הקרובות">
-          <button onClick={addWidget} className="min-h-[44px] rounded-sm bg-[#46336a] px-4 text-[14px] font-bold text-white">הוספה</button>
+        <Row title={tr("ווידג׳ט למסך הבית")} desc={tr("לוח מצב והתזכורות הקרובות")}>
+          <button onClick={addWidget} className="min-h-[44px] rounded-sm bg-[#46336a] px-4 text-[14px] font-bold text-white">{tr("הוספה")}</button>
         </Row>
       )}
       {note && <p className="py-3 text-[13px] text-ink-soft" role="status">{note}</p>}

@@ -14,6 +14,7 @@ import Waterline from '../ui/Waterline'
 import { searchAddress, townKey } from '../lib/geocode'
 import { createMap, ISRAEL_BOUNDS, hasOfflineMap } from '../lib/mapSetup'
 import { inIsraelCoords } from '../lib/region'
+import { tr, DIR } from '../lib/i18n'
 
 // ── מפה אופליין מלאה ─────────────────────────────────────────────────────────
 // רקע: קובץ וקטורי (PMTiles) של ישראל מוטמע במכשיר (public/israel.pmtiles),
@@ -119,10 +120,10 @@ export default function Mikvaot() {
       ? filtered.filter((m) => m.geoPrecision === 'city' && townKey(m.city) === town).map((m) => ({ m, km: null }))
       : []
     const summary = within.length >= 3
-      ? `${within.length} מקוואות עד ${AREA_KM} ק״מ`
+      ? tr("{0} מקוואות עד {1} ק״מ", within.length, AREA_KM)
       : within.length
-        ? `רק ${within.length === 1 ? 'אחד' : within.length} עד ${AREA_KM} ק״מ, ומוצגים גם הבאים בתור`
-        : `אין מקווה עד ${AREA_KM} ק״מ, מוצגים הקרובים ביותר`
+        ? tr("רק {0} עד {1} ק״מ, ומוצגים גם הבאים בתור", within.length === 1 ? tr("אחד") : within.length, AREA_KM)
+        : tr("אין מקווה עד {0} ק״מ, מוצגים הקרובים ביותר", AREA_KM)
     return { close, items: [...close, ...sameTown], summary }
   }, [place, filtered])
 
@@ -160,7 +161,7 @@ export default function Mikvaot() {
     try {
       const found = await searchAddress(text, abroad)
       if (asked.current !== text) return // בינתיים הטקסט השתנה
-      if (!found.length) setAddrError('לא מצאנו את הכתובת. נסי לכתוב רחוב, מספר ועיר.')
+      if (!found.length) setAddrError(tr("לא מצאנו את הכתובת. נסי לכתוב רחוב, מספר ועיר."))
       else if (found.length === 1) pickPlace(found[0])
       else setPlaces(found)
     } catch (err) {
@@ -177,7 +178,7 @@ export default function Mikvaot() {
     if (!placeMarker.current) {
       const el = document.createElement('div')
       el.className = 'mk-place'
-      el.setAttribute('aria-label', 'הכתובת שחיפשת')
+      el.setAttribute('aria-label', tr("הכתובת שחיפשת"))
       placeMarker.current = new maplibregl.Marker({ element: el, anchor: 'bottom' })
     }
     placeMarker.current.setLngLat([place.lng, place.lat]).addTo(map)
@@ -202,7 +203,7 @@ export default function Mikvaot() {
   function locate() {
     if (place) { clearAddress(); setQ('') }
     setLocError(null)
-    if (!navigator.geolocation) { setLocError('המכשיר לא תומך באיתור מיקום'); return }
+    if (!navigator.geolocation) { setLocError(tr("המכשיר לא תומך באיתור מיקום")); return }
     setLocating(true)
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -215,7 +216,7 @@ export default function Mikvaot() {
         if (!meMarker.current) {
           const el = document.createElement('div')
           el.className = 'mk-me'
-          el.setAttribute('aria-label', 'המיקום שלי')
+          el.setAttribute('aria-label', tr("המיקום שלי"))
           meMarker.current = new maplibregl.Marker({ element: el })
         }
         meMarker.current.setLngLat([here.lng, here.lat]).addTo(map)
@@ -223,7 +224,7 @@ export default function Mikvaot() {
       },
       (err) => {
         setLocating(false)
-        setLocError(err?.code === 1 ? 'לא ניתנה הרשאה למיקום. אפשר לאשר בהגדרות הדפדפן או הטלפון.' : 'לא הצלחנו לאתר את המיקום. בדקי שהמיקום פעיל ונסי שוב.')
+        setLocError(err?.code === 1 ? tr("לא ניתנה הרשאה למיקום. אפשר לאשר בהגדרות הדפדפן או הטלפון.") : tr("לא הצלחנו לאתר את המיקום. בדקי שהמיקום פעיל ונסי שוב."))
       },
       { enableHighAccuracy: true, timeout: 15000 },
     )
@@ -250,7 +251,7 @@ export default function Mikvaot() {
     try {
       map = createMap(containerRef.current, { bounds: ISRAEL_BOUNDS, fitBoundsOptions: { padding: 12 } })
     } catch (e) {
-      setError('שגיאה בטעינת המפה: ' + e.message)
+      setError(tr("שגיאה בטעינת המפה: ") + e.message)
       return
     }
     mapRef.current = map
@@ -390,11 +391,11 @@ export default function Mikvaot() {
   }, [selected, mapReady])
 
   return (
-    <div className="hm mk" data-sky={sky} dir="rtl">
+    <div className="hm mk" data-sky={sky} dir={DIR}>
       <section className="hm-sky">
         <div className="hm-col">
           <header className="hm-bar">
-            <div className="hm-brand"><b>מקוואות</b><small>{filtered.length} מוצגים</small></div>
+            <div className="hm-brand"><b>{tr("מקוואות")}</b><small>{filtered.length}{" " + tr("מוצגים")}</small></div>
             <MikvaTabs />
           </header>
 
@@ -406,11 +407,11 @@ export default function Mikvaot() {
                 value={q}
                 onChange={(e) => changeQuery(e.target.value)}
                 enterKeyHint="search"
-                placeholder="שם, עיר, או כתובת מדויקת"
-                aria-label="חיפוש מקווה או כתובת"
+                placeholder={tr("שם, עיר, או כתובת מדויקת")}
+                aria-label={tr("חיפוש מקווה או כתובת")}
               />
               {q && (
-                <button type="button" onClick={() => changeQuery('')} aria-label="ניקוי">
+                <button type="button" onClick={() => changeQuery('')} aria-label={tr("ניקוי")}>
                   <Icon name="x" size={18} />
                 </button>
               )}
@@ -420,16 +421,16 @@ export default function Mikvaot() {
               <div className="mk-addr">
                 <button onClick={findAddress} disabled={searching}>
                   <Icon name="pin" size={18} stroke={2} />
-                  {searching ? 'מחפש את הכתובת…' : 'חיפוש הכתובת ומה שבאזור'}
+                  {searching ? tr("מחפש את הכתובת…") : tr("חיפוש הכתובת ומה שבאזור")}
                 </button>
                 {addrError
                   ? <p role="alert">{addrError}</p>
-                  : <p>בלחיצה, מה שכתבת נשלח לשירות הכתובות של OpenStreetMap.</p>}
+                  : <p>{tr("בלחיצה, מה שכתבת נשלח לשירות הכתובות של OpenStreetMap.")}</p>}
               </div>
             )}
 
             {places && (
-              <ul className="mk-places" aria-label="בחירת כתובת">
+              <ul className="mk-places" aria-label={tr("בחירת כתובת")}>
                 {places.map((p) => (
                   <li key={p.id}>
                     <button onClick={() => pickPlace(p)}><Icon name="pin" size={17} />{p.label}</button>
@@ -439,14 +440,14 @@ export default function Mikvaot() {
             )}
 
             <div className="mk-row">
-              <select value={city} onChange={(e) => { if (place) { clearAddress(); setQ('') } setCity(e.target.value) }} aria-label="עיר">
-                <option value="">כל הערים ({mikvas.length})</option>
-                <optgroup label="חוץ לארץ">
+              <select value={city} onChange={(e) => { if (place) { clearAddress(); setQ('') } setCity(e.target.value) }} aria-label={tr("עיר")}>
+                <option value="">{tr("כל הערים (")}{mikvas.length})</option>
+                <optgroup label={tr("חוץ לארץ")}>
                   {cities.filter((c) => foreign.has(c.city)).map((c) => (
                     <option key={c.city} value={c.city}>{c.city} ({c.count})</option>
                   ))}
                 </optgroup>
-                <optgroup label="ארץ ישראל">
+                <optgroup label={tr("ארץ ישראל")}>
                   {cities.filter((c) => !foreign.has(c.city)).map((c) => (
                     <option key={c.city} value={c.city}>{c.city} ({c.count})</option>
                   ))}
@@ -455,12 +456,12 @@ export default function Mikvaot() {
             </div>
 
             {/* מקרא שהוא גם סינון */}
-            <div className="mk-chips" role="group" aria-label="סינון לפי פיקוח">
+            <div className="mk-chips" role="group" aria-label={tr("סינון לפי פיקוח")}>
               {[
-                ['all', 'הכול', null],
-                ['chabad', 'חב״ד', <ChabadLogo key="l" size={17} />],
-                ['center', 'המרכז הארצי', <i key="i" style={{ background: SUPERVISION_COLOR.center }} />],
-                ['bor', 'בור חב״ד', null],
+                ['all', tr("הכול"), null],
+                ['chabad', tr("חב״ד"), <ChabadLogo key="l" size={17} />],
+                ['center', tr("המרכז הארצי"), <i key="i" style={{ background: SUPERVISION_COLOR.center }} />],
+                ['bor', tr("בור חב״ד"), null],
               ].map(([key, label, mark]) => (
                 <button key={key} aria-pressed={only === key} onClick={() => setOnly(only === key ? 'all' : key)}>
                   {mark}
@@ -475,12 +476,12 @@ export default function Mikvaot() {
 
       <div className="mk-map">
         {error && <div className="mk-toast bad">{error}</div>}
-        {loading && <div className="mk-toast">טוען מקוואות…</div>}
+        {loading && <div className="mk-toast">{tr("טוען מקוואות…")}</div>}
         <div ref={containerRef} className="mk-canvas" />
 
         {offMap && (
           <div className="mk-offmap">
-            <p>אין באפליקציה מפה שמורה לאזור הזה. לניווט לחצי על מקווה.</p>
+            <p>{tr("אין באפליקציה מפה שמורה לאזור הזה. לניווט לחצי על מקווה.")}</p>
             {listOnly && (
               <ul>
                 {filtered.map((m) => (
@@ -501,20 +502,20 @@ export default function Mikvaot() {
           {!(place && areaOpen) && (
             <button className="mk-locate" onClick={locate} disabled={locating}>
               <Icon name="pin" size={19} stroke={2} />
-              {locating ? 'מאתר…' : 'המיקום שלי'}
+              {locating ? tr("מאתר…") : tr("המיקום שלי")}
             </button>
           )}
           {place && !areaOpen && (
             <button className="mk-locate" onClick={() => setAreaOpen(true)}>
               <Icon name="list" size={19} stroke={2} />
-              מה באזור הכתובת
+              {tr("מה באזור הכתובת")}
             </button>
           )}
           {place && areaOpen && area && (
             <NearbyList
               area items={area.items} onPick={pickNearby} onClose={() => setAreaOpen(false)}
-              title={`ליד ${place.label}`}
-              summary={place.approx ? `${area.summary}. מספר הבית לא נמצא, המיקום לפי הרחוב` : area.summary}
+              title={tr("ליד {0}", place.label)}
+              summary={place.approx ? tr("{0}. מספר הבית לא נמצא, המיקום לפי הרחוב", area.summary) : area.summary}
             />
           )}
           {!place && me && nearOpen && <NearbyList items={nearby} onPick={pickNearby} onClose={() => setNearOpen(false)} />}

@@ -4,6 +4,7 @@ import { navLinks } from '../lib/navLinks'
 import AddRavSheet from '../sheets/AddRavSheet'
 import RabbiMap from './RabbiMap'
 import Icon from './Icon'
+import { tr, LOCALE } from '../lib/i18n'
 
 // "להגיע לרב": כתובות שאפשר להגיע אליהן עם בד, לפי עיר ולפי קרבה.
 
@@ -33,10 +34,10 @@ function Place({ p, distance, open, onOpen, isMine, onKeep, cardRef }) {
           {p.who && <p className="rb-who">{p.who}</p>}
           <p className="rb-addr">{[p.address, p.area, p.city].filter(Boolean).join(', ')}</p>
         </button>
-        {distance != null && <span className="rb-km">{distance < 1 ? 'פחות מק״מ' : `${distance.toFixed(distance < 10 ? 1 : 0)} ק״מ`}</span>}
+        {distance != null && <span className="rb-km">{distance < 1 ? tr("פחות מק״מ") : tr("{0} ק״מ", distance.toFixed(distance < 10 ? 1 : 0))}</span>}
       </header>
 
-      {p.box && <p className="rb-box">אפשר להשאיר שאלה בתיבה, 24 שעות</p>}
+      {p.box && <p className="rb-box">{tr("אפשר להשאיר שאלה בתיבה, 24 שעות")}</p>}
       {p.hours && <p className="rb-hours"><Icon name="clock" size={15} stroke={1.8} />{p.hours}</p>}
       {p.note && <p className="rb-small">{p.note}</p>}
 
@@ -50,17 +51,17 @@ function Place({ p, distance, open, onOpen, isMine, onKeep, cardRef }) {
         <a key={n} className="rb-call" href={dial(n)}>
           <span><Icon name="phone" size={18} stroke={1.8} /></span>
           <b dir="ltr">{n}</b>
-          <em>חיוג</em>
+          <em>{tr("חיוג")}</em>
         </a>
       ))}
 
       <footer>
         {p.sourceUrl
-          ? <a className="rb-source" href={p.sourceUrl} target="_blank" rel="noreferrer">מקור: {p.sourceName}</a>
+          ? <a className="rb-source" href={p.sourceUrl} target="_blank" rel="noreferrer">{tr("מקור:") + " "}{p.sourceName}</a>
           : <span className="rb-source">{p.sourceName}</span>}
         {(p.phone || p.mobile) && (
           <button type="button" className="rb-source" onClick={() => onKeep(p)} disabled={isMine}>
-            {isMine ? 'שמור כרב שלנו' : 'לשמור כרב שלנו'}
+            {isMine ? tr("שמור כרב שלנו") : tr("לשמור כרב שלנו")}
           </button>
         )}
       </footer>
@@ -118,7 +119,7 @@ export default function RabbiPlaces({ home, rav, onSaveRav }) {
 
   function locate() {
     setLocError('')
-    if (!navigator.geolocation) { setLocError('המכשיר לא תומך באיתור מיקום.'); return }
+    if (!navigator.geolocation) { setLocError(tr("המכשיר לא תומך באיתור מיקום.")); return }
     setLocating(true)
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -128,7 +129,7 @@ export default function RabbiPlaces({ home, rav, onSaveRav }) {
       },
       () => {
         setLocating(false)
-        setLocError('לא הצלחנו לאתר את המיקום. אפשר לבחור עיר מהרשימה.')
+        setLocError(tr("לא הצלחנו לאתר את המיקום. אפשר לבחור עיר מהרשימה."))
       },
       { enableHighAccuracy: true, timeout: 15000 },
     )
@@ -140,15 +141,15 @@ export default function RabbiPlaces({ home, rav, onSaveRav }) {
         <>
           <div className="rb-where">
             <label>
-              <span>עיר</span>
+              <span>{tr("עיר")}</span>
               <select value={city} onChange={(e) => chooseCity(e.target.value)}>
-                <option value="">כל הארץ, לפי קרבה</option>
+                <option value="">{tr("כל הארץ, לפי קרבה")}</option>
                 {CITIES.map((c) => <option key={c.city} value={c.city}>{c.city} ({c.count})</option>)}
               </select>
             </label>
             <button type="button" onClick={locate} disabled={locating}>
               <Icon name="pin" size={18} stroke={1.8} />
-              {locating ? 'מאתר…' : 'קרוב אליי'}
+              {locating ? tr("מאתר…") : tr("קרוב אליי")}
             </button>
           </div>
           {locError && <p className="rb-small">{locError}</p>}
@@ -157,13 +158,13 @@ export default function RabbiPlaces({ home, rav, onSaveRav }) {
         </>
       )}
 
-      {far && <p className="rb-far">אין לנו עדיין כתובת קרובה אליך. אפשר לחפש במאגר הרבנים המלא למטה.</p>}
+      {far && <p className="rb-far">{tr("אין לנו עדיין כתובת קרובה אליך. אפשר לחפש במאגר הרבנים המלא למטה.")}</p>}
       <button type="button" className="rb-wide" onClick={() => setSuggest(true)}>
-        <Icon name="plus" size={18} stroke={2} /> הוספת רב
+        <Icon name="plus" size={18} stroke={2} />{" " + tr("הוספת רב")}
       </button>
       {data.places.length === 0
-        ? <p className="rb-far">אין עדיין רבנים ברשימה. אפשר להוסיף רב, והוא יופיע אחרי אישור.</p>
-        : <p className="rb-tip">לפני שמגיעים מתקשרים, ומוודאים שהרב מקבל בדים ובאיזו שעה.</p>}
+        ? <p className="rb-far">{tr("אין עדיין רבנים ברשימה. אפשר להוסיף רב, והוא יופיע אחרי אישור.")}</p>
+        : <p className="rb-tip">{tr("לפני שמגיעים מתקשרים, ומוודאים שהרב מקבל בדים ובאיזו שעה.")}</p>}
 
       {list.slice(0, shown).map(({ p, distance }) => (
         <Place
@@ -178,18 +179,18 @@ export default function RabbiPlaces({ home, rav, onSaveRav }) {
         />
       ))}
       {list.length > shown && (
-        <button type="button" className="rb-all" onClick={() => setShown(list.length)}>להציג את כל {list.length} הכתובות</button>
+        <button type="button" className="rb-all" onClick={() => setShown(list.length)}>{tr("להציג את כל") + " "}{list.length}{" " + tr("הכתובות")}</button>
       )}
 
       <section className="rb-missing">
-        <h2>לא מצאת רב ליד הבית?</h2>
-        <p>לבית ההוראה אפיקי מים יש מאגר של מאות רבנים בכל הארץ, עם חיפוש לפי כתובת.</p>
-        <a className="rb-wide" href={DIRECTORY} target="_blank" rel="noreferrer">חיפוש רב לפי כתובת</a>
+        <h2>{tr("לא מצאת רב ליד הבית?")}</h2>
+        <p>{tr("לבית ההוראה אפיקי מים יש מאגר של מאות רבנים בכל הארץ, עם חיפוש לפי כתובת.")}</p>
+        <a className="rb-wide" href={DIRECTORY} target="_blank" rel="noreferrer">{tr("חיפוש רב לפי כתובת")}</a>
       </section>
 
       {data.places.length > 0 && (
         <p className="rb-note">
-          הכתובות נאספו מאתרי הגופים ב־{new Date(data.checked).toLocaleDateString('he-IL')}. סיכה שנקבעה לפי רחוב בלבד היא משוערת, והניווט מתבצע לפי הכתובת.
+          {tr("הכתובות נאספו מאתרי הגופים ב־")}{new Date(data.checked).toLocaleDateString(LOCALE)}{tr(". סיכה שנקבעה לפי רחוב בלבד היא משוערת, והניווט מתבצע לפי הכתובת.")}
         </p>
       )}
 

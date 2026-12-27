@@ -1,7 +1,8 @@
 // בדיקת בוקר ובדיקת ערב כשני "חלונות" לשמיים: זריחה מול ליל ירח. תצוגה בלבד.
 import Icon from './Icon'
+import { tr } from '../lib/i18n'
 
-const STATE_TEXT = { done: 'נעשתה', later: 'עוד לא הגיע הזמן', missed: 'הוחמצה', open: 'אפשר עכשיו' }
+const STATE_TEXT = { done: tr("נעשתה"), later: tr("עוד לא הגיע הזמן"), missed: tr("הוחמצה"), open: tr("אפשר עכשיו") }
 
 function Art({ when }) {
   return (
@@ -32,7 +33,7 @@ export default function BedikaTile({ when, title, state, window, onDo, busy }) {
       <h4>{title}</h4>
       <p>{window}</p>
       {state === 'open' ? (
-        <button onClick={onDo} disabled={busy} aria-label={`${title}: נקייה`}>נקייה</button>
+        <button onClick={onDo} disabled={busy} aria-label={tr("{0}: נקייה", title)}>{tr("נקייה")}</button>
       ) : (
         <span className="bt-state">
           {state === 'done' && <Icon name="check" size={15} stroke={2.6} />}

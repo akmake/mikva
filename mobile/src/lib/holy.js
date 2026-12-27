@@ -3,6 +3,7 @@
 import { JewishCalendar } from 'kosher-zmanim'
 import { getZmanimForDate } from './hebrewCalendar.js'
 import { holidayLabel } from './hebrewText.js'
+import { tr } from './i18n.js'
 
 const MIN = 60_000
 export const noonOf = (d, offset = 0) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + offset, 12)
@@ -14,7 +15,7 @@ function calOf(date, abroad) {
 }
 
 export const isHoly = (date, abroad) => calOf(date, abroad).isAssurBemelacha()
-const holyName = (date, abroad) => holidayLabel(calOf(date, abroad), abroad) ?? 'שבת קודש'
+const holyName = (date, abroad) => holidayLabel(calOf(date, abroad), abroad) ?? tr("שבת קודש")
 
 // "אוטומטי": 40 דקות בירושלים, 18 בשאר המקומות
 export function candleMinutes(setting, location) {
@@ -37,10 +38,10 @@ export function holyEvePlan({ now, location, abroad, candle }) {
   const beforeSunset = !todayHoly || next.getDay() === 6
   const at = beforeSunset ? new Date(+z.sunset - candleMinutes(candle, location) * MIN) : z.tzais
   const candles = !todayHoly
-    ? { label: 'הדלקת נרות', at }
+    ? { label: tr("הדלקת נרות"), at }
     : beforeSunset
-      ? { label: 'הדלקה מאש קיימת, לפני', at }
-      : { label: 'הדלקה מאש קיימת, אחרי', at }
+      ? { label: tr("הדלקה מאש קיימת, לפני"), at }
+      : { label: tr("הדלקה מאש קיימת, אחרי"), at }
 
   // ההדלקה שלפני השקיעה כבר עברה מזמן: לא מציגים שעה ישנה
   if (beforeSunset && +now > +at + 40 * MIN) return null
@@ -51,7 +52,7 @@ export function holyEvePlan({ now, location, abroad, candle }) {
   const name = holyName(next, abroad)
   const yomTov = calOf(next, abroad).isYomTovAssurBemelacha()
   // כשהיום עצמו כבר קדוש אין "ערב": זה הלילה שאחריו
-  const title = !yomTov ? 'ערב שבת' : todayHoly ? `הלילה: ${name}` : `ערב ${name}`
+  const title = !yomTov ? tr("ערב שבת") : todayHoly ? tr("הלילה: {0}", name) : tr("ערב {0}", name)
   return {
     title,
     name,
@@ -67,21 +68,21 @@ export function mikvehHolyNote(evening, abroad) {
   const eveHoly = isHoly(evening, abroad)            // היום שלפני הליל
   const nightHoly = isHoly(noonOf(evening, 1), abroad) // היום שהליל שייך לו
   if (!eveHoly && !nightHoly) return null
-  const nightName = noonOf(evening, 1).getDay() === 6 ? 'שבת' : 'חג'
+  const nightName = noonOf(evening, 1).getDay() === 6 ? tr("שבת") : tr("חג")
   if (!eveHoly) {
     return {
-      title: `ליל הטבילה הוא ליל ${nightName}`,
-      text: `את החפיפה עושים ביום, לפני הדלקת הנרות. כדאי לתאם מראש עם המקווה איך ומתי מגיעים.`,
+      title: tr("ליל הטבילה הוא ליל {0}", nightName),
+      text: tr("את החפיפה עושים ביום, לפני הדלקת הנרות. כדאי לתאם מראש עם המקווה איך ומתי מגיעים."),
     }
   }
   if (!nightHoly) {
     return {
-      title: evening.getDay() === 6 ? 'ליל הטבילה במוצאי שבת' : 'ליל הטבילה במוצאי חג',
-      text: 'כדאי להתכונן מבעוד מועד, לפני כניסת השבת או החג, ולברר עם רב מה עושים מראש ומה בליל הטבילה.',
+      title: evening.getDay() === 6 ? tr("ליל הטבילה במוצאי שבת") : tr("ליל הטבילה במוצאי חג"),
+      text: tr("כדאי להתכונן מבעוד מועד, לפני כניסת השבת או החג, ולברר עם רב מה עושים מראש ומה בליל הטבילה."),
     }
   }
   return {
-    title: 'ליל הטבילה בתוך ימים קדושים רצופים',
-    text: 'יש לכך דינים מיוחדים. שאלי רב לפני כניסת החג הראשון.',
+    title: tr("ליל הטבילה בתוך ימים קדושים רצופים"),
+    text: tr("יש לכך דינים מיוחדים. שאלי רב לפני כניסת החג הראשון."),
   }
 }

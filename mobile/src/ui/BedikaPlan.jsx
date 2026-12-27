@@ -3,6 +3,7 @@ import { addHebrewDays } from '../lib/hebrewCalendar'
 import { firstCleanDay } from '../lib/cycleCalculator'
 import { dayLabel, WEEKDAY_SHORT } from '../lib/hebrewText'
 import Icon from './Icon'
+import { tr } from '../lib/i18n'
 
 // "ימי הבדיקה": 7 ימי הנקיים כשורה אחת — לכל יום בדיקת בוקר ובדיקת ערב עם מצב
 // (נעשתה / הוחמצה / נמצא דם / פתוחה עכשיו / עוד לא). הנתונים הם הרשומות הקיימות
@@ -32,10 +33,10 @@ export default function BedikaPlan({ hefsekHD, cleanDays = [], todayNum, todayMo
   })
 
   return (
-    <div className="bedika-plan" role="list" aria-label="ימי הבדיקה">
+    <div className="bedika-plan" role="list" aria-label={tr("ימי הבדיקה")}>
       {days.map((d) => (
         <div key={d.n} className="bp-col" data-today={d.isToday} role="listitem"
-          aria-label={`יום ${d.n}: בוקר ${LABEL[d.morning]}, ערב ${LABEL[d.evening]}`}>
+          aria-label={tr("יום {0}: בוקר {1}, ערב {2}", d.n, LABEL[d.morning], LABEL[d.evening])}>
           <span className="bp-dow">{d.dow}</span>
           <strong className="bp-day">{dayLabel(d.hd.day)}</strong>
           <Slot state={d.morning} icon="sunrise" />
@@ -46,7 +47,7 @@ export default function BedikaPlan({ hefsekHD, cleanDays = [], todayNum, todayMo
   )
 }
 
-const LABEL = { done: 'נעשתה', stain: 'נמצא דם', missed: 'הוחמצה', open: 'פתוחה עכשיו', later: 'עוד לא' }
+const LABEL = { done: tr("נעשתה"), stain: tr("נמצא דם"), missed: tr("הוחמצה"), open: tr("פתוחה עכשיו"), later: tr("עוד לא") }
 
 function Slot({ state, icon }) {
   const glyph = state === 'done' ? 'check' : state === 'stain' ? 'drop' : state === 'missed' ? 'x' : icon

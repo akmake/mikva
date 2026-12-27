@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Sheet } from '../ui/controls'
 import { canPost, canWhatsapp, mailLink, postSuggestion, whatsappLink } from '../lib/suggest'
 import '../styles/suggest.css'
+import { tr } from '../lib/i18n'
 
 const KINDS = ['מקווה', 'תיקון פרטים']
 
@@ -27,42 +28,42 @@ export default function SuggestSheet({ initial, onClose }) {
   }
 
   return createPortal(
-    <Sheet title="שליחה למערכת" onClose={onClose}>
+    <Sheet title={tr("שליחה למערכת")} onClose={onClose}>
       {state === 'sent' && (
         <div className="sg-done">
-          <p><b>קיבלנו, תודה.</b> נבדוק את הפרטים ונוסיף.</p>
-          <button type="button" className="sg-main" onClick={onClose}>סגירה</button>
+          <p><b>{tr("קיבלנו, תודה.")}</b>{" " + tr("נבדוק את הפרטים ונוסיף.")}</p>
+          <button type="button" className="sg-main" onClick={onClose}>{tr("סגירה")}</button>
         </div>
       )}
 
       {(state === 'manual' || state === 'failed') && (
         <div className="sg-done">
           <p>
-            {state === 'failed' ? 'השליחה לא הצליחה. ' : ''}
-            ההודעה מוכנה. ייפתח היישום לשליחה, ושם לוחצים על ״שליחה״.
+            {state === 'failed' ? tr("השליחה לא הצליחה. ") : ''}
+            {tr("ההודעה מוכנה. ייפתח היישום לשליחה, ושם לוחצים על ״שליחה״.")}
           </p>
-          <a className="sg-main" href={mailLink(form)}>שליחה בדוא״ל</a>
-          {canWhatsapp && <a className="sg-alt" href={whatsappLink(form)} target="_blank" rel="noreferrer">שליחה בוואטסאפ</a>}
-          <button type="button" className="sg-alt" onClick={() => setState('edit')}>חזרה לעריכה</button>
+          <a className="sg-main" href={mailLink(form)}>{tr("שליחה בדוא״ל")}</a>
+          {canWhatsapp && <a className="sg-alt" href={whatsappLink(form)} target="_blank" rel="noreferrer">{tr("שליחה בוואטסאפ")}</a>}
+          <button type="button" className="sg-alt" onClick={() => setState('edit')}>{tr("חזרה לעריכה")}</button>
         </div>
       )}
 
       {(state === 'edit' || state === 'sending') && (
         <form className="sg-form" onSubmit={submit}>
-          <p className="sg-lead">חסר מקווה, או שמשהו לא נכון? כתבו לנו ונעדכן.</p>
-          <div className="sg-kinds" role="radiogroup" aria-label="סוג ההצעה">
+          <p className="sg-lead">{tr("חסר מקווה, או שמשהו לא נכון? כתבו לנו ונעדכן.")}</p>
+          <div className="sg-kinds" role="radiogroup" aria-label={tr("סוג ההצעה")}>
             {KINDS.map((k) => (
-              <button key={k} type="button" role="radio" aria-checked={form.kind === k} onClick={() => setForm((f) => ({ ...f, kind: k }))}>{k}</button>
+              <button key={k} type="button" role="radio" aria-checked={form.kind === k} onClick={() => setForm((f) => ({ ...f, kind: k }))}>{tr(k)}</button>
             ))}
           </div>
-          <label>עיר<input value={form.city} onChange={set('city')} required /></label>
-          <label>{form.kind === 'מקווה' ? 'שם המקווה' : 'שם הרב או המקום'}<input value={form.name} onChange={set('name')} /></label>
-          <label>כתובת<input value={form.address} onChange={set('address')} /></label>
-          <label>טלפון<input type="tel" dir="ltr" value={form.phone} onChange={set('phone')} /></label>
-          <label>פרטים נוספים<textarea rows={3} value={form.details} onChange={set('details')} placeholder="שעות קבלה, תיבה לבדים, מה צריך לתקן" /></label>
-          <p className="sg-small">נשלח רק מה שכתוב בטופס. נתוני המחזור נשארים במכשיר.</p>
+          <label>{tr("עיר")}<input value={form.city} onChange={set('city')} required /></label>
+          <label>{form.kind === 'מקווה' ? tr("שם המקווה") : tr("שם הרב או המקום")}<input value={form.name} onChange={set('name')} /></label>
+          <label>{tr("כתובת")}<input value={form.address} onChange={set('address')} /></label>
+          <label>{tr("טלפון")}<input type="tel" dir="ltr" value={form.phone} onChange={set('phone')} /></label>
+          <label>{tr("פרטים נוספים")}<textarea rows={3} value={form.details} onChange={set('details')} placeholder={tr("שעות קבלה, תיבה לבדים, מה צריך לתקן")} /></label>
+          <p className="sg-small">{tr("נשלח רק מה שכתוב בטופס. נתוני המחזור נשארים במכשיר.")}</p>
           <button type="submit" className="sg-main" disabled={!ready || state === 'sending'}>
-            {state === 'sending' ? 'שולח…' : 'שליחה'}
+            {state === 'sending' ? tr("שולח…") : tr("שליחה")}
           </button>
         </form>
       )}

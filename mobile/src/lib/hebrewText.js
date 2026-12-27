@@ -1,18 +1,24 @@
 import { JewishCalendar, HebrewDateFormatter } from 'kosher-zmanim'
 import { MONTH_NAMES } from './hebrewCalendar.js'
+import { isEn, tr, LOCALE } from './i18n.js'
 
 // ── טקסט עברי: אותיות יום/שנה, שם חודש, חגים, שעות ────────────────────────────
 
-export const DAY_LETTERS = [
+const NUMBERS = Array.from({ length: 31 }, (_, i) => (i ? String(i) : ''))
+
+export const DAY_LETTERS = isEn ? NUMBERS : [
   '', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י',
   'יא', 'יב', 'יג', 'יד', 'טו', 'טז', 'יז', 'יח', 'יט', 'כ',
   'כא', 'כב', 'כג', 'כד', 'כה', 'כו', 'כז', 'כח', 'כט', 'ל',
 ]
 
-export const WEEKDAY_SHORT = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳']
+export const WEEKDAY_SHORT = isEn
+  ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sha']
+  : ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳']
 
 // יום בחודש עם גרש/גרשיים: ט׳ · י״ב · ט״ו · ל׳
 export function dayLabel(n) {
+  if (isEn) return String(n)
   const l = DAY_LETTERS[n] ?? ''
   return l.length <= 1 ? l + '׳' : l.slice(0, -1) + '״' + l.slice(-1)
 }
@@ -31,13 +37,14 @@ function toHebrewLetters(n) {
 
 // תשפ״ז
 export function toHebrewYear(y) {
+  if (isEn) return String(y)
   const l = toHebrewLetters(y % 1000)
   return l.length <= 1 ? l + '׳' : l.slice(0, -1) + '״' + l.slice(-1)
 }
 
 // שם חודש עברי (אדר א׳ בשנה מעוברת)
 export function monthLabel(year, month) {
-  return month === 12 && JewishCalendar.isJewishLeapYear(year) ? 'אדר א׳' : MONTH_NAMES[month]
+  return month === 12 && JewishCalendar.isJewishLeapYear(year) ? tr("אדר א׳") : MONTH_NAMES[month]
 }
 
 // שם החג/המועד של יום עברי נתון (null אם יום חול רגיל). שבת קודש נבדקת בנפרד
@@ -46,17 +53,17 @@ export function holidayLabel(jCal, abroad = false) {
   // בלי זה kosher-zmanim מניח חוץ לארץ, ומציג יום טוב שני גם בארץ
   jCal.setInIsrael(!abroad)
   const hdf = new HebrewDateFormatter()
-  hdf.setHebrewFormat(true)
+  hdf.setHebrewFormat(!isEn)
   let label = hdf.formatYomTov(jCal)
   if (!label && jCal.isRoshChodesh()) label = hdf.formatRoshChodesh(jCal)
-  if (!label && jCal.getDayOfWeek() === 7) label = 'שבת קודש'
+  if (!label && jCal.getDayOfWeek() === 7) label = tr("שבת קודש")
   return label || null
 }
 
 // HH:MM בלי תלות בלוקאל של המכשיר
 export function fmtTime(date, tz) {
   if (!date) return '—'
-  return date.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz })
+  return date.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz })
 }
 
 export function fmtClock(date, tz) {

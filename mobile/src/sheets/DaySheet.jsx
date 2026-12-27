@@ -12,6 +12,7 @@ import Icon from '../ui/Icon'
 import OnahStrip from '../ui/OnahStrip'
 import { Button, EventRow, Sheet, SectionHead } from '../ui/controls'
 import { ChafifaList } from './Chafifa'
+import { tr, LOCALE } from '../lib/i18n'
 
 const C = {
   blood: '#a8213f', hefsek: '#e0a100', count: '#197f91', mikveh: '#136777', concern: '#e8791c', mute: '#8d7f97',
@@ -117,7 +118,7 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
     ? run(() => api.deleteObservation(c.observationIds[0])) : null
   const doDeleteSighting = (id) => run(() => api.deleteSighting(id), () => setConfirmDel(null))
 
-  const eyebrow = [`יום ${DOW_HE[jc.getDayOfWeek()]}`, toHebrewYear(hd.year), holiday].filter(Boolean).join(' · ')
+  const eyebrow = [tr("יום {0}", DOW_HE[jc.getDayOfWeek()]), toHebrewYear(hd.year), holiday].filter(Boolean).join(' · ')
 
   return (
     <Sheet eyebrow={eyebrow} title={`${dayLabel(hd.day)} ${monthLabel(hd.year, hd.month)}`} onClose={onClose}>
@@ -133,18 +134,18 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
           <EventRow
             key={s._id}
             color={C.blood}
-            title="ראייה"
-            sub={[ONAH_HE[s.onah], SOURCE_LABEL[s.sourceType], s.sourceType === 'leida' && s.birthDate ? `לידה: ${new Date(s.birthDate).toLocaleDateString('he-IL')}` : null].filter(Boolean).join(' · ')}
+            title={tr("ראייה")}
+            sub={[ONAH_HE[s.onah], SOURCE_LABEL[s.sourceType], s.sourceType === 'leida' && s.birthDate ? tr("לידה: {0}", new Date(s.birthDate).toLocaleDateString(LOCALE)) : null].filter(Boolean).join(' · ')}
             right={
               confirmDel === s._id ? (
                 <div className="flex items-center gap-1 self-center">
                   <button onClick={() => doDeleteSighting(s._id)} disabled={loading}
-                    className="rounded bg-blood px-3 py-1.5 text-[13px] font-semibold text-paper-bright">מחיקה</button>
+                    className="rounded bg-blood px-3 py-1.5 text-[13px] font-semibold text-paper-bright">{tr("מחיקה")}</button>
                   <button onClick={() => setConfirmDel(null)}
-                    className="px-2 py-1.5 text-[13px] text-ink-soft">ביטול</button>
+                    className="px-2 py-1.5 text-[13px] text-ink-soft">{tr("ביטול")}</button>
                 </div>
               ) : (
-                <button onClick={() => setConfirmDel(s._id)} aria-label="מחיקת ראייה"
+                <button onClick={() => setConfirmDel(s._id)} aria-label={tr("מחיקת ראייה")}
                   className="flex h-10 w-10 items-center justify-center self-center text-ink-mute">
                   <Icon name="trash" size={19} />
                 </button>
@@ -152,51 +153,51 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
             }
           />
         ))}
-        {dayType === 'hefsek' && <EventRow color={C.hefsek} title="הפסק טהרה" />}
+        {dayType === 'hefsek' && <EventRow color={C.hefsek} title={tr("הפסק טהרה")} />}
         {(dayType === 'clean' || dayType === 'clean_7') && (
           <EventRow color={C.count}
-            title={`יום ${status?.dayNum} מתוך 7 נקיים`}
-            sub={dayType === 'clean_7' ? 'הושלמה הספירה' : null} />
+            title={tr("יום {0} מתוך 7 נקיים", status?.dayNum)}
+            sub={dayType === 'clean_7' ? tr("הושלמה הספירה") : null} />
         )}
         {dayType === 'clean_blocked' && (
-          <EventRow color={C.blood} title={`נמצא דם ביום ${status?.dayNum}`}
-            sub="הספירה נפסלה — יש להתחיל הפסק טהרה חדש" />
+          <EventRow color={C.blood} title={tr("נמצא דם ביום {0}", status?.dayNum)}
+            sub={tr("הספירה נפסלה — יש להתחיל הפסק טהרה חדש")} />
         )}
         {isBlocked && dayType !== 'clean_blocked' && (
-          <EventRow color={C.blood} title="הספירה נפסקה" sub="נדרש הפסק טהרה חדש" />
+          <EventRow color={C.blood} title={tr("הספירה נפסקה")} sub={tr("נדרש הפסק טהרה חדש")} />
         )}
         {(dayType === 'mikveh' || dayType === 'mikveh_planned') && (
-          <EventRow color={C.mikveh} title={dayType === 'mikveh' ? 'טבילה במקווה' : 'ליל הטבילה'}
-            sub={dayType === 'mikveh' ? null : 'מתוכנן'} />
+          <EventRow color={C.mikveh} title={dayType === 'mikveh' ? tr("טבילה במקווה") : tr("ליל הטבילה")}
+            sub={dayType === 'mikveh' ? null : tr("מתוכנן")} />
         )}
         {status?.mikvehOverdue && (
-          <EventRow color={C.blood} title="עברה ליל הטבילה" sub="טרם נרשמה טבילה" />
+          <EventRow color={C.blood} title={tr("עברה ליל הטבילה")} sub={tr("טרם נרשמה טבילה")} />
         )}
 
         {thisDayConcerns.map((c) => {
           const uprooted = c.uprooted || c.passed
           const progress = c.needed > 1
-            ? `עקירה ${c.cleanPasses} מתוך ${c.needed}`
-            : c.cleanPasses >= 1 ? 'עבר ללא ראייה' : null
+            ? tr("עקירה {0} מתוך {1}", c.cleanPasses, c.needed)
+            : c.cleanPasses >= 1 ? tr("עבר ללא ראייה") : null
           return (
             <EventRow
               key={c.id}
               color={uprooted ? C.mute : C.concern}
               muted={uprooted}
-              title={`חשש ${c.label} · ${ONAH_HE[c.onah]}`}
-              sub={[c.isKavua ? 'קבוע' : null, progress].filter(Boolean).join(' · ') || null}
+              title={tr("חשש {0} · {1}", c.label, ONAH_HE[c.onah])}
+              sub={[c.isKavua ? tr("קבוע") : null, progress].filter(Boolean).join(' · ') || null}
               right={isPast && daySightings.length === 0 && !uprooted ? (
                 <button
                   onClick={() => doMarkClean(c)}
                   disabled={loading || c.cleanPasses >= 1}
                   className="self-center rounded-md border border-rose/40 text-rose px-3 py-1.5 text-[13px] font-semibold disabled:opacity-40"
                 >
-                  עבר ללא ראייה
+                  {tr("עבר ללא ראייה")}
                 </button>
               ) : (isPast && c.cleanPasses >= 1 ? (
                 <button onClick={() => doUndoClean(c)} disabled={loading}
                   className="flex items-center gap-1 self-center px-2 py-1.5 text-[13px] text-ink-soft">
-                  <Icon name="undo" size={15} /> בטל
+                  <Icon name="undo" size={15} />{" " + tr("בטל")}
                 </button>
               ) : null)}
             />
@@ -207,18 +208,18 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
       {/* ── חלונות זמן ── */}
       {canDoHefsek && hefsekWin && (
         <div className="mt-4 flex items-baseline justify-between rounded bg-hefsek-wash px-4 py-3.5">
-          <span className="eyebrow">חלון הפסק טהרה</span>
+          <span className="eyebrow">{tr("חלון הפסק טהרה")}</span>
           <span className="tabular text-[17px] font-medium">{fmtRange(hefsekWin.earliest, hefsekWin.latest, tz)}</span>
         </div>
       )}
       {canRecordBedika && bedikaWin && (
         <div className="mt-4 grid grid-cols-2 gap-2">
           <div className="rounded bg-count-wash px-4 py-3">
-            <p className="eyebrow mb-1">בדיקת בוקר</p>
+            <p className="eyebrow mb-1">{tr("בדיקת בוקר")}</p>
             <p className="tabular text-[17px] font-bold">{fmtRange(bedikaWin.morningStart, bedikaWin.morningEnd, tz)}</p>
           </div>
           <div className="rounded bg-count-wash px-4 py-3">
-            <p className="eyebrow mb-1">בדיקת ערב</p>
+            <p className="eyebrow mb-1">{tr("בדיקת ערב")}</p>
             <p className="tabular text-[17px] font-bold">{fmtRange(bedikaWin.eveningStart, bedikaWin.eveningEnd, tz)}</p>
           </div>
         </div>
@@ -227,10 +228,10 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
       {/* ── טופס רישום ראייה ── */}
       {view === 'sighting' && (
         <div className="mt-5 border-t border-rule pt-4">
-          <h3 className="font-serif text-[30px] leading-tight">רישום ראייה</h3>
-          <p className="mt-1 text-[13px] text-ink-soft">בחרי את סוג הראייה והזיני את השעה. העונה תחושב עבורך.</p>
+          <h3 className="font-serif text-[30px] leading-tight">{tr("רישום ראייה")}</h3>
+          <p className="mt-1 text-[13px] text-ink-soft">{tr("בחרי את סוג הראייה והזיני את השעה. העונה תחושב עבורך.")}</p>
 
-          <p className="eyebrow mb-2 mt-5">סוג הראייה</p>
+          <p className="eyebrow mb-2 mt-5">{tr("סוג הראייה")}</p>
           <div className="grid grid-cols-2 gap-2">
             {Object.entries(SOURCE_LABEL).map(([val, label]) => {
               const active = sourceType === val
@@ -242,26 +243,26 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
                     active ? 'border-blood bg-blood-wash text-blood' : 'border-transparent bg-paper text-ink'
                   }`}>
                   <span className="text-[15px] font-bold leading-tight">{label}</span>
-                  <span className="mt-1 text-[12px] font-normal leading-none text-ink-soft">{feeds ? 'נכנס לחישוב' : 'מטמא בלבד'}</span>
+                  <span className="mt-1 text-[12px] font-normal leading-none text-ink-soft">{feeds ? tr("נכנס לחישוב") : tr("מטמא בלבד")}</span>
                 </button>
               )
             })}
           </div>
-          <p className="mt-2 text-[12px] text-ink-mute">רק ראייה ובדיקה נכנסות לחישוב הווסתות · שאר הסוגים מטמאים בלבד</p>
+          <p className="mt-2 text-[12px] text-ink-mute">{tr("רק ראייה ובדיקה נכנסות לחישוב הווסתות · שאר הסוגים מטמאים בלבד")}</p>
 
           {isLeida && (
             <div className="mt-5 rounded bg-rose-wash p-3.5">
-              <label htmlFor="birth-date" className="eyebrow mb-2 block">מתי הייתה הלידה? <span className="text-blood">*</span></label>
+              <label htmlFor="birth-date" className="eyebrow mb-2 block">{tr("מתי הייתה הלידה?") + " "}<span className="text-blood">*</span></label>
               <input
                 id="birth-date" type="date" value={birthDate} max={new Date().toISOString().slice(0, 10)}
                 onChange={(e) => setBirthDate(e.target.value)}
                 className="w-full rounded border-2 border-transparent bg-paper-bright px-4 py-3 text-center text-[18px] font-medium outline-none focus:border-blood"
               />
-              <p className="mt-2 text-[12px] text-ink-mute">תאריך הלידה נשמר יחד עם הראייה.</p>
+              <p className="mt-2 text-[12px] text-ink-mute">{tr("תאריך הלידה נשמר יחד עם הראייה.")}</p>
             </div>
           )}
 
-          <label htmlFor="sighting-time" className="eyebrow mb-2 mt-5 block">שעת הראייה</label>
+          <label htmlFor="sighting-time" className="eyebrow mb-2 mt-5 block">{tr("שעת הראייה")}</label>
           <input
             id="sighting-time" type="time" value={timeInput} dir="ltr"
             onChange={(e) => setTimeInput(e.target.value)}
@@ -272,20 +273,20 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
             {computedOnah ? (
               <>
                 <Icon name={computedOnah === 'day' ? 'sun' : 'moon'} size={20} />
-                <span className="font-semibold">{computedOnah === 'day' ? 'עונת היום' : 'עונת הלילה'}</span>
+                <span className="font-semibold">{computedOnah === 'day' ? tr("עונת היום") : tr("עונת הלילה")}</span>
                 <span className="tabular opacity-75">
                   {computedOnah === 'day'
                     ? fmtRange(zmanim.dayStart, zmanim.dayEnd, tz)
                     : fmtRange(zmanim.nightStart, zmanim.dayStart, tz)}
                 </span>
               </>
-            ) : <span className="text-ink-mute">העונה תופיע אחרי הזנת שעה</span>}
+            ) : <span className="text-ink-mute">{tr("העונה תופיע אחרי הזנת שעה")}</span>}
           </div>
 
           <div className="mt-4 grid grid-cols-[1fr_2fr] gap-2">
-            <Button tone="quiet" size="md" onClick={() => { setView('main'); setTimeInput(''); setSourceType(SOURCE_TYPE.VESET); setBirthDate('') }}>ביטול</Button>
+            <Button tone="quiet" size="md" onClick={() => { setView('main'); setTimeInput(''); setSourceType(SOURCE_TYPE.VESET); setBirthDate('') }}>{tr("ביטול")}</Button>
             <Button tone="blood" size="md" onClick={doRecordSighting} disabled={loading || !timeInput || !computedOnah || (isLeida && !birthDate)}>
-              {loading ? 'שומר…' : 'שמירת הראייה'}
+              {loading ? tr("שומר…") : tr("שמירת הראייה")}
             </Button>
           </div>
         </div>
@@ -294,12 +295,12 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
       {/* ── רישום בדיקה ── */}
       {view === 'bedika' && (
         <div className="mt-5 border-t border-rule pt-4">
-          <h3 className="font-serif text-[30px] leading-tight">בדיקות יום {status?.dayNum}</h3>
+          <h3 className="font-serif text-[30px] leading-tight">{tr("בדיקות יום") + " "}{status?.dayNum}</h3>
           <div className="mt-3 space-y-2">
-            <Button tone="count" size="md" icon="check" disabled={loading} onClick={() => doBedika('morning', 'clean')}>בדיקת בוקר — נקייה</Button>
-            <Button tone="count" size="md" icon="check" disabled={loading} onClick={() => doBedika('evening', 'clean')}>בדיקת ערב — נקייה</Button>
-            <Button tone="blood" size="md" icon="drop" disabled={loading} onClick={() => doBedika('morning', 'stain')}>נמצא דם</Button>
-            <Button tone="quiet" size="md" onClick={() => setView('main')}>סגירה</Button>
+            <Button tone="count" size="md" icon="check" disabled={loading} onClick={() => doBedika('morning', 'clean')}>{tr("בדיקת בוקר — נקייה")}</Button>
+            <Button tone="count" size="md" icon="check" disabled={loading} onClick={() => doBedika('evening', 'clean')}>{tr("בדיקת ערב — נקייה")}</Button>
+            <Button tone="blood" size="md" icon="drop" disabled={loading} onClick={() => doBedika('morning', 'stain')}>{tr("נמצא דם")}</Button>
+            <Button tone="quiet" size="md" onClick={() => setView('main')}>{tr("סגירה")}</Button>
           </div>
         </div>
       )}
@@ -307,27 +308,27 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
       {/* ── פעולות ── */}
       {view === 'main' && (
         <div className="mt-6 space-y-2.5">
-          {canRecordSighting && <Button tone="blood" icon="drop" onClick={() => setView('sighting')}>רישום ראייה</Button>}
+          {canRecordSighting && <Button tone="blood" icon="drop" onClick={() => setView('sighting')}>{tr("רישום ראייה")}</Button>}
           {canDoHefsek && (
             <Button tone="hefsek" icon="check" disabled={loading} onClick={doHefsek}>
-              {isBlocked ? 'הפסק טהרה חדש — התחלת ספירה מחדש' : 'אישור הפסק טהרה'}
+              {isBlocked ? tr("הפסק טהרה חדש — התחלת ספירה מחדש") : tr("אישור הפסק טהרה")}
             </Button>
           )}
-          {canRecordBedika && <Button tone="count" icon="plus" onClick={() => setView('bedika')}>רישום בדיקה</Button>}
+          {canRecordBedika && <Button tone="count" icon="plus" onClick={() => setView('bedika')}>{tr("רישום בדיקה")}</Button>}
           {canRecordMikveh && (
             <div className="pt-3">
-              <SectionHead>הכנה לטבילה</SectionHead>
+              <SectionHead>{tr("הכנה לטבילה")}</SectionHead>
               <div className="mb-4">
                 <ChafifaList cycle={cycle} onRefresh={onRefresh} />
               </div>
-              <Button tone="mikveh" icon="wave" disabled={loading} onClick={doMikveh}>אישור טבילה במקווה</Button>
+              <Button tone="mikveh" icon="wave" disabled={loading} onClick={doMikveh}>{tr("אישור טבילה במקווה")}</Button>
               <p className="mt-2 text-center text-[12px] text-ink-mute">
-                טבילה בליל הטבילה — יש לוודא אישור/בירור עם רב במקרה של ספק
+                {tr("טבילה בליל הטבילה — יש לוודא אישור/בירור עם רב במקרה של ספק")}
               </p>
             </div>
           )}
           {!canRecordSighting && !canDoHefsek && !canRecordBedika && !canRecordMikveh && !canMarkClean && (
-            <p className="py-4 text-center text-[14px] text-ink-mute">{isFuture ? 'תאריך עתידי' : 'אין פעולות זמינות'}</p>
+            <p className="py-4 text-center text-[14px] text-ink-mute">{isFuture ? tr("תאריך עתידי") : tr("אין פעולות זמינות")}</p>
           )}
         </div>
       )}

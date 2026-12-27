@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import Icon from './Icon'
+import { tr, DIR } from '../lib/i18n'
 
 // ── כפתור ───────────────────────────────────────────────────────────────────
 // tone: ink | blood | mikveh | quiet (קו מתאר)
@@ -105,7 +106,7 @@ export function Sheet({ title, eyebrow, onClose, children, footer }) {
   }, [])
 
   return (
-    <div className="ui-sheet fixed inset-0 z-50 flex flex-col justify-end" dir="rtl">
+    <div className="ui-sheet fixed inset-0 z-50 flex flex-col justify-end" dir={DIR}>
       <div className="absolute inset-0 bg-ink/50" onClick={onClose} />
       <div className="ui-sheet-panel relative mx-auto flex max-h-[92vh] w-full max-w-xl flex-col rounded-t-sheet bg-paper-raised shadow-sheet">
         <div className="ui-sheet-handle flex justify-center pb-1 pt-2.5">
@@ -118,7 +119,7 @@ export function Sheet({ title, eyebrow, onClose, children, footer }) {
           </div>
           <button
             onClick={onClose}
-            aria-label="סגירה"
+            aria-label={tr("סגירה")}
             className="-me-1 flex h-11 w-11 items-center justify-center rounded-sm bg-paper text-ink-soft"
           >
             <Icon name="x" size={22} />

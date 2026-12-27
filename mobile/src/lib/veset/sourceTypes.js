@@ -1,3 +1,4 @@
+import { tr } from '../i18n.js'
 // ── סוגי ראייה — פרק כד, סעיפים ג–ה (F-01..F-05) ──────────────────────────────
 //
 // רק ראיות דאורייתא נכנסות לחישובי הווסתות. כתם / בתולים / לידה / הפלה
@@ -15,14 +16,14 @@ export const SOURCE_TYPE = {
 }
 
 export const SOURCE_LABEL = {
-  veset:        'ראיה',
-  bedika:       'בדיקה',
-  kinuach:      'קינוח',
-  kesem:        'כתם',
-  besulim:      'דם בתולים',
-  leida:        'דם לידה',
-  haflata:      'הפלה',
-  doctor_safek: 'בדיקת רופא (ספק)',
+  veset:        tr("ראיה"),
+  bedika:       tr("בדיקה"),
+  kinuach:      tr("קינוח"),
+  kesem:        tr("כתם"),
+  besulim:      tr("דם בתולים"),
+  leida:        tr("דם לידה"),
+  haflata:      tr("הפלה"),
+  doctor_safek: tr("בדיקת רופא (ספק)"),
 }
 
 // סוגים שנכנסים לחישובי הווסתות (דאורייתא ודאי)

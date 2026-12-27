@@ -9,6 +9,7 @@ import { Stars } from '../ui/Sky'
 import Icon from '../ui/Icon'
 import RabbiPlaces from '../ui/RabbiPlaces'
 import '../styles/rabbis.css'
+import { tr, LOCALE, DIR } from '../lib/i18n'
 
 const dial = (n) => `tel:${n.replace(/[-\s]/g, '')}`
 
@@ -21,21 +22,21 @@ function Line({ line }) {
       <a className="rb-call" href={dial(line.phone)}>
         <span><Icon name="phone" size={20} stroke={1.8} /></span>
         <b dir="ltr">{line.phone}</b>
-        {line.ext && <small>שלוחה {line.ext}</small>}
-        <em>חיוג</em>
+        {line.ext && <small>{tr("שלוחה") + " "}{line.ext}</small>}
+        <em>{tr("חיוג")}</em>
       </a>
 
       {(line.short || line.whatsapp || line.sms) && (
         <div className="rb-more">
-          {line.short && <a href={dial(line.short)}>חיוג מקוצר <b dir="ltr">{line.short}</b></a>}
-          {line.whatsapp && <a href={`https://wa.me/${line.whatsapp}`} target="_blank" rel="noreferrer">וואטסאפ</a>}
+          {line.short && <a href={dial(line.short)}>{tr("חיוג מקוצר") + " "}<b dir="ltr">{line.short}</b></a>}
+          {line.whatsapp && <a href={`https://wa.me/${line.whatsapp}`} target="_blank" rel="noreferrer">{tr("וואטסאפ")}</a>}
           {line.sms && <a href={`sms:${line.sms.replace(/-/g, '')}`}>SMS</a>}
         </div>
       )}
       {line.smsHint && <p className="rb-small">{line.smsHint}</p>}
 
       <p className="rb-hours"><Icon name="clock" size={15} stroke={1.8} />{line.hours}</p>
-      <a className="rb-source" href={line.url} target="_blank" rel="noreferrer">לעמוד הרשמי</a>
+      <a className="rb-source" href={line.url} target="_blank" rel="noreferrer">{tr("לעמוד הרשמי")}</a>
     </article>
   )
 }
@@ -55,11 +56,11 @@ function MyRav({ rav, onSave }) {
   if (editing) {
     return (
       <form className="rb-mine rb-form" onSubmit={submit}>
-        <label>שם הרב<input value={name} onChange={(e) => setName(e.target.value)} /></label>
-        <label>טלפון<input type="tel" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
+        <label>{tr("שם הרב")}<input value={name} onChange={(e) => setName(e.target.value)} /></label>
+        <label>{tr("טלפון")}<input type="tel" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
         <div>
-          <button type="submit">שמירה</button>
-          <button type="button" onClick={() => setEditing(false)}>ביטול</button>
+          <button type="submit">{tr("שמירה")}</button>
+          <button type="button" onClick={() => setEditing(false)}>{tr("ביטול")}</button>
         </div>
       </form>
     )
@@ -69,21 +70,21 @@ function MyRav({ rav, onSave }) {
     return (
       <button className="rb-mine rb-add" onClick={() => setEditing(true)}>
         <Icon name="plus" size={20} stroke={2} />
-        <span><b>הוספת הרב שלנו</b><small>שם וטלפון, לחיוג בלחיצה אחת</small></span>
+        <span><b>{tr("הוספת הרב שלנו")}</b><small>{tr("שם וטלפון, לחיוג בלחיצה אחת")}</small></span>
       </button>
     )
   }
 
   return (
     <div className="rb-mine">
-      <p className="rb-who">הרב שלנו</p>
-      <h3>{rav.name || 'הרב שלנו'}</h3>
+      <p className="rb-who">{tr("הרב שלנו")}</p>
+      <h3>{rav.name || tr("הרב שלנו")}</h3>
       <a className="rb-call" href={dial(rav.phone)}>
         <span><Icon name="phone" size={20} stroke={1.8} /></span>
         <b dir="ltr">{rav.phone}</b>
-        <em>חיוג</em>
+        <em>{tr("חיוג")}</em>
       </a>
-      <button className="rb-source" onClick={() => setEditing(true)}>עריכה</button>
+      <button className="rb-source" onClick={() => setEditing(true)}>{tr("עריכה")}</button>
     </div>
   )
 }
@@ -102,23 +103,23 @@ export default function Rabbis() {
   }
 
   return (
-    <div className="hm rb" data-sky={sky} dir="rtl">
+    <div className="hm rb" data-sky={sky} dir={DIR}>
       <section className="hm-sky">
         <Stars />
         <div className="hm-col">
           <header className="hm-bar">
-            <div className="hm-brand"><b>שאלת רב</b></div>
+            <div className="hm-brand"><b>{tr("שאלת רב")}</b></div>
             <MikvaTabs />
           </header>
-          <p className="rb-lead">שאלה בטהרת המשפחה? שואלים רב. אפשר להגיע אליו עם הבד, או להתקשר.</p>
+          <p className="rb-lead">{tr("שאלה בטהרת המשפחה? שואלים רב. אפשר להגיע אליו עם הבד, או להתקשר.")}</p>
         </div>
         <Waterline />
       </section>
 
       <main className="hm-col rb-body">
         <div className="rb-views" role="tablist">
-          <button type="button" role="tab" aria-selected={view === 'go'} onClick={() => setView('go')}>להגיע לרב</button>
-          <button type="button" role="tab" aria-selected={view === 'call'} onClick={() => setView('call')}>בטלפון</button>
+          <button type="button" role="tab" aria-selected={view === 'go'} onClick={() => setView('go')}>{tr("להגיע לרב")}</button>
+          <button type="button" role="tab" aria-selected={view === 'call'} onClick={() => setView('call')}>{tr("בטלפון")}</button>
         </div>
 
         {view === 'go' && <RabbiPlaces home={location} rav={cycle?.rav} onSaveRav={saveRav} />}
@@ -134,8 +135,7 @@ export default function Rabbis() {
             ))}
             {RABBI_LINES.length > 0 && (
               <p className="rb-note">
-                המספרים נאספו מאתרי הגופים ב־{new Date(RABBI_LINES_CHECKED).toLocaleDateString('he-IL')}.
-                שעות המענה משתנות, ולכן כדאי לוודא בעמוד הרשמי.
+                {tr("המספרים נאספו מאתרי הגופים ב־")}{new Date(RABBI_LINES_CHECKED).toLocaleDateString(LOCALE)}{tr(". שעות המענה משתנות, ולכן כדאי לוודא בעמוד הרשמי.")}
               </p>
             )}
           </>

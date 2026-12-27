@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import maplibregl from 'maplibre-gl'
 import { createMap, ISRAEL_BOUNDS } from '../lib/mapSetup'
+import { tr } from '../lib/i18n'
 
 // מפה קטנה לרבנים ולבתי ההוראה: סיכה לכל כתובת, ולחיצה עליה פותחת את הפרטים.
 export default function RabbiMap({ places, focus, me, selected, onSelect }) {
@@ -64,7 +65,7 @@ export default function RabbiMap({ places, focus, me, selected, onSelect }) {
     if (!meMarker.current) {
       const el = document.createElement('div')
       el.className = 'mk-me'
-      el.setAttribute('aria-label', 'המיקום שלי')
+      el.setAttribute('aria-label', tr("המיקום שלי"))
       meMarker.current = new maplibregl.Marker({ element: el })
     }
     meMarker.current.setLngLat([me.lng, me.lat]).addTo(map)
@@ -84,6 +85,6 @@ export default function RabbiMap({ places, focus, me, selected, onSelect }) {
     map.fitBounds(bounds, { padding: 46, maxZoom: 14, duration: 0 })
   }, [focus.key, ready])
 
-  if (error) return <p className="rb-note">המפה לא נטענה במכשיר הזה. הרשימה למטה זמינה כרגיל.</p>
-  return <div className="rb-map" ref={box} role="region" aria-label="מפת רבנים ובתי הוראה" />
+  if (error) return <p className="rb-note">{tr("המפה לא נטענה במכשיר הזה. הרשימה למטה זמינה כרגיל.")}</p>
+  return <div className="rb-map" ref={box} role="region" aria-label={tr("מפת רבנים ובתי הוראה")} />
 }

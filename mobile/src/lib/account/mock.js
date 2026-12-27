@@ -1,4 +1,6 @@
 // תחליף לחשבונות ולחנות, לבדיקת המסכים בדפדפן בזמן פיתוח בלבד.
+import { deviceId, deviceKind } from './device'
+
 const KEY = 'mikva.mock.account'
 const read = () => JSON.parse(localStorage.getItem(KEY) ?? '{"users":{},"current":null,"subscribed":{}}')
 const write = (s) => localStorage.setItem(KEY, JSON.stringify(s))
@@ -9,17 +11,32 @@ export function createMock(source) {
   const user = () => { const { current } = read(); return current && { uid: current, email: current } }
   const set = (change) => { const s = read(); change(s); write(s) }
   const offline = () => localStorage.getItem('mikva.mock.offline') === '1'
-  const info = (uid) => {
+  const info = async (uid) => {
     if (offline()) fail('network')
-    return { active: Boolean(read().subscribed[uid]), expiresAt: read().subscribed[uid] ?? null, manageUrl: null }
+    const id = await deviceId()
+    set((s) => {
+      const list = ((s.devices ??= {})[uid] ??= [])
+      if (list.length < 2 && !list.some((d) => d.id === id)) list.push({ id, kind: deviceKind(), lastSeenAt: new Date().toISOString() })
+    })
+    const devices = read().devices[uid]
+    return {
+      active: Boolean(read().subscribed[uid]), expiresAt: read().subscribed[uid] ?? null, manageUrl: null,
+      devices, deviceId: id, deviceAllowed: devices.some((d) => d.id === id),
+    }
   }
+  const removeDevice = async (id) => set((s) => {
+    const uid = s.current
+    if (s.devices?.[uid]) s.devices[uid] = s.devices[uid].filter((d) => d.id !== id)
+  })
   const subscription = {
     async status(uid) { return info(uid) },
-    async forget() {},
+    async forget() { await removeDevice(await deviceId()) },
+    removeDevice,
+    async remove() {},
     purchase: source === 'server' ? undefined : {
       async plans() {
         if (offline()) fail('network')
-        return { monthly: { pkg: 'monthly', price: '₪29.00', amount: 29 }, annual: { pkg: 'annual', price: '₪250.00', amount: 250 } }
+        return { monthly: { pkg: 'monthly', price: '₪12.00', amount: 12 }, annual: { pkg: 'annual', price: '₪99.00', amount: 99 } }
       },
       async buy(plan) {
         const { current } = read()
@@ -41,6 +58,11 @@ export function createMock(source) {
       set((s) => { s.users[email] = password; s.current = email }); notify(user())
     },
     async resetPassword() {},
+    getToken: async () => `dev:${read().current}`,
+    async verifyPassword(password) {
+      const { current, users } = read()
+      if (users[current] !== password) fail('auth/invalid-credential')
+    },
     async signOut() { set((s) => { s.current = null }); notify(null) },
     async deleteAccount(password) {
       const { current, users } = read()

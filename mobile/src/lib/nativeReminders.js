@@ -4,6 +4,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { Preferences } from '@capacitor/preferences'
 import { planNotifications, buildWidgetSnapshot } from './reminderPlan'
+import { tr } from './i18n.js'
 
 export const isNative = Capacitor.isNativePlatform()
 const Widget = registerPlugin('MikvaWidget')
@@ -38,7 +39,7 @@ async function run(input) {
   if (stale.length) await LocalNotifications.cancel({ notifications: stale.map(({ id }) => ({ id })) })
   if (!list.length) return
   await LocalNotifications.createChannel({
-    id: CHANNEL, name: 'תזכורות', description: 'בדיקות, הפסק טהרה וטבילה',
+    id: CHANNEL, name: tr("תזכורות"), description: tr("בדיקות, הפסק טהרה וטבילה"),
     importance: 4, visibility: 0, // במסך נעול התוכן מוסתר לפי הגדרות הטלפון
   })
   await LocalNotifications.schedule({

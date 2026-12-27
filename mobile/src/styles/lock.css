@@ -1,0 +1,23 @@
+.lock { position: fixed; z-index: 1000; inset: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 32px) 24px 24px; background: linear-gradient(#2b1f4d, #46336a 60%, #86598a); color: #fff; text-align: center; }
+.lock .stars { position: absolute; inset: 0; pointer-events: none; }
+.lock > * { position: relative; flex-shrink: 0; }
+.lock h1 { font-family: var(--display); font-size: 32px; }
+.lock-link { min-height: 44px; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.lock-forgot { display: grid; gap: 12px; width: min(340px, 100%); }
+.lock-forgot form { display: grid; gap: 10px; }
+.lock-forgot input { height: 48px; padding: 0 12px; border-radius: 12px; color: #24122f; font-size: 16px; }
+.lock-btn { min-height: 52px; border-radius: 14px; background: #fff; color: #46336a; font-weight: 700; }
+.lock-btn-danger { background: #a8213f; color: #fff; }
+
+.pin { display: grid; justify-items: center; gap: 6px; }
+.pin-dots { display: flex; gap: 16px; padding: 12px; }
+.pin-dots i { width: 16px; height: 16px; border: 2px solid currentColor; border-radius: 50%; }
+.pin-dots i[data-on] { background: currentColor; }
+.pin-error { min-height: 22px; font-size: 14px; font-weight: 700; }
+.pin-keys { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; }
+.pin-keys button { height: 64px; border-radius: 50%; background: #ffffff24; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pin-keys button:active { background: #ffffff4d; }
+/* בתוך גיליון בהיר */
+.pin-light { color: #46336a; }
+.pin-light .pin-keys button { background: #f4f1f7; color: #24122f; }
+.pin-light .pin-error { color: #a8213f; }

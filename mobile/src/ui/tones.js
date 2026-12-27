@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 // מיפוי "גוון" סמנטי (שמגיע מ-lib/status.js) לצבעי מערכת העיצוב.
 // bg = רקע תא; fg = צבע טקסט קריא עליו.
 export const TONES = {
@@ -22,7 +23,7 @@ export const TONES = {
 
 // רמזור: אדום = אסורה, כתום = חשש, ירוק = טהורה ומותרת
 export const LEVELS = {
-  red:    { color: '#a8213f', tint: '#efc3d0', glyph: 'x',     word: 'אסורה' },
-  amber:  { color: '#BC5A1E', tint: '#EBC9A4', glyph: 'alert', word: 'חשש' },
-  green:  { color: '#2b7a5a', tint: '#BDDCC6', glyph: 'check', word: 'טהורה' },
+  red:    { color: '#a8213f', tint: '#efc3d0', glyph: 'x',     word: tr("אסורה") },
+  amber:  { color: '#BC5A1E', tint: '#EBC9A4', glyph: 'alert', word: tr("חשש") },
+  green:  { color: '#2b7a5a', tint: '#BDDCC6', glyph: 'check', word: tr("טהורה") },
 }

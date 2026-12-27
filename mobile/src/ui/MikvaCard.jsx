@@ -4,6 +4,7 @@ import ChabadLogo from './ChabadLogo'
 import { hasBorChabad, supervisorsOf } from '../lib/supervision'
 import { navLinks } from '../lib/navLinks'
 import SuggestSheet from '../sheets/SuggestSheet'
+import { tr, LOCALE } from '../lib/i18n'
 
 // כרטיס המקווה שנפתח מהמפה: ניווט (Waze / Google / Apple), חיוג, שעות ושירותים.
 
@@ -24,8 +25,8 @@ function phonesOf(m) {
       }
     }
   }
-  add(m.phone, 'טלפון המקווה')
-  add(m.contact, 'איש קשר')
+  add(m.phone, tr("טלפון המקווה"))
+  add(m.contact, tr("איש קשר"))
   return out
 }
 
@@ -65,8 +66,8 @@ function servicesOf(text) {
 }
 
 const SUPERVISOR = {
-  center: 'בפיקוח המרכז הארצי לטהרת המשפחה',
-  chabad: 'בפיקוח מרכז מקוואות חב״ד',
+  center: tr("בפיקוח המרכז הארצי לטהרת המשפחה"),
+  chabad: tr("בפיקוח מרכז מקוואות חב״ד"),
 }
 
 export default function MikvaCard({ mikva, onClose }) {
@@ -97,7 +98,7 @@ export default function MikvaCard({ mikva, onClose }) {
           <h2>{mikva.name}</h2>
           {where.length > 0 && <p>{where.map((w, i) => <span key={w}>{i > 0 && ', '}<bdi>{w}</bdi></span>)}</p>}
         </div>
-        <button onClick={onClose} aria-label="סגירה"><Icon name="x" size={22} /></button>
+        <button onClick={onClose} aria-label={tr("סגירה")}><Icon name="x" size={22} /></button>
       </header>
 
       <div className="mk-badges">
@@ -116,19 +117,19 @@ export default function MikvaCard({ mikva, onClose }) {
         {supervisors.length === 0 && !mikva.supervisionNote && (
           <p className="mk-badge" data-kind="none">
             <Icon name="alert" size={15} stroke={2.4} />
-            {mikva.source === 'taharat.org.il' ? 'אינו בפיקוח המרכז הארצי, יש לברר מול רבני המקום' : 'לא צוין פיקוח, יש לברר טלפונית'}
+            {mikva.source === 'taharat.org.il' ? tr("אינו בפיקוח המרכז הארצי, יש לברר מול רבני המקום") : tr("לא צוין פיקוח, יש לברר טלפונית")}
           </p>
         )}
         {bor && (
           <p className="mk-badge" data-kind="bor">
             <Icon name="wave" size={15} stroke={2.2} />
-            יש בור חב״ד (בור על גבי בור)
+            {tr("יש בור חב״ד (בור על גבי בור)")}
           </p>
         )}
       </div>
-      {mikva.geoPrecision !== 'exact' && <p className="mk-note">המיקום במפה משוער. הניווט מתבצע לפי הכתובת.</p>}
+      {mikva.geoPrecision !== 'exact' && <p className="mk-note">{tr("המיקום במפה משוער. הניווט מתבצע לפי הכתובת.")}</p>}
 
-      <h3>ניווט למקווה</h3>
+      <h3>{tr("ניווט למקווה")}</h3>
       <div className="mk-nav">
         {navLinks(mikva).map((l) => (
           <a key={l.key} href={l.href} target="_blank" rel="noreferrer">
@@ -138,22 +139,22 @@ export default function MikvaCard({ mikva, onClose }) {
         ))}
       </div>
 
-      <h3>התקשרות</h3>
+      <h3>{tr("התקשרות")}</h3>
       {phones.length > 0 ? (
         <div className="mk-calls">
           {phones.map((p) => (
             <a key={p.number} href={`tel:${p.number.replace(/-/g, '')}`}>
               <span className="ico"><Icon name="phone" size={20} stroke={1.8} /></span>
               <span className="body">
-                <small>{p.label}{p.ext ? `, שלוחה ${p.ext}` : ''}</small>
+                <small>{p.label}{p.ext ? tr(", שלוחה {0}", p.ext) : ''}</small>
                 <b dir="ltr">{p.number}</b>
               </span>
-              <em>חיוג</em>
+              <em>{tr("חיוג")}</em>
             </a>
           ))}
         </div>
       ) : (
-        <p className="mk-empty">לא פורסם טלפון של המקווה עצמו.</p>
+        <p className="mk-empty">{tr("לא פורסם טלפון של המקווה עצמו.")}</p>
       )}
       {phones.length === 0 && office && (
         <div className="mk-calls">
@@ -163,13 +164,13 @@ export default function MikvaCard({ mikva, onClose }) {
               <small>{office.label}</small>
               <b dir="ltr">{office.phone}</b>
             </span>
-            <em>חיוג</em>
+            <em>{tr("חיוג")}</em>
           </a>
         </div>
       )}
-      {contactOnly && <p className="mk-empty">איש קשר: {contactOnly}</p>}
+      {contactOnly && <p className="mk-empty">{tr("איש קשר:") + " "}{contactOnly}</p>}
 
-      <h3>שעות פתיחה</h3>
+      <h3>{tr("שעות פתיחה")}</h3>
       {hours.length > 0 ? (
         <dl className="mk-hours">
           {hours.map((h, i) => (
@@ -180,25 +181,25 @@ export default function MikvaCard({ mikva, onClose }) {
           ))}
         </dl>
       ) : (
-        <p className="mk-empty">לא רשומות שעות פתיחה.</p>
+        <p className="mk-empty">{tr("לא רשומות שעות פתיחה.")}</p>
       )}
       {mikva.hoursNote && <p className="mk-note">{mikva.hoursNote}</p>}
       {mikva.scheduleUrl && (
-        <p className="mk-note"><a className="underline" href={mikva.scheduleUrl} target="_blank" rel="noreferrer">לוח השעות המעודכן באתר המקווה</a></p>
+        <p className="mk-note"><a className="underline" href={mikva.scheduleUrl} target="_blank" rel="noreferrer">{tr("לוח השעות המעודכן באתר המקווה")}</a></p>
       )}
-      <p className="mk-note">כדאי להתקשר ולוודא את השעות לפני ההגעה.</p>
-      {filled?.sameStreet && <p className="mk-note">חלק מהפרטים נלקחו מרשומה ב־{filled.source} באותו רחוב ({filled.sameStreet}). יש לוודא שזה אותו מקווה.</p>}
-      {mikva.addressFrom && <p className="mk-note">הכתובת הושלמה מתוך {mikva.addressFrom}.</p>}
-      {mikva.sourceUpdated && <p className="mk-note">הפרטים באתר המקור עודכנו לאחרונה ב־{new Date(mikva.sourceUpdated).toLocaleDateString('he-IL')}, ולכן חשוב לוודא טלפונית.</p>}
-      <p className="mk-note">מקור: {mikva.source ?? 'mikvaot.co.il'}{mikva.sourceDate ? `, נאסף ב־${new Date(mikva.sourceDate).toLocaleDateString('he-IL')}` : ''}</p>
+      <p className="mk-note">{tr("כדאי להתקשר ולוודא את השעות לפני ההגעה.")}</p>
+      {filled?.sameStreet && <p className="mk-note">{tr("חלק מהפרטים נלקחו מרשומה ב־")}{filled.source}{" " + tr("באותו רחוב (")}{filled.sameStreet}{tr("). יש לוודא שזה אותו מקווה.")}</p>}
+      {mikva.addressFrom && <p className="mk-note">{tr("הכתובת הושלמה מתוך") + " "}{mikva.addressFrom}.</p>}
+      {mikva.sourceUpdated && <p className="mk-note">{tr("הפרטים באתר המקור עודכנו לאחרונה ב־")}{new Date(mikva.sourceUpdated).toLocaleDateString(LOCALE)}{tr(", ולכן חשוב לוודא טלפונית.")}</p>}
+      <p className="mk-note">{tr("מקור:") + " "}{mikva.source ?? 'mikvaot.co.il'}{mikva.sourceDate ? tr(", נאסף ב־{0}", new Date(mikva.sourceDate).toLocaleDateString(LOCALE)) : ''}</p>
 
-      <button className="mk-fix" onClick={() => setFixing(true)}>טעות בפרטים? שליחת עדכון אלינו</button>
-      {fixing && <SuggestSheet initial={{ kind: 'תיקון פרטים', city: mikva.city ?? '', name: mikva.name ?? '' }} onClose={() => setFixing(false)} />}
+      <button className="mk-fix" onClick={() => setFixing(true)}>{tr("טעות בפרטים? שליחת עדכון אלינו")}</button>
+      {fixing && <SuggestSheet initial={{ kind: tr("תיקון פרטים"), city: mikva.city ?? '', name: mikva.name ?? '' }} onClose={() => setFixing(false)} />}
 
       {services.length > 0 && (
         <>
-          <h3>שירותים</h3>
-          <ul className="mk-services">{services.map((s) => <li key={s}>{s}</li>)}</ul>
+          <h3>{tr("שירותים")}</h3>
+          <ul className="mk-services">{services.map((s) => <li key={s}>{tr(s)}</li>)}</ul>
         </>
       )}
     </aside>

@@ -1,3 +1,4 @@
+import { isEn } from '../lib/i18n'
 // סט אייקונים אחיד: קו 1.5, פינות עגולות, גריד 24. ללא אימוג'י וללא ספריית אייקונים.
 const P = {
   sun: (
@@ -98,6 +99,9 @@ const P = {
   undo: <path d="M9 7 4.500 11.500 9 16M5 11.500h9a5 5 0 0 1 0 10h-2" />,
 }
 
+// חצים של "קדימה/אחורה" מתהפכים כשהכתיבה משמאל לימין
+const MIRROR = { chevL: 'chevR', chevR: 'chevL' }
+
 export default function Icon({ name, size = 20, stroke = 1.5, className = '', ...rest }) {
   return (
     <svg
@@ -113,7 +117,7 @@ export default function Icon({ name, size = 20, stroke = 1.5, className = '', ..
       className={className}
       {...rest}
     >
-      {P[name]}
+      {P[(isEn && MIRROR[name]) || name]}
     </svg>
   )
 }

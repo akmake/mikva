@@ -33,3 +33,9 @@
 .ac-delete a { text-decoration: underline; }
 .ac-sky .stars svg:nth-of-type(2) { display: none; } /* נופל על שורת המשנה */
 .ac-manage { display: flex; align-items: center; justify-content: center; background: #fff; color: #46336a; }
+
+.ac-devices { margin: 8px 0 12px; list-style: none; text-align: start; }
+.ac-devices li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; border-bottom: 1px solid #e2dbe8; }
+.ac-devices span { display: grid; }
+.ac-devices small { font-size: 13px; opacity: .7; }
+.ac-devices button { flex-shrink: 0; min-width: 64px; min-height: 44px; font-weight: 700; color: #a8213f; }

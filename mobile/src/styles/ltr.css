@@ -1,0 +1,12 @@
+/* תיקוני כיוון לאנגלית. בעברית שום כלל כאן לא חל. */
+[dir='ltr'] .jr { transform: scaleX(-1); }
+[dir='ltr'] .jr-num, [dir='ltr'] .jr-tick { transform: scaleX(-1); }
+[dir='ltr'] .hm-time { text-align: right; }
+[dir='ltr'] .hm-time span { direction: ltr; }
+[dir='ltr'] .mk-calls b, [dir='ltr'] .rb-form input, [dir='ltr'] .sg-form input { text-align: left; }
+@media (min-width: 1000px) {
+  [dir='ltr'] .app-frame { padding-right: 0; padding-left: 104px; }
+  [dir='ltr'] .tahara-nav, [dir='ltr'] .tahara-nav.is-home { left: 0; right: auto; border-left: 0; border-right: 1px solid #e9e4ed; }
+  [dir='ltr'] .mk-card { right: auto; left: calc(104px + 380px + 16px); }
+  [dir='ltr'] .mk-dock { left: 16px; right: auto; }
+}

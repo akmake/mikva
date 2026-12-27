@@ -1,0 +1,22 @@
+# אחסון אתר המנויים (site/) ב־Render. ערכים עם sync:false ממלאים בלוח הבקרה, לא כאן.
+services:
+  - type: web
+    name: tahara-site
+    runtime: node
+    plan: starter
+    rootDir: site
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: NODE_VERSION, value: "22" }
+      - { key: SITE_URL, sync: false }
+      - { key: FIREBASE_API_KEY, sync: false }
+      - { key: FIREBASE_AUTH_DOMAIN, sync: false }
+      - { key: FIREBASE_PROJECT_ID, sync: false }
+      - { key: FIREBASE_APP_ID, sync: false }
+      - { key: MONGODB_URI, sync: false }
+      - { key: PAYMENT_PROVIDER, sync: false }
+      - { key: APP_ORIGINS, value: "https://localhost,capacitor://localhost" }
+      - { key: CONTACT_EMAIL, sync: false }
+      - { key: COUPONS, sync: false }

@@ -15,7 +15,7 @@
   isolation: isolate;
   overflow-x: clip;
   font-family: var(--body);
-  direction: rtl;
+ 
   color: var(--th-ink);
   background: radial-gradient(circle at 20% 8%, #f9e9e8 0, transparent 40%), var(--th-bg);
   min-height: 100dvh;
@@ -111,7 +111,7 @@
 /* ── סרגל ניווט תחתון (משותף) ── */
 .tahara-nav {
   position: fixed; z-index: 40; bottom: max(12px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-  width: min(calc(100% - 24px), 456px); display: flex; justify-content: space-around; gap: 4px; padding: 8px; direction: rtl;
+  width: min(calc(100% - 24px), 456px); display: flex; justify-content: space-around; gap: 4px; padding: 8px;
   background: #fffdfbef; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
   border: 1px solid #eadce0; border-radius: 999px; box-shadow: 0 8px 26px #4f223720;
 }

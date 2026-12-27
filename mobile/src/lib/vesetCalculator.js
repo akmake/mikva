@@ -16,6 +16,7 @@ import { computeHaflagahConcerns, haflagaInterval } from './veset/haflagahEngine
 import { computeChodeshConcerns, nextOccurrenceAfter } from './veset/chodeshEngine.js'
 import { computeDilugConcerns } from './veset/dilugEngine.js'
 import { inMesulekes } from './veset/mesulekes.js'
+import { tr } from './i18n.js'
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  אורקסטרטור חישוב הווסתות (פרק כד)
@@ -167,7 +168,7 @@ function detectSirugConcerns(sorted, chodeshKavuaKeys, isMesulekes) {
       // V-71/V-77: 4 ראיות בסירוג = קבוע גמור; 3 = קבוע לחומרא בלבד.
       const kavua      = !isMesulekes && kavuaCount >= 4
       const lechumra   = !kavua && kavuaCount === 3
-      const skipLabel  = skip === 2 ? 'כל חודשיים' : `כל ${skip} חודשים`
+      const skipLabel  = skip === 2 ? tr("כל חודשיים") : tr("כל {0} חודשים", skip)
 
       for (const nd of nextDates) {
         const dateKey = `${nd.year}-${nd.month}-${nd.day}|${onah}`
@@ -175,14 +176,14 @@ function detectSirugConcerns(sorted, chodeshKavuaKeys, isMesulekes) {
         generated.add(dateKey)
 
         const adarSuffix =
-          nd.month === 13                    ? ' (אדר ב׳)' :
-          nd.month === 12 && isLeap(nd.year) ? ' (אדר א׳)' : ''
+          nd.month === 13                    ? tr(" (אדר ב׳)") :
+          nd.month === 12 && isLeap(nd.year) ? tr(" (אדר א׳)") : ''
         const id = `sirug_${skip}_d${day}_${onah}${nd.month === 13 ? '_adar2' : ''}`
 
         concerns.push({
           id,
           type:       'sirug',
-          label:      `ווסת סירוג — ${skipLabel}${adarSuffix}`,
+          label:      tr("ווסת סירוג — {0}{1}", skipLabel, adarSuffix),
           hebrewDate:  nd,
           onah,
           isKavua:     kavua,
@@ -273,12 +274,12 @@ export function computeVesetConcerns(
     if (c.isKavua) chodeshKavuaKeys.add(`${c.canonicalDay}|${c.onah}`)
     for (const cd of expandAdar(c.hebrewDate)) {
       const adarSuffix =
-        cd.month === 13                    ? ' (אדר ב׳)' :
-        cd.month === 12 && isLeap(cd.year) ? ' (אדר א׳)' : ''
+        cd.month === 13                    ? tr(" (אדר ב׳)") :
+        cd.month === 12 && isLeap(cd.year) ? tr(" (אדר א׳)") : ''
       raw.push({
         id:         `chodesh_d${c.canonicalDay}_${c.onah}${cd.month === 13 ? '_adar2' : ''}`,
         type:       'chodesh',
-        label:      `ווסת החודש${adarSuffix}`,
+        label:      tr("ווסת החודש{0}", adarSuffix),
         hebrewDate:  cd,
         canonicalDay: c.canonicalDay,
         day30Policy,
@@ -296,11 +297,11 @@ export function computeVesetConcerns(
   const secondaryMethod = useShuar ? 'nohag' : 'shuar'
 
   for (const c of computeHaflagahConcerns(onsets, primaryMethod, niddaHefsek, mesulekes)) {
-    const methodTag = c.method === 'shuar' ? ' (שוע"ר)' : ''
+    const methodTag = c.method === 'shuar' ? tr(" (שוע\"ר)") : ''
     raw.push({
       id:          `haflagah_${c.method}_${c.interval}`,
       type:        'haflagah',
-      label:       `ווסת ההפלגה — ${c.interval} יום${methodTag}`,
+      label:       tr("ווסת ההפלגה — {0} יום{1}", c.interval, methodTag),
       hebrewDate:   c.hebrewDate,
       onah:         c.onah,
       isKavua:      c.isKavua,
@@ -322,11 +323,11 @@ export function computeVesetConcerns(
       onsets[onsets.length - 2], lastOnset, primaryMethod, niddaHefsek,
     )
     if (secInterval > 0 && secInterval !== primInterval) {
-      const methodTag = secondaryMethod === 'shuar' ? ' (שוע"ר)' : ' (נוהג)'
+      const methodTag = secondaryMethod === 'shuar' ? tr(" (שוע\"ר)") : tr(" (נוהג)")
       raw.push({
         id:          `haflagah_${secondaryMethod}_${secInterval}`,
         type:        'haflagah',
-        label:       `ווסת ההפלגה — ${secInterval} יום${methodTag}`,
+        label:       tr("ווסת ההפלגה — {0} יום{1}", secInterval, methodTag),
         hebrewDate:   addHebrewDays(lastOnset.hebrewDate, secInterval),
         onah:         lastOnset.onah,
         isKavua:      false,
@@ -370,7 +371,7 @@ export function computeVesetConcerns(
     const ob30 = withUprootingStatus({
       id:         'ona_beinonit',
       type:       'ona_beinonit',
-      label:      'עונה בינונית',
+      label:      tr("עונה בינונית"),
       hebrewDate:  addHebrewDays(lastOnset.hebrewDate, 29),
       onah:       'full_day',
       isKavua:    false,
@@ -386,7 +387,7 @@ export function computeVesetConcerns(
       const ob31 = withUprootingStatus({
         id:         'ona_beinonit_31',
         type:       'ona_beinonit',
-        label:      'עונה בינונית (יום ל"א)',
+        label:      tr("עונה בינונית (יום ל\"א)"),
         hebrewDate:  addHebrewDays(lastOnset.hebrewDate, 30),
         onah:        lastOnset.onah,
         isKavua:    false,
@@ -441,22 +442,22 @@ export function computeVesetConcerns(
       for (let k = 0; k < 1200; k++) {   // תקרת בטיחות בלבד — הגבול האמיתי הוא bound
         const d30 = addHebrewDays(O.hebrewDate, 29 + 30 * k)
         if (chronCompare(d30, bound) >= 0) break
-        pushHist('ona_beinonit', 'עונה בינונית', d30, 'full_day', O._id)
+        pushHist('ona_beinonit', tr("עונה בינונית"), d30, 'full_day', O._id)
         if (onaBeinonit31)
-          pushHist('ona_beinonit', 'עונה בינונית (יום ל"א)', addHebrewDays(O.hebrewDate, 30 + 30 * k), O.onah, O._id)
+          pushHist('ona_beinonit', tr("עונה בינונית (יום ל\"א)"), addHebrewDays(O.hebrewDate, 30 + 30 * k), O.onah, O._id)
       }
     }
 
     // חודש/הפלגה של נידות-עבר (הנידה האחרונה מטופלת ע"י המנוע הקדימי).
     if (i < onsets.length - 1) {
-      pushHist('chodesh', 'ווסת החודש', nextOccurrenceAfter(O.hebrewDate, O.hebrewDate.day, day30Policy), O.onah, O._id)
+      pushHist('chodesh', tr("ווסת החודש"), nextOccurrenceAfter(O.hebrewDate, O.hebrewDate.day, day30Policy), O.onah, O._id)
       if (i >= 1) {
         const interval = haflagaInterval(onsets[i - 1], O, primaryMethod, niddaHefsek)
         if (interval > 0) {
           const anchor = primaryMethod === 'shuar'
             ? (niddaHefsek[onsets[i - 1]._id] ?? addHebrewDays(onsets[i - 1].hebrewDate, 7))
             : onsets[i - 1].hebrewDate
-          pushHist('haflagah', `ווסת ההפלגה — ${interval} יום`,
+          pushHist('haflagah', tr("ווסת ההפלגה — {0} יום", interval),
             addHebrewDays(anchor, interval), O.onah, onsets[i - 1]._id, { interval })
         }
       }

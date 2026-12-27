@@ -9,9 +9,12 @@ export async function createServices() {
   const auth = fa.initializeAuth(initializeApp(firebaseConfig), { persistence: fa.indexedDBLocalPersistence })
   auth.languageCode = 'he'
 
-  const subscription = source === 'server'
-    ? (await import('./subscription/server.js')).createServerSubscription(() => auth.currentUser.getIdToken())
-    : await (await import('./subscription/store.js')).createStoreSubscription()
+  const server = source !== 'store'
+    && (await import('./subscription/server.js')).createServerSubscription((fresh) => auth.currentUser.getIdToken(fresh))
+  const store = source !== 'server' && await (await import('./subscription/store.js')).createStoreSubscription()
+  const subscription = source === 'both'
+    ? (await import('./subscription/combined.js')).combineSubscriptions(server, store)
+    : server || store
 
   return {
     subscription,
@@ -23,10 +26,16 @@ export async function createServices() {
       await subscription.forget()
       await fa.signOut(auth)
     },
+    getToken: () => auth.currentUser.getIdToken(),
+    async verifyPassword(password) {
+      const user = auth.currentUser
+      await fa.reauthenticateWithCredential(user, fa.EmailAuthProvider.credential(user.email, password))
+    },
     // Firebase דורש כניסה טרייה לפני מחיקה, ולכן מבקשים שוב את הסיסמה
     async deleteAccount(password) {
       const user = auth.currentUser
       await fa.reauthenticateWithCredential(user, fa.EmailAuthProvider.credential(user.email, password))
+      await subscription.remove?.() // ביטול החיוב ומחיקה בשרת; אם נכשל, החשבון לא נמחק
       await subscription.forget()
       await fa.deleteUser(user)
     },

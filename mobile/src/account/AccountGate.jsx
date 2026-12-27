@@ -1,16 +1,20 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { Preferences } from '@capacitor/preferences'
-import { gateEnabled, inAndroidApp, PACKAGE_ID, source } from '../lib/account/config'
+import { gateEnabled, inNativeApp, source, storeManageUrl } from '../lib/account/config'
 import { cachedAccess, decideAccess } from '../lib/account/access'
 import { createServices } from '../lib/account/services'
 import AuthScreen from './AuthScreen'
 import Paywall from './Paywall'
+import DeviceLimit from './DeviceLimit'
 import '../styles/account.css'
+import { tr, DIR } from '../lib/i18n'
 
 // שער הכניסה: בלי חשבון ומנוי פעיל לא נכנסים. כשאין מפתחות, השער כבוי לגמרי.
 // יציאה מהחשבון או סיום מנוי לא מוחקים שום נתון מהמכשיר.
 
 const CACHE = 'mikva.account.v1' // בדיקת המנוי האחרונה, לשימוש בלי רשת
+import { forgetSync } from '../lib/sync'
+
 const Ctx = createContext({ enabled: false })
 export const useAccount = () => useContext(Ctx)
 
@@ -19,7 +23,7 @@ const readCache = async () => {
 }
 
 function Gate({ children }) {
-  const [stage, setStage] = useState('loading') // loading | auth | paywall | open
+  const [stage, setStage] = useState('loading') // loading | auth | paywall | devices | open
   const [user, setUser] = useState(null)
   const [info, setInfo] = useState(null)
   const services = useRef(null)
@@ -30,12 +34,15 @@ function Gate({ children }) {
   const apply = useCallback(async (next, uid) => {
     const online = navigator.onLine
     const cache = await readCache()
-    if (next && (next.active || online)) {
-      await Preferences.set({ key: CACHE, value: JSON.stringify({ uid, active: next.active, expiresAt: next.expiresAt, verifiedAt: Date.now() }) })
+    const blocked = next?.deviceAllowed === false
+    const allowed = Boolean(next?.active) && !blocked
+    if (next && (allowed || online)) {
+      await Preferences.set({ key: CACHE, value: JSON.stringify({ uid, active: allowed, expiresAt: next.expiresAt, verifiedAt: Date.now() }) })
     }
     if (current.current?.uid !== uid) return
     setInfo(next)
-    setStage(decideAccess({ info: next, online, cache, uid }) ? 'open' : 'paywall')
+    const open = decideAccess({ info: next, online, cache, uid })
+    setStage(open ? 'open' : blocked && next.active ? 'devices' : 'paywall')
   }, [])
 
   const verify = useCallback(async () => {
@@ -81,14 +88,21 @@ function Gate({ children }) {
   const account = {
     enabled: true,
     email: user?.email,
+    user,
+    getToken: () => services.current.getToken(),
     info,
     canPurchase,
-    // מנוי מהאתר: באפליקציית אנדרואיד אסור לקשר לדף שמוביל לתשלום (מדיניות Google Play)
-    manageUrl: source === 'server'
-      ? (inAndroidApp ? null : info?.manageUrl)
-      : info?.manageUrl || `https://play.google.com/store/account/subscriptions?package=${PACKAGE_ID}`,
+    // מנוי מהאתר: בתוך אפליקציה אסור לקשר לדף שמוביל לתשלום (מדיניות Apple ו־Google)
+    manageUrl: source === 'server' || info?.from === 'web'
+      ? (inNativeApp ? null : info?.manageUrl)
+      : info?.manageUrl || storeManageUrl,
     recheck: verify,
+    async removeDevice(id) {
+      await services.current.subscription.removeDevice(id)
+      await verify()
+    },
     signIn: (e, p) => services.current.signIn(e, p),
+    verifyPassword: (password) => services.current.verifyPassword(password),
     signUp: (e, p) => services.current.signUp(e, p),
     resetPassword: (e) => services.current.resetPassword(e),
     plans: () => services.current.subscription.purchase.plans(),
@@ -104,20 +118,23 @@ function Gate({ children }) {
     },
     async signOut() {
       await forget()
+      await forgetSync()
       await services.current.signOut()
     },
     async deleteAccount(password) {
       await services.current.deleteAccount(password)
       await forget()
+      await forgetSync()
     },
   }
 
   return (
     <Ctx.Provider value={account}>
       {stage === 'open' && children}
-      {stage === 'loading' && <div className="ac ac-wait" dir="rtl"><p>רגע…</p></div>}
+      {stage === 'loading' && <div className="ac ac-wait" dir={DIR}><p>{tr("רגע…")}</p></div>}
       {stage === 'auth' && <AuthScreen />}
       {stage === 'paywall' && <Paywall />}
+      {stage === 'devices' && <DeviceLimit />}
     </Ctx.Provider>
   )
 }

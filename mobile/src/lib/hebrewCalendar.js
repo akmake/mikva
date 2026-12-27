@@ -6,6 +6,7 @@ import {
   DateTime,
 } from 'kosher-zmanim'
 import tzlookup from 'tz-lookup'
+import { isEn, tr, LOCALE } from './i18n.js'
 
 const DEFAULT_LAT = 31.7683
 const DEFAULT_LNG = 35.2137
@@ -14,17 +15,17 @@ const DEFAULT_LNG = 35.2137
 const ELEVATION = 0
 
 export const MONTH_NAMES = {
-  1: 'ניסן', 2: 'אייר', 3: 'סיוון', 4: 'תמוז', 5: 'אב', 6: 'אלול',
-  7: 'תשרי', 8: 'חשוון', 9: 'כסלו', 10: 'טבת', 11: 'שבט', 12: 'אדר',
-  13: 'אדר ב׳',
+  1: tr("ניסן"), 2: tr("אייר"), 3: tr("סיוון"), 4: tr("תמוז"), 5: tr("אב"), 6: tr("אלול"),
+  7: tr("תשרי"), 8: tr("חשוון"), 9: tr("כסלו"), 10: tr("טבת"), 11: tr("שבט"), 12: tr("אדר"),
+  13: tr("אדר ב׳"),
 }
 
-export const ONAH_HE = { day: 'עונת היום', night: 'עונת הלילה', full_day: 'יממה שלמה' }
+export const ONAH_HE = { day: tr("עונת היום"), night: tr("עונת הלילה"), full_day: tr("יממה שלמה") }
 
 // getDayOfWeek() של kosher-zmanim: 1=ראשון .. 7=שבת
-export const DOW_HE = ['', 'ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
+export const DOW_HE = ['', tr("ראשון"), tr("שני"), tr("שלישי"), tr("רביעי"), tr("חמישי"), tr("שישי"), tr("שבת")]
 
-const DAY_LETTERS = [
+const DAY_LETTERS = isEn ? Array.from({ length: 31 }, (_, i) => (i ? String(i) : '')) : [
   '', 'א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י',
   'יא', 'יב', 'יג', 'יד', 'טו', 'טז', 'יז', 'יח', 'יט', 'כ',
   'כא', 'כב', 'כג', 'כד', 'כה', 'כו', 'כז', 'כח', 'כט', 'ל',
@@ -169,13 +170,13 @@ export function todayHebrew() {
 export function formatHebrewDate(hd) {
   if (!hd) return ''
   const isLeap = JewishCalendar.isJewishLeapYear(hd.year)
-  const monthName = (isLeap && hd.month === 12) ? 'אדר א׳' : MONTH_NAMES[hd.month]
+  const monthName = (isLeap && hd.month === 12) ? tr("אדר א׳") : MONTH_NAMES[hd.month]
   return `${DAY_LETTERS[hd.day]} ${monthName}`
 }
 
 export function formatTime(jsDate, tz = 'Asia/Jerusalem') {
   if (!jsDate) return '—'
-  return new Date(jsDate).toLocaleTimeString('he-IL', {
+  return new Date(jsDate).toLocaleTimeString(LOCALE, {
     hour: '2-digit', minute: '2-digit', timeZone: tz,
   })
 }

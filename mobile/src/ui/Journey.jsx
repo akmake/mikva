@@ -1,3 +1,4 @@
+import { tr } from '../lib/i18n'
 // "המדרגות אל המים" — האיור המרכזי של מסך הבית. הדרך כולה כמדרגות מקווה:
 // 5 ימי המתנה, אחריהם 7 ימים נקיים, ובתחתית המים. המדרגה של היום מוארת.
 // pos: 1..5 = יום בהמתנה · 6..12 = יום נקי 1..7 · 13 = הגיעה למים · null = טהורה (מים בלבד).
@@ -59,8 +60,8 @@ export default function Journey({ pos, stalled = false }) {
     <figure className="jr-wrap" data-water={atWater}>
       <svg
         className="jr" viewBox={`0 0 ${W} ${H}`} role="img"
-        aria-label={atWater ? 'כל המדרגות הושלמו, מוכנה לטבילה'
-          : pos <= 5 ? `יום ${label} מתוך 5 ימי ההמתנה` : `יום ${label} מתוך 7 ימים נקיים`}
+        aria-label={atWater ? tr("כל המדרגות הושלמו, מוכנה לטבילה")
+          : pos <= 5 ? tr("יום {0} מתוך 5 ימי ההמתנה", label) : tr("יום {0} מתוך 7 ימים נקיים", label)}
       >
         <Sea />
         {/* מים מאחורי המדרגות — נראים כבריכה משמאלן */}
@@ -87,7 +88,7 @@ export default function Journey({ pos, stalled = false }) {
         {atWater ? (
           <g transform={`translate(${WATER_W / 2} 104)`}>
             <circle className="jr-marker" r="13" />
-            <path d="M -5 0 L -1.5 4 L 6 -4" fill="none" stroke="#24122f" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <path className="jr-tick" d="M -5 0 L -1.5 4 L 6 -4" fill="none" stroke="#24122f" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           </g>
         ) : (
           <g transform={`translate(${curX} ${top(cur) - 15})`}>
@@ -97,9 +98,9 @@ export default function Journey({ pos, stalled = false }) {
         )}
       </svg>
       <figcaption className="jr-legend">
-        <span data-on={pos <= 5}>ימי המתנה</span>
-        <span data-on={pos > 5 && pos <= 12}>שבעה נקיים</span>
-        <span data-on={atWater}>מקווה</span>
+        <span data-on={pos <= 5}>{tr("ימי המתנה")}</span>
+        <span data-on={pos > 5 && pos <= 12}>{tr("שבעה נקיים")}</span>
+        <span data-on={atWater}>{tr("מקווה")}</span>
       </figcaption>
     </figure>
   )

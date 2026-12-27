@@ -35,7 +35,7 @@
 
 .cl-day { position: relative; min-width: 0; height: 66px; border-radius: 10px; overflow: hidden; color: var(--ink); }
 .cl-day[data-white='true'] { color: #fff; }
-.cl-halves { position: absolute; inset: 0; display: flex; direction: rtl; }
+.cl-halves { position: absolute; inset: 0; display: flex; }
 .cl-halves > span { position: relative; width: 50%; }
 .cl-halves svg { position: absolute; left: 0; right: 0; bottom: 5px; margin: auto; opacity: .42; }
 .cl-halves > span[data-concern='true'] svg { opacity: 1; bottom: 2px; box-sizing: content-box; width: 13px; height: 13px; padding: 2px; border-radius: 6px; background: #f79a45; color: #3f1d03 !important; box-shadow: 0 0 0 1.5px #fff; }
@@ -43,7 +43,7 @@
 .cl-greg { position: absolute; inset-inline: 0; top: 37px; text-align: center; font-size: 11px; line-height: 1; opacity: .75; font-variant-numeric: tabular-nums; }
 .cl-mark { position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; display: grid; place-items: center; border-radius: 5px; background: #fff; color: var(--ink); }
 .cl-late { position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--pom); box-shadow: 0 0 0 1.5px #fff; }
-.cl-needle { position: absolute; top: 0; height: 10px; width: 4px; margin-right: -2px; border-radius: 0 0 3px 3px; background: var(--pom); box-shadow: 0 0 0 1px #fff; }
+.cl-needle { position: absolute; top: 0; height: 10px; width: 4px; margin-inline-start: -2px; border-radius: 0 0 3px 3px; background: var(--pom); box-shadow: 0 0 0 1px #fff; }
 .cl-day[data-split='true']::before { content: ''; position: absolute; z-index: 1; left: 50%; top: 9px; width: min(30px, 70%); height: 37px; transform: translateX(-50%); border-radius: 9px; background: #fffffff0; }
 .cl-heb, .cl-greg { z-index: 2; }
 .cl-mark, .cl-late { z-index: 3; }
@@ -68,7 +68,7 @@
 .cl-key .hm-h { margin: 0; padding: 0 4px; }
 .cl-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; font-size: 13.5px; }
 .cl-legend > div { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 10px; border: 1px solid #ddd4e5; border-radius: 11px; background: #fff; line-height: 1.25; }
-.cl-swatch { position: relative; flex: none; display: flex; direction: rtl; width: 34px; height: 24px; border-radius: 7px; overflow: hidden; box-shadow: inset 0 0 0 1px #24122f14; }
+.cl-swatch { position: relative; flex: none; display: flex; width: 34px; height: 24px; border-radius: 7px; overflow: hidden; box-shadow: inset 0 0 0 1px #24122f14; }
 .cl-swatch > span { flex: 1; }
 .cl-swatch svg { position: absolute; inset: 0; margin: auto; }
 .cl-swatch.dot { background: #f6f4f8; align-items: center; justify-content: center; }

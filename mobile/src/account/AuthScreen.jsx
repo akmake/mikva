@@ -3,8 +3,11 @@ import { useAccount } from './AccountGate'
 import { LegalLinks, messageOf } from './shared'
 import { Moon, Stars } from '../ui/Sky'
 import Waterline from '../ui/Waterline'
+import { passwordRule, strongPassword } from '../lib/password'
+import LangSwitch from '../ui/LangSwitch'
+import { tr, DIR } from '../lib/i18n'
 
-const TITLES = { signin: 'כניסה', signup: 'יצירת חשבון', reset: 'איפוס סיסמה' }
+const TITLES = { signin: tr("כניסה"), signup: tr("יצירת חשבון"), reset: tr("איפוס סיסמה") }
 
 export default function AuthScreen() {
   const { signIn, signUp, resetPassword } = useAccount()
@@ -23,11 +26,12 @@ export default function AuthScreen() {
     setError('')
     setNote('')
     try {
+      if (mode === 'signup' && !strongPassword(password)) throw Object.assign(new Error(), { code: 'auth/weak-password' })
       if (mode === 'signin') await signIn(email.trim(), password)
       else if (mode === 'signup') await signUp(email.trim(), password)
       else {
         await resetPassword(email.trim())
-        setNote('אם יש חשבון עם המייל הזה, נשלח אליו קישור לאיפוס.')
+        setNote(tr("אם יש חשבון עם המייל הזה, נשלח אליו קישור לאיפוס."))
       }
     } catch (err) {
       setError(messageOf(err))
@@ -36,38 +40,40 @@ export default function AuthScreen() {
   }
 
   return (
-    <div className="ac" dir="rtl">
+    <div className="ac" dir={DIR}>
+      <LangSwitch className="ac-link" />
       <header className="ac-sky">
         <Stars />
         <Moon date={new Date()} size={64} />
-        <h1>טהרה</h1>
-        <p>לוח טהרת המשפחה</p>
+        <h1>{tr("טהרה")}</h1>
+        <p>{tr("לוח טהרת המשפחה")}</p>
         <Waterline />
       </header>
 
       <main className="ac-body">
         <h2>{TITLES[mode]}</h2>
         <form onSubmit={submit}>
-          <label>מייל<input type="email" dir="ltr" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+          <label>{tr("מייל")}<input type="email" dir="ltr" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
           {mode !== 'reset' && (
-            <label>סיסמה<input type="password" dir="ltr" minLength={6} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+            <label>{tr("סיסמה")}<input type="password" dir="ltr" minLength={mode === 'signup' ? 8 : 6} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
           )}
+          {mode === 'signup' && <p className="ac-small">{passwordRule()}</p>}
           {error && <p className="ac-error" role="alert">{error}</p>}
           {note && <p className="ac-note" role="status">{note}</p>}
           <button type="submit" className="ac-btn" disabled={busy}>
-            {busy ? 'רגע…' : mode === 'reset' ? 'שליחת קישור' : TITLES[mode]}
+            {busy ? tr("רגע…") : mode === 'reset' ? tr("שליחת קישור") : TITLES[mode]}
           </button>
         </form>
 
         {mode === 'signin' && (
           <>
-            <button type="button" className="ac-btn ac-btn-quiet" onClick={() => go('signup')}>אין לי חשבון</button>
-            <button type="button" className="ac-link" onClick={() => go('reset')}>שכחתי סיסמה</button>
+            <button type="button" className="ac-btn ac-btn-quiet" onClick={() => go('signup')}>{tr("אין לי חשבון")}</button>
+            <button type="button" className="ac-link" onClick={() => go('reset')}>{tr("שכחתי סיסמה")}</button>
           </>
         )}
-        {mode !== 'signin' && <button type="button" className="ac-link" onClick={() => go('signin')}>יש לי חשבון, לכניסה</button>}
+        {mode !== 'signin' && <button type="button" className="ac-link" onClick={() => go('signin')}>{tr("יש לי חשבון, לכניסה")}</button>}
 
-        <p className="ac-small">השימוש באפליקציה במנוי בתשלום. נתוני המחזור נשארים במכשיר; לחשבון נשמרים המייל והמנוי בלבד.</p>
+        <p className="ac-small">{tr("השימוש באפליקציה במנוי בתשלום. נתוני המחזור נשארים במכשיר; אם תפעילי גיבוי או סנכרון, הם נשמרים מוצפנים.")}</p>
         <LegalLinks />
       </main>
     </div>

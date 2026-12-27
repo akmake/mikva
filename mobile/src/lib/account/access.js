@@ -10,6 +10,7 @@ export function cachedAccess(cache, uid, now = Date.now()) {
 
 // info — תשובת החנות (או null אם הבדיקה נכשלה)
 export function decideAccess({ info, online, cache, uid, now = Date.now() }) {
+  if (info?.deviceAllowed === false) return false // יותר משני מכשירים
   if (info?.active) return true
   if (!info || !online) return cachedAccess(cache, uid, now)
   return false

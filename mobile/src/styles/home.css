@@ -11,7 +11,7 @@
   --water-deep: #197f91;
   --leaf: #2b7a5a;
   --sheet: #ffffff;
-  direction: rtl;
+ 
   min-height: 100dvh;
   background: var(--sheet);
   color: var(--ink);
@@ -106,8 +106,8 @@
 .dl-bar { position: relative; height: 14px; }
 /* השעון הקטן שנע מעל סמן "עכשיו" */
 .dl-track { position: relative; height: 44px; }
-.dl-clock { position: absolute; top: 0; height: 34px; display: flex; align-items: center; justify-content: center; gap: 7px; direction: ltr; border-radius: 10px; background: var(--ink); color: #fff; transition: right 1s linear; }
-.dl-tail { position: absolute; top: 29px; width: 10px; height: 10px; background: var(--ink); transform: rotate(45deg); transition: right 1s linear; }
+.dl-clock { position: absolute; top: 0; height: 34px; display: flex; align-items: center; justify-content: center; gap: 7px; direction: ltr; border-radius: 10px; background: var(--ink); color: #fff; transition: inset-inline-start 1s linear; }
+.dl-tail { position: absolute; top: 29px; width: 10px; height: 10px; background: var(--ink); transform: rotate(45deg); transition: inset-inline-start 1s linear; }
 .dl-clock b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .dl-clock .face { fill: #fff; }
 .dl-clock .hh { stroke: var(--ink); stroke-width: 1.9; stroke-linecap: round; }
@@ -117,7 +117,7 @@
 .dl-half[data-kind='night'] .dl-bar { background: #54407a; border-radius: 0 7px 7px 0; }
 .dl-half[data-kind='day'] .dl-bar { background: #f8dfae; border-radius: 7px 0 0 7px; }
 .dl-span { position: absolute; top: 0; bottom: 0; background: var(--honey); }
-.dl-now { position: absolute; top: -5px; width: 6px; height: 24px; margin-right: -3px; border-radius: 3px; background: var(--pom); box-shadow: 0 0 0 2px #fff; }
+.dl-now { position: absolute; top: -5px; width: 6px; height: 24px; margin-inline-start: -3px; border-radius: 3px; background: var(--pom); box-shadow: 0 0 0 2px #fff; }
 .dl-times { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 .hm-primary { width: 100%; min-height: 56px; margin-top: 22px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 14px; background: var(--pom); color: #fff; font-size: 17px; font-weight: 700; }

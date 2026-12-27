@@ -19,6 +19,7 @@ import {
   daysInHebrewMonth,
 } from '../hebrewCalendar.js'
 import { haflagaInterval } from './haflagahEngine.js'
+import { tr } from '../i18n.js'
 
 function isNextMonth(prevHD, curHD) {
   const nm = nextHebrewMonth(prevHD.year, prevHD.month)
@@ -113,7 +114,7 @@ export function computeDilugConcerns(counting, method = 'nohag', hefsekMap = {},
     out.push({
       type:       'dilog',
       id:         `dilog_month_${m.delta}_${m.onah}`,
-      label:      `ווסת הדילוג — ימי החודש (${m.delta > 0 ? '+' : ''}${m.delta})`,
+      label:      tr("ווסת הדילוג — ימי החודש ({0}{1})", m.delta > 0 ? '+' : '', m.delta),
       hebrewDate:  m.hebrewDate,
       onah:        m.onah,
       isKavua:     kavua,
@@ -132,7 +133,7 @@ export function computeDilugConcerns(counting, method = 'nohag', hefsekMap = {},
     out.push({
       type:       'dilog',
       id:         `dilog_haflagah_${h.delta}_${h.onah}`,
-      label:      `ווסת הדילוג — הפלגה (${h.delta > 0 ? '+' : ''}${h.delta})`,
+      label:      tr("ווסת הדילוג — הפלגה ({0}{1})", h.delta > 0 ? '+' : '', h.delta),
       hebrewDate:  h.hebrewDate,
       onah:        h.onah,
       isKavua:     kavua,

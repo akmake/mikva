@@ -6,6 +6,11 @@ import Mikvaot from './screens/Mikvaot'
 import Rabbis from './screens/Rabbis'
 import TabBar from './components/TabBar'
 import AccountGate from './account/AccountGate'
+import LockGate from './ui/LockGate'
+import SyncRunner from './ui/SyncRunner'
+import { useEffect } from 'react'
+import { startAutoBackup } from './lib/drive'
+import { DIR } from './lib/i18n'
 
 // שלושה מסכים, אופליין מלא:
 //   • "/"         — היום: תאריך, שעון, מצב טהרה, עונות ופעולות
@@ -14,11 +19,14 @@ import AccountGate from './account/AccountGate'
 //   • "/mikvaot/rabbis" — למי פונים בשאלה הלכתית
 // HashRouter — בטוח לטעינת file:// בתוך ה-WebView של Capacitor.
 export default function App() {
+  useEffect(() => startAutoBackup(), [])
   return (
     <AccountGate>
+      <LockGate>
       <HashRouter>
         <AppProvider>
-          <div dir="rtl" className="app-frame min-h-[100dvh]">
+          <SyncRunner />
+          <div dir={DIR} className="app-frame min-h-[100dvh]">
             <Routes>
               <Route path="/" element={<Today />} />
               <Route path="/calendar" element={<Calendar />} />
@@ -30,6 +38,7 @@ export default function App() {
           <TabBar />
         </AppProvider>
       </HashRouter>
+      </LockGate>
     </AccountGate>
   )
 }

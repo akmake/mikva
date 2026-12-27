@@ -43,11 +43,13 @@ public class MikvaWidgetProvider extends AppWidgetProvider {
         JSONObject today = null;
         JSONObject[] tasks = new JSONObject[2];
         boolean discreet = false;
+        boolean en = false;
         try {
             String raw = context.getSharedPreferences(STORE, Context.MODE_PRIVATE).getString(KEY, null);
             if (raw != null) {
                 JSONObject data = new JSONObject(raw);
                 discreet = data.optBoolean("discreet");
+                en = "en".equals(data.optString("lang"));
                 JSONArray days = data.getJSONArray("days");
                 for (int i = 0; i < days.length(); i++) {
                     JSONObject day = days.getJSONObject(i);
@@ -77,7 +79,7 @@ public class MikvaWidgetProvider extends AppWidgetProvider {
         if (today == null) {
             views.setTextViewText(R.id.widget_date, "");
             views.setViewVisibility(R.id.widget_badge, View.GONE);
-            headline(context, views, "פתחי את האפליקציה לעדכון");
+            headline(context, views, en ? "Open the app to update" : "פתחי את האפליקציה לעדכון");
             views.setViewVisibility(R.id.widget_detail, View.GONE);
             views.setViewVisibility(R.id.widget_drops, View.GONE);
         } else {
@@ -87,7 +89,7 @@ public class MikvaWidgetProvider extends AppWidgetProvider {
                     "red".equals(level) ? R.drawable.widget_badge_red
                             : "amber".equals(level) ? R.drawable.widget_badge_amber : R.drawable.widget_badge_green);
             views.setViewVisibility(R.id.widget_badge, discreet ? View.GONE : View.VISIBLE);
-            headline(context, views, discreet ? "התזכורות שלי" : today.optString("status"));
+            headline(context, views, discreet ? (en ? "My reminders" : "התזכורות שלי") : today.optString("status"));
             String detail = today.optString("detail");
             views.setTextViewText(R.id.widget_detail, detail);
             views.setViewVisibility(R.id.widget_detail, discreet || detail.isEmpty() ? View.GONE : View.VISIBLE);
@@ -107,13 +109,13 @@ public class MikvaWidgetProvider extends AppWidgetProvider {
             if (tasks[i] == null) {
                 boolean showEmpty = i == 0 && today != null;
                 views.setViewVisibility(rows[i], showEmpty ? View.VISIBLE : View.INVISIBLE);
-                if (showEmpty) views.setTextViewText(titles[i], "אין תזכורות קרובות");
+                if (showEmpty) views.setTextViewText(titles[i], en ? "No upcoming reminders" : "אין תזכורות קרובות");
                 views.setViewVisibility(times[i], View.GONE);
                 continue;
             }
             views.setViewVisibility(rows[i], View.VISIBLE);
-            views.setTextViewText(titles[i], discreet ? "תזכורת" : tasks[i].optString("title"));
-            views.setTextViewText(times[i], when(tasks[i], now) + " " + tasks[i].optString("time"));
+            views.setTextViewText(titles[i], discreet ? (en ? "Reminder" : "תזכורת") : tasks[i].optString("title"));
+            views.setTextViewText(times[i], when(tasks[i], now, en) + " " + tasks[i].optString("time"));
             views.setViewVisibility(times[i], View.VISIBLE);
         }
 
@@ -147,7 +149,7 @@ public class MikvaWidgetProvider extends AppWidgetProvider {
         views.setViewVisibility(R.id.widget_status, View.GONE);
     }
 
-    private static String when(JSONObject task, long now) {
+    private static String when(JSONObject task, long now, boolean en) {
         Calendar day = Calendar.getInstance();
         day.setTimeInMillis(now);
         day.set(Calendar.HOUR_OF_DAY, 0);
@@ -155,7 +157,7 @@ public class MikvaWidgetProvider extends AppWidgetProvider {
         day.set(Calendar.SECOND, 0);
         day.set(Calendar.MILLISECOND, 0);
         long days = Math.round((task.optLong("date") - day.getTimeInMillis()) / 86400000.0);
-        return days <= 0 ? "היום" : days == 1 ? "מחר" : task.optString("day");
+        return days <= 0 ? (en ? "Today" : "היום") : days == 1 ? (en ? "Tomorrow" : "מחר") : task.optString("day");
     }
 
     private static PendingIntent updateIntent(Context context, int[] ids) {

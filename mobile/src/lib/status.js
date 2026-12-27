@@ -8,6 +8,7 @@ import {
 import { evaluateCleanDays } from './cleanDaysEngine'
 import { DAY_LETTERS } from './hebrewText'
 import { MONTH_NAMES } from './hebrewCalendar'
+import { tr } from './i18n.js'
 
 // ═══════════════════════════════════════════════════════════════════════════
 // לוגיקת מצב היום — הועברה מ-Dashboard.jsx (הלוגיקה ההלכתית זהה; רק שכבת
@@ -176,12 +177,12 @@ export function getDayStatus(hd, sightings, cycles, vesetMap) {
 // ── מצבי תהליך (תוויות) ─────────────────────────────────────────────────────
 // level: red = אסורה · amber = חשש · green = טהורה
 export const PHASES = {
-  tahorah:        { label: 'טהורה',                    tone: 'tahor' },
-  waiting_5_days: { label: 'ימי המתנה',                tone: 'blood' },
-  waiting_hefsek: { label: 'ממתינה להפסק טהרה',        tone: 'hefsek' },
-  counting_7:     { label: 'ספירת 7 נקיים',            tone: 'count' },
-  waiting_mikveh: { label: 'מוכנה לטבילה',             tone: 'mikveh' },
-  blocked:        { label: 'נמצא דם — הספירה נפסקה',   tone: 'blood' },
+  tahorah:        { label: tr("טהורה"),                    tone: 'tahor' },
+  waiting_5_days: { label: tr("ימי המתנה"),                tone: 'blood' },
+  waiting_hefsek: { label: tr("ממתינה להפסק טהרה"),        tone: 'hefsek' },
+  counting_7:     { label: tr("ספירת 7 נקיים"),            tone: 'count' },
+  waiting_mikveh: { label: tr("מוכנה לטבילה"),             tone: 'mikveh' },
+  blocked:        { label: tr("נמצא דם — הספירה נפסקה"),   tone: 'blood' },
 }
 
 // שורת פירוט קצרה ליד שם המצב
@@ -189,16 +190,16 @@ export function phaseDetailText(cycle, effectivePhase, cleanState) {
   if (!cycle) return null
   if (effectivePhase === 'waiting_5_days' && cycle.latestSighting) {
     const d = daysUntilHefsekAllowed(cycle.latestSighting.hebrewDate)
-    return d === 0 ? 'הפסק טהרה אפשרי היום' : `עוד ${d} ימים להפסק טהרה`
+    return d === 0 ? tr("הפסק טהרה אפשרי היום") : tr("עוד {0} ימים להפסק טהרה", d)
   }
-  if (effectivePhase === 'blocked') return 'יש לעשות הפסק טהרה חדש ולהתחיל ספירה'
+  if (effectivePhase === 'blocked') return tr("יש לעשות הפסק טהרה חדש ולהתחיל ספירה")
   if (effectivePhase === 'counting_7' && cycle.hefsekTahara) {
     const n = currentCleanDayNumber(cycle.hefsekTahara.hebrewDate)
-    return n ? `יום ${n} מתוך 7` : null
+    return n ? tr("יום {0} מתוך 7", n) : null
   }
   if (effectivePhase === 'waiting_mikveh' && cycle.hefsekTahara) {
     const m = plannedMikvehDay(cycle.hefsekTahara.hebrewDate, cleanState.tovelDay)
-    return `מקווה: ליל ${DAY_LETTERS[m.day]} ${MONTH_NAMES[m.month]}`
+    return tr("מקווה: ליל {0} {1}", DAY_LETTERS[m.day], MONTH_NAMES[m.month])
   }
   return null
 }
@@ -209,34 +210,34 @@ export function phaseDetailText(cycle, effectivePhase, cleanState) {
 export const CHAFIFA_GROUPS = [
   {
     key: 'remove',
-    title: 'להסיר ולנקות לפני הטבילה',
+    title: tr("להסיר ולנקות לפני הטבילה"),
     items: [
-      { key: 'bath',      label: 'רחיצה במים חמים, כולל אזורי השיער' },
-      { key: 'comb',      label: 'חפיפה וסירוק השיער במסרק' },
-      { key: 'teeth',     label: 'ניקוי שיניים — צחצוח וחוט דנטלי' },
-      { key: 'nails',     label: 'גזיזה וניקוי ציפורניים, ידיים ורגליים' },
-      { key: 'polish',    label: 'הסרת לק, לק ג׳ל וציפורניים מלאכותיות' },
-      { key: 'makeup',    label: 'הסרת איפור: פנים, עיניים ושפתיים' },
-      { key: 'jewelry',   label: 'הסרת תכשיטים: טבעות, עגילים, צמידים, ריסים תותבים' },
-      { key: 'earHoles',  label: 'ניקוי חורי העגילים' },
-      { key: 'lenses',    label: 'הסרת עדשות מגע' },
-      { key: 'plasters',  label: 'הסרת פלסטרים, תחבושות ומדבקות' },
-      { key: 'hairItems', label: 'הסרת גומיות, סיכות ומוצרי שיער' },
-      { key: 'folds',     label: 'ניקוי בית הקמטים ובית הסתרים' },
-      { key: 'eyesEars',  label: 'ניקוי עיניים, אף ואוזניים' },
-      { key: 'recheck',   label: 'בדיקה חוזרת של הגוף סמוך לטבילה' },
+      { key: 'bath',      label: tr("רחיצה במים חמים, כולל אזורי השיער") },
+      { key: 'comb',      label: tr("חפיפה וסירוק השיער במסרק") },
+      { key: 'teeth',     label: tr("ניקוי שיניים — צחצוח וחוט דנטלי") },
+      { key: 'nails',     label: tr("גזיזה וניקוי ציפורניים, ידיים ורגליים") },
+      { key: 'polish',    label: tr("הסרת לק, לק ג׳ל וציפורניים מלאכותיות") },
+      { key: 'makeup',    label: tr("הסרת איפור: פנים, עיניים ושפתיים") },
+      { key: 'jewelry',   label: tr("הסרת תכשיטים: טבעות, עגילים, צמידים, ריסים תותבים") },
+      { key: 'earHoles',  label: tr("ניקוי חורי העגילים") },
+      { key: 'lenses',    label: tr("הסרת עדשות מגע") },
+      { key: 'plasters',  label: tr("הסרת פלסטרים, תחבושות ומדבקות") },
+      { key: 'hairItems', label: tr("הסרת גומיות, סיכות ומוצרי שיער") },
+      { key: 'folds',     label: tr("ניקוי בית הקמטים ובית הסתרים") },
+      { key: 'eyesEars',  label: tr("ניקוי עיניים, אף ואוזניים") },
+      { key: 'recheck',   label: tr("בדיקה חוזרת של הגוף סמוך לטבילה") },
     ],
   },
   {
     key: 'bring',
-    title: 'לקחת איתי למקווה',
+    title: tr("לקחת איתי למקווה"),
     items: [
-      { key: 'bringTowel',   label: 'מגבת' },
-      { key: 'bringRobe',    label: 'חלוק או בגד נוח ללבישה' },
-      { key: 'bringClothes', label: 'בגדים להחלפה אחרי הטבילה' },
-      { key: 'bringComb',    label: 'מסרק או מברשת שיער' },
-      { key: 'bringBag',     label: 'תיק או שקית לבגדים ולחפצים' },
-      { key: 'bringBooking', label: 'תיאום מראש עם המקווה (אם נדרש)' },
+      { key: 'bringTowel',   label: tr("מגבת") },
+      { key: 'bringRobe',    label: tr("חלוק או בגד נוח ללבישה") },
+      { key: 'bringClothes', label: tr("בגדים להחלפה אחרי הטבילה") },
+      { key: 'bringComb',    label: tr("מסרק או מברשת שיער") },
+      { key: 'bringBag',     label: tr("תיק או שקית לבגדים ולחפצים") },
+      { key: 'bringBooking', label: tr("תיאום מראש עם המקווה (אם נדרש)") },
     ],
   },
 ]

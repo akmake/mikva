@@ -8,6 +8,7 @@ import {
 } from './cycleCalculator.js'
 import { dayLabel, monthLabel, fmtTime } from './hebrewText.js'
 import { inIsraelCoords } from './region.js'
+import { isEn, tr } from './i18n.js'
 
 export const DEFAULT_REMINDERS = {
   enabled: false,     // מופעל רק אחרי אישור מפורש (והרשאת התראות)
@@ -100,10 +101,10 @@ function collectEvents({ cycle, cleanState, vesetConcerns, location, now, prefs 
         const rec = (cycle.cleanDays ?? []).find((d) => d.dayNumber === n)
         const w = bedikaWindows(hd, lat, lng)
         for (const [field, label, end] of [
-          ['morningCheck', 'בוקר', w.morningEnd], ['eveningCheck', 'ערב', w.eveningEnd],
+          ['morningCheck', tr("בוקר"), w.morningEnd], ['eveningCheck', tr("ערב"), w.eveningEnd],
         ]) {
           if (rec?.[field] === 'clean') continue
-          add('bedika', `בדיקת ${label}`, `יום ${n} מתוך 7, עד ${fmtTime(end, tz)}`, new Date(+end - lead), end)
+          add('bedika', tr("בדיקת {0}", label), tr("יום {0} מתוך 7, עד {1}", n, fmtTime(end, tz)), new Date(+end - lead), end)
         }
       }
     }
@@ -112,7 +113,7 @@ function collectEvents({ cycle, cleanState, vesetConcerns, location, now, prefs 
     if (prefs.hefsek && (phase === 'waiting_hefsek' || phase === 'blocked') && hefsekDays < 3) {
       hefsekDays++
       const w = hefsekWindow(hd, lat, lng)
-      add('hefsek', 'הפסק טהרה', `אפשר מ-${fmtTime(w.earliest, tz)} עד ${fmtTime(w.latest, tz)}`,
+      add('hefsek', tr("הפסק טהרה"), tr("אפשר מ-{0} עד {1}", fmtTime(w.earliest, tz), fmtTime(w.latest, tz)),
         new Date(+w.latest - lead), w.latest)
     }
 
@@ -126,7 +127,7 @@ function collectEvents({ cycle, cleanState, vesetConcerns, location, now, prefs 
         // עונת היום: בזריחה. עונת הלילה או יממה: לפני השקיעה של אתמול
         const start = c.onah === 'day' ? sunrise : sunsetOf(noon(date, -1), location)
         const at = c.onah === 'day' ? sunrise : new Date(+start - lead)
-        add('veset', 'חשש ווסת', `${ONAH_HE[c.onah]}, ${hebrewText(hd)}`, at,
+        add('veset', tr("חשש ווסת"), `${ONAH_HE[c.onah]}, ${hebrewText(hd)}`, at,
           c.onah === 'night' ? sunrise : w.latest)
       }
     }
@@ -136,14 +137,14 @@ function collectEvents({ cycle, cleanState, vesetConcerns, location, now, prefs 
     const eve = mikvehEvening(mikvehHD)
     const sunset = sunsetOf(eve, location)
     if (prefs.mikveh) {
-      add('mikveh', 'הערב ליל הטבילה', 'רשימת ההכנה לטבילה מחכה באפליקציה', atClock(eve, 9), sunset)
-      add('mikveh', 'טבילה הלילה', `שקיעה ב-${fmtTime(sunset, tz)}`, new Date(+sunset - lead), new Date(+sunset + 6 * 60 * MIN))
+      add('mikveh', tr("הערב ליל הטבילה"), tr("רשימת ההכנה לטבילה מחכה באפליקציה"), atClock(eve, 9), sunset)
+      add('mikveh', tr("טבילה הלילה"), tr("שקיעה ב-{0}", fmtTime(sunset, tz)), new Date(+sunset - lead), new Date(+sunset + 6 * 60 * MIN))
     }
     if (prefs.husband) {
       // בשבת אי אפשר לקנות: התזכורת עוברת לערב השבת
       let day = eve
       while (isHoly(day, location)) day = noon(day, -1)
-      add('husband', 'מתנה ליום המקווה', 'אפשר לשלוח לבעל תזכורת מתוך האפליקציה', atClock(day, 8, 30), sunset)
+      add('husband', tr("מתנה ליום המקווה"), tr("אפשר לשלוח לבעל תזכורת מתוך האפליקציה"), atClock(day, 8, 30), sunset)
     }
   }
 
@@ -167,8 +168,8 @@ export function planNotifications(input) {
 
   for (const { eve, events } of eves.values()) {
     const at = new Date(+sunsetOf(eve, location) - 120 * MIN)
-    const titles = [...new Set(events.map((e) => (e.kind === 'mikveh' ? 'ליל הטבילה' : e.title)))]
-    list.push({ kind: 'eve', title: 'לפני כניסת השבת/החג', body: `בהמשך: ${titles.join(', ')}`, at })
+    const titles = [...new Set(events.map((e) => (e.kind === 'mikveh' ? tr("ליל הטבילה") : e.title)))]
+    list.push({ kind: 'eve', title: tr("לפני כניסת השבת/החג"), body: tr("בהמשך: {0}", titles.join(', ')), at })
   }
 
   return list
@@ -178,16 +179,16 @@ export function planNotifications(input) {
     .map((e, i) => ({
       id: i + 1,
       at: e.at,
-      title: prefs.discreet ? 'תזכורת' : e.title,
-      body: prefs.discreet ? 'יש לך תזכורת באפליקציה' : e.body,
+      title: prefs.discreet ? tr("תזכורת") : e.title,
+      body: prefs.discreet ? tr("יש לך תזכורת באפליקציה") : e.body,
     }))
 }
 
 // ── לוח המצב לווידג׳ט ──
 // ימים קדימה + המשימות הקרובות. הצד הנייטיב רק בוחר לפי השעה, בלי לחשב כלום.
 const PHASE_LABEL = {
-  tahorah: 'טהורה', waiting_5_days: 'ימי המתנה', waiting_hefsek: 'ממתינה להפסק טהרה',
-  counting_7: 'שבעה נקיים', waiting_mikveh: 'מוכנה לטבילה', blocked: 'נמצא דם, הספירה נפסקה',
+  tahorah: tr("טהורה"), waiting_5_days: tr("ימי המתנה"), waiting_hefsek: tr("ממתינה להפסק טהרה"),
+  counting_7: tr("שבעה נקיים"), waiting_mikveh: tr("מוכנה לטבילה"), blocked: tr("נמצא דם, הספירה נפסקה"),
 }
 
 export function buildWidgetSnapshot(input) {
@@ -206,28 +207,28 @@ export function buildWidgetSnapshot(input) {
     let clean = 0 // יום בספירת שבעה נקיים, לטיפות בווידג׳ט
 
     if (mikvehHD && sameDay(date, mikvehEvening(mikvehHD))) {
-      detail = 'הערב ליל הטבילה'
+      detail = tr("הערב ליל הטבילה")
       clean = phase === 'counting_7' ? 7 : 0
     }
     else if (phase === 'counting_7') {
       const n = daysBetween(cycle.hefsekTahara.hebrewDate, hd)
-      detail = n >= 1 && n <= 7 ? `יום ${n} מתוך 7` : ''
+      detail = n >= 1 && n <= 7 ? tr("יום {0} מתוך 7", n) : ''
       clean = n >= 1 && n <= 7 ? n : 0
     } else if (phase === 'waiting_5_days') {
       const left = daysBetween(hd, hefsekTaharaDay(cycle.latestSighting.hebrewDate))
-      detail = left === 1 ? 'מחר אפשר הפסק טהרה' : `עוד ${left} ימים להפסק טהרה`
-    } else if (phase === 'waiting_hefsek') detail = 'אפשר לעשות הפסק טהרה'
-    else if (today.length) detail = `חשש ווסת היום: ${[...new Set(today.map((c) => ONAH_HE[c.onah]))].join(', ')}`
+      detail = left === 1 ? tr("מחר אפשר הפסק טהרה") : tr("עוד {0} ימים להפסק טהרה", left)
+    } else if (phase === 'waiting_hefsek') detail = tr("אפשר לעשות הפסק טהרה")
+    else if (today.length) detail = tr("חשש ווסת היום: {0}", [...new Set(today.map((c) => ONAH_HE[c.onah]))].join(', '))
     else if (phase === 'tahorah') {
       const next = concerns
         .filter((c) => daysBetween(hd, c.hebrewDate) > 0)
         .sort((a, b) => daysBetween(b.hebrewDate, a.hebrewDate))[0]
-      if (next) detail = `החשש הבא: ${hebrewText(next.hebrewDate)}`
+      if (next) detail = tr("החשש הבא: {0}", hebrewText(next.hebrewDate))
     }
 
     days.push({
       from: +atClock(date, 0),
-      date: `יום ${DOW_HE[date.getDay() + 1]}, ${hebrewText(hd)}`,
+      date: tr("יום {0}, {1}", DOW_HE[date.getDay() + 1], hebrewText(hd)),
       status: PHASE_LABEL[phase] ?? PHASE_LABEL.tahorah,
       detail,
       level,
@@ -241,14 +242,14 @@ export function buildWidgetSnapshot(input) {
     .slice(0, 40)
     .map((e) => ({
       title: e.title,
-      day: `יום ${DOW_HE[e.until.getDay() + 1]}`,
+      day: tr("יום {0}", DOW_HE[e.until.getDay() + 1]),
       time: fmtTime(e.until, location.tz),
       date: +atClock(e.until, 0),
       until: +e.until,
       kind: e.kind,
     }))
 
-  return { discreet: prefs.discreet, days, tasks }
+  return { lang: isEn ? 'en' : 'he', discreet: prefs.discreet, days, tasks }
 }
 
 // ── תזכורת לבעל: קישור ליומן גוגל, נשלח בוואטסאפ ──
@@ -259,12 +260,12 @@ export function husbandMessage(mikvehHD, phone = '', location = { lat: 31.7767, 
   const time = day.getDay() === 5 ? ['100000', '103000'] : ['130000', '133000']
   const calendar = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({
     action: 'TEMPLATE',
-    text: 'לא לשכוח מתנה 🎁',
+    text: tr("לא לשכוח מתנה 🎁"),
     dates: `${ymd}T${time[0]}/${ymd}T${time[1]}`,
     ctz: location.tz,
   })
-  const when = `יום ${DOW_HE[day.getDay() + 1]} ${day.getDate()}.${day.getMonth() + 1}`
-  const text = `תזכורת קטנה: ב${when} לא לשכוח מתנה 🎁\nלהוספה ליומן:\n${calendar}`
+  const when = tr("יום {0} {1}.{2}", DOW_HE[day.getDay() + 1], day.getDate(), day.getMonth() + 1)
+  const text = tr("תזכורת קטנה: ב{0} לא לשכוח מתנה 🎁\nלהוספה ליומן:\n{1}", when, calendar)
   const digits = phone.replace(/\D/g, '').replace(/^0/, '972')
   return { day, text, calendar, url: `https://wa.me/${digits}?text=${encodeURIComponent(text)}` }
 }

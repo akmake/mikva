@@ -100,7 +100,7 @@
 @media (min-width: 1000px) { .mk-near[data-area] { max-height: 60vh; } }
 
 /* ── המיקום שלי והמקוואות הקרובים ── */
-.mk-dock { position: absolute; z-index: 6; left: 12px; right: 12px; bottom: 38px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; direction: rtl; pointer-events: none; }
+.mk-dock { position: absolute; z-index: 6; left: 12px; right: 12px; bottom: 38px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
 .mk-dock > * { pointer-events: auto; }
 .mk-locate { align-self: flex-end; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 14px; background: #46336a; color: #fff; font-size: 14.5px; font-weight: 700; box-shadow: 0 10px 24px -8px #24122f80; }
 .mk-locate:disabled { opacity: .7; }
