@@ -17,7 +17,7 @@ import BedikaPlan from '../ui/BedikaPlan'
 import BedikaTile from '../ui/BedikaTile'
 import { Moon, Sun, Stars } from '../ui/Sky'
 import { ChafifaSheet, useChafifa } from '../sheets/Chafifa'
-import { reminderPrefs, mikvehDayOf, husbandMessage, mikvehEvening } from '../lib/reminderPlan'
+import { reminderPrefs, mikvehDayOf, husbandMessage, mikvehEvening, mikvehNight } from '../lib/reminderPlan'
 import { holyEvePlan, mikvehHolyNote, noonOf } from '../lib/holy'
 import { isNative } from '../lib/nativeReminders'
 import BackupSheet from '../sheets/BackupSheet'
@@ -147,11 +147,12 @@ export default function Today() {
   }
 
   // ── טבילה ──
-  const mikvehHD = cycle?.hefsekTahara?.hebrewDate
-    ? plannedMikvehDay(cycle.hefsekTahara.hebrewDate, cleanState?.complete ? cleanState.tovelDay : 7) : null
-  const mikvehDayReached = !!mikvehHD && !cycle?.mikveDate?.actual && daysBetween(mikvehHD, todayHD) >= 0
-  const mikvehOverdue = !!mikvehHD && !cycle?.mikveDate?.actual && daysBetween(mikvehHD, todayHD) > 0
-  const canMikveh = mikvehDayReached && onah?.period === 'night'
+  // ליל הטבילה נכנס בשקיעה של היום השביעי, לפני שהתאריך באפליקציה מתחלף
+  const mikvehHD = mikvehDayOf(cycle, cleanState)
+  const night = mikvehHD ? mikvehNight(mikvehHD, now, { lat, lng }) : null
+  const mikvehDayReached = !!mikvehHD && daysBetween(mikvehHD, todayHD) >= -1
+  const mikvehOverdue = !!night?.passed
+  const canMikveh = !!night?.started && onah?.period === 'night'
 
   async function act(fn) {
     setBusy(true)

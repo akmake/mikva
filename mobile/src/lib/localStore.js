@@ -195,6 +195,8 @@ export async function recordSighting(payload) {
     // ראיה בתוך/אחרי 7 הנקיים → הספירה נפסלת, נדרש הפסק טהרה חדש (כד — אפיון).
     const midCount = nearest.phase === 'counting_7' || nearest.phase === 'waiting_mikveh'
     if (midCount) {
+      // נשמר כדי שאפשר יהיה להחזיר את הספירה אם הראייה נרשמה בטעות
+      sighting.undo = clone({ phase: nearest.phase, hefsekTahara: nearest.hefsekTahara, cleanDays: nearest.cleanDays, mikveDate: nearest.mikveDate })
       nearest.phase = 'waiting_hefsek'
       nearest.hefsekTahara = undefined
       nearest.cleanDays = []
@@ -224,6 +226,7 @@ export async function recordSighting(payload) {
 // נידה שנשארה בלי ראיות כלל נמחקת. אין Recompute הלכתי מלא של שאר השדות.
 export async function deleteSighting(id) {
   await load()
+  const removed = sightingById(id)
   _db.sightings = _db.sightings.filter((s) => String(s._id) !== String(id))
 
   const cycle = _db.cycles.find((c) => c.bleedings.some((b) => String(b) === String(id)))
@@ -231,6 +234,9 @@ export async function deleteSighting(id) {
     cycle.bleedings = cycle.bleedings.filter((b) => String(b) !== String(id))
     if (!cycle.bleedings.length) {
       _db.cycles = _db.cycles.filter((c2) => c2._id !== cycle._id)
+    } else if (removed?.undo && cycle.phase === 'waiting_hefsek' && !cycle.hefsekTahara) {
+      // הראייה עצרה ספירה ועוד לא התחילה חדשה: מחזירים את מה שהיה
+      Object.assign(cycle, removed.undo)
     }
   }
 
@@ -289,6 +295,17 @@ export async function recordBedika(payload) {
   cycle.phase = 'counting_7'
   await save()
   return serialize(cycle)
+}
+
+// מחיקת תוצאת בדיקה שנרשמה בטעות
+export async function clearBedika({ cycleId, dayNumber, type }) {
+  await load()
+  const cycle = cycleByIdOrCurrentRaw(cycleId)
+  const day = cycle?.cleanDays.find((d) => d.dayNumber === dayNumber)
+  if (!day || !['morning', 'evening', 'moch'].includes(type)) return { ok: false }
+  day[`${type}Check`] = 'not_done'
+  await save()
+  return { ok: true }
 }
 
 // פורט של POST /api/cycle/chafifa — סימון פריט הכנה לטבילה (חפיפה)

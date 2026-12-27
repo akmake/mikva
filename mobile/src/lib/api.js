@@ -46,6 +46,7 @@ export const api = {
   getCycles: () => store.getCycles(), // כל הנידות (עם bleedings) — לחישוב הווסתות
   recordHefsek: (payload) => store.recordHefsek(payload),
   recordBedika: (payload) => store.recordBedika(payload),
+  clearBedika: (payload) => store.clearBedika(payload),
   recordMikveh: (payload) => store.recordMikveh(payload),
   recordChafifa: (payload) => store.recordChafifa(payload),
   updateSettings: (payload) => store.updateSettings(payload),

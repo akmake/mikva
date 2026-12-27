@@ -7,6 +7,7 @@ import LockSheet from './LockSheet'
 import BackupSheet from './BackupSheet'
 import SyncSheet from './SyncSheet'
 import PrivacySheet from './PrivacySheet'
+import FixSheet from './FixSheet'
 import { useAccount } from '../account/AccountGate'
 import { syncAvailable } from '../lib/sync'
 import LangSwitch from '../ui/LangSwitch'
@@ -54,6 +55,7 @@ export default function SettingsSheet({ cycle, abroad, location, onClose, onRefr
   const [backupOpen, setBackupOpen] = useState(false)
   const [syncOpen, setSyncOpen] = useState(false)
   const [privacyOpen, setPrivacyOpen] = useState(false)
+  const [fixOpen, setFixOpen] = useState(false)
   const canSync = useAccount().enabled && syncAvailable
   const region = cycle?.region ?? 'auto'
   const autoMinutes = location ? candleMinutes('auto', location) : 18
@@ -147,6 +149,10 @@ export default function SettingsSheet({ cycle, abroad, location, onClose, onRefr
           <Link icon="list" label={tr("מדיניות פרטיות")} onClick={() => setPrivacyOpen(true)} />
         </Group>
 
+        <Group title={tr("תיקון ומחיקה")}>
+          <Link icon="trash" label={tr("מחיקת רישום שגוי ואיפוס")} onClick={() => setFixOpen(true)} />
+        </Group>
+
         <Group title={tr("עוד")}>
           <Link icon="chart" label={tr("סטטיסטיקה של המחזורים")} onClick={onStats} />
           <Link icon="mail" label={tr("צור קשר עם המערכת")} onClick={() => setContactOpen(true)} />
@@ -162,6 +168,7 @@ export default function SettingsSheet({ cycle, abroad, location, onClose, onRefr
         {backupOpen && <BackupSheet onClose={() => setBackupOpen(false)} />}
         {syncOpen && <SyncSheet onClose={() => setSyncOpen(false)} />}
         {privacyOpen && <PrivacySheet onClose={() => setPrivacyOpen(false)} />}
+        {fixOpen && <FixSheet onClose={() => setFixOpen(false)} />}
       </div>
     </Sheet>
   )

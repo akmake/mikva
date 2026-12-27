@@ -42,7 +42,7 @@ const HE = ({ name, id, address, email }) => ({
       'גיבוי לקובץ: קובץ מוצפן בסיסמה שנבחרה, ונשמר היכן שמחליטים.',
       'גיבוי ל־Google Drive: קובץ מוצפן בתיקייה של האפליקציה בחשבון ה־Drive שלכם. האפליקציה לא רואה קבצים אחרים בדרייב, ולנו אין גישה לקובץ.',
       'סנכרון בין שני המכשירים: הנתונים מוצפנים בטלפון במפתח שנגזר מסיסמת החשבון, ובשרת שלנו נשמר רק התוכן המוצפן. אפשר להפסיק ולמחוק אותו בכל רגע.',
-      'שעון חכם: מצב היום וסימוני הבדיקה עוברים בין הטלפון לשעון דרך שירותי Wear OS של Google. קוד הנעילה של הטלפון לא חל על השעון.',
+      'שעון חכם: מצב היום, הזמנים, תאריכי החשש וליל הטבילה, ורישומי הבדיקות והראיות עוברים בין הטלפון לשעון דרך שירותי Wear OS של Google. קוד הנעילה של הטלפון לא חל על השעון.',
       'תזכורות ווידג׳ט מוצגים על מסך הטלפון. ״מצב דיסקרטי״ מציג בהם נוסח כללי.',
     ]],
     ['מיקום ושירותים חיצוניים', [
@@ -115,7 +115,7 @@ const EN = ({ name, id, address, email }) => ({
       'File backup: a file encrypted with a password you choose, saved where you decide.',
       "Google Drive backup: an encrypted file in the app's own folder in your Drive. The app cannot see your other files, and we have no access to the file.",
       'Sync between two devices: data is encrypted on the phone with a key derived from your account password, and our server stores only the encrypted content. You can stop and delete it at any time.',
-      "Smart watch: today's status and check marks pass between phone and watch through Google's Wear OS services. The phone's lock code does not apply to the watch.",
+      "Smart watch: today's status, times, concern and mikveh dates, and check and sighting records pass between phone and watch through Google's Wear OS services. The phone's lock code does not apply to the watch.",
       'Reminders and the widget appear on your phone screen. Discreet mode uses general wording there.',
     ]],
     ['Location and outside services', [

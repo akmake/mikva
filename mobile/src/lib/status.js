@@ -9,6 +9,7 @@ import { evaluateCleanDays } from './cleanDaysEngine'
 import { DAY_LETTERS } from './hebrewText'
 import { MONTH_NAMES } from './hebrewCalendar'
 import { tr } from './i18n.js'
+import { mikvehEveText } from './reminderPlan'
 
 // ═══════════════════════════════════════════════════════════════════════════
 // לוגיקת מצב היום — הועברה מ-Dashboard.jsx (הלוגיקה ההלכתית זהה; רק שכבת
@@ -199,7 +200,7 @@ export function phaseDetailText(cycle, effectivePhase, cleanState) {
   }
   if (effectivePhase === 'waiting_mikveh' && cycle.hefsekTahara) {
     const m = plannedMikvehDay(cycle.hefsekTahara.hebrewDate, cleanState.tovelDay)
-    return tr("מקווה: ליל {0} {1}", DAY_LETTERS[m.day], MONTH_NAMES[m.month])
+    return `${tr("מקווה: ליל {0} {1}", DAY_LETTERS[m.day], MONTH_NAMES[m.month])} (${mikvehEveText(m)})`
   }
   return null
 }

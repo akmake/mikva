@@ -8,6 +8,7 @@ import { plannedMikvehDay, hefsekTaharaDay, hefsekWindow, bedikaWindows } from '
 import { SOURCE_LABEL, SOURCE_TYPE } from '../lib/veset/sourceTypes'
 import { dayLabel, monthLabel, toHebrewYear, holidayLabel, fmtTime, fmtRange } from '../lib/hebrewText'
 import { hebrewDayZmanim } from '../lib/zmanimDay'
+import { mikvehEveText, mikvehNight } from '../lib/reminderPlan'
 import Icon from '../ui/Icon'
 import OnahStrip from '../ui/OnahStrip'
 import { Button, EventRow, Sheet, SectionHead } from '../ui/controls'
@@ -69,8 +70,11 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
   const mikvehEarliestHD = cycle?.hefsekTahara?.hebrewDate
     ? plannedMikvehDay(cycle.hefsekTahara.hebrewDate, cleanState?.complete ? cleanState.tovelDay : 7)
     : null
-  const canRecordMikveh = !!mikvehEarliestHD && !cycle?.mikveDate?.actual && !isFuture
-    && daysBetween(mikvehEarliestHD, hd) >= 0
+  // מהשקיעה של היום השביעי: גם מהיום עצמו וגם מהתאריך של ליל הטבילה
+  const canRecordMikveh = !!mikvehEarliestHD && !cycle?.mikveDate?.actual
+    && daysBetween(mikvehEarliestHD, hd) >= -1
+    && (!isFuture || hebrewDateEquals(mikvehEarliestHD, hd))
+    && mikvehNight(mikvehEarliestHD, new Date(), { lat, lng }).started
   const canMarkClean = isPast && thisDayConcerns.length > 0 && daySightings.length === 0
 
   const hefsekWin = canDoHefsek ? hefsekWindow(hd, lat, lng) : null
@@ -157,7 +161,7 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
         {(dayType === 'clean' || dayType === 'clean_7') && (
           <EventRow color={C.count}
             title={tr("יום {0} מתוך 7 נקיים", status?.dayNum)}
-            sub={dayType === 'clean_7' ? tr("הושלמה הספירה") : null} />
+            sub={status?.dayNum === 7 ? tr("בערב: ליל הטבילה") : dayType === 'clean_7' ? tr("הושלמה הספירה") : null} />
         )}
         {dayType === 'clean_blocked' && (
           <EventRow color={C.blood} title={tr("נמצא דם ביום {0}", status?.dayNum)}
@@ -168,7 +172,7 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
         )}
         {(dayType === 'mikveh' || dayType === 'mikveh_planned') && (
           <EventRow color={C.mikveh} title={dayType === 'mikveh' ? tr("טבילה במקווה") : tr("ליל הטבילה")}
-            sub={dayType === 'mikveh' ? null : tr("מתוכנן")} />
+            sub={dayType === 'mikveh' ? null : mikvehEveText(hd)} />
         )}
         {status?.mikvehOverdue && (
           <EventRow color={C.blood} title={tr("עברה ליל הטבילה")} sub={tr("טרם נרשמה טבילה")} />

@@ -683,5 +683,20 @@
  "במכשיר השני: להיכנס לאותו חשבון, ולהפעיל את הסנכרון באותו מסך. התזכורות נשארות לכל מכשיר בנפרד.": "On the other device: sign in to the same account and turn on sync on this screen. Reminders stay separate on each device.",
  "להפסיק במכשיר הזה": "Stop on this device",
  "להפסיק בשני המכשירים ולמחוק מהשרת": "Stop on both devices and delete from the server",
- "אין חובה חוקית למסור את הפרטים. הם משמשים לפתיחת החשבון ולניהול המנוי, לפי מדיניות הפרטיות.": "There is no legal duty to provide these details. They are used to open your account and manage the subscription, as set out in the privacy policy."
+ "אין חובה חוקית למסור את הפרטים. הם משמשים לפתיחת החשבון ולניהול המנוי, לפי מדיניות הפרטיות.": "There is no legal duty to provide these details. They are used to open your account and manage the subscription, as set out in the privacy policy.",
+ "כן, למחוק": "Yes, delete",
+ "תיקון ומחיקה": "Fix and delete",
+ "אין ראיות רשומות.": "No sightings recorded.",
+ "מחיקה מתקנת גם את הספירה והחישובים. אם הסנכרון פועל, היא תופיע גם במכשיר השני.": "Deleting also corrects the count and calculations. If sync is on, it applies on the other device too.",
+ "בדיקות שנרשם בהן דם": "Checks recorded with blood",
+ "איפוס כל הנתונים": "Reset all data",
+ "מוחק מהמכשיר הזה את כל הרשומות וההגדרות, ומנתק את הגיבוי והסנכרון. מה שבמכשיר השני ובגיבוי נשאר. קוד הנעילה והחשבון נשארים.": "Deletes all records and settings from this device, and disconnects backup and sync. The other device and the backup keep their data. The lock code and account remain.",
+ "מחיקת רישום שגוי ואיפוס": "Delete a mistaken entry, or reset",
+ "עד הפסק טהרה": "To hefsek taharah",
+ "עד הטבילה": "To the mikveh",
+ "היום האחרון": "Last day",
+ "חשש ווסת היום": "Veset concern today",
+ "החשש הקרוב": "Next concern",
+ "יום {0} בערב": "{0} evening",
+ "בערב: ליל הטבילה": "Tonight: mikveh night"
 }

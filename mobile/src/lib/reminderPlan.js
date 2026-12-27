@@ -59,7 +59,7 @@ export function holyEve(at, loc) {
 }
 
 // ── מצב ביום נתון ──
-function phaseOn(cycle, cleanState, hd) {
+export function phaseOn(cycle, cleanState, hd) {
   const onset = cycle?.latestSighting?.hebrewDate
   if (!cycle || !onset || cycle.mikveDate?.actual || cycle.phase === 'tahorah') return 'tahorah'
   if (cycle.phase === 'waiting_5_days') {
@@ -80,6 +80,18 @@ export function mikvehDayOf(cycle, cleanState) {
 
 // ליל הטבילה מתחיל בשקיעה של היום הלועזי שלפני התאריך העברי
 export const mikvehEvening = (mikvehHD) => noon(hebrewDateToGregorian(mikvehHD), -1)
+
+// ״יום חמישי בערב״: כך לא טועים לחשוב שהטבילה ביום שאחרי, שנושא את התאריך העברי
+export const mikvehEveText = (mikvehHD) => tr("יום {0} בערב", DOW_HE[mikvehEvening(mikvehHD).getDay() + 1])
+
+// האם ליל הטבילה כבר נכנס (שקיעה) והאם כבר עבר (זריחה שאחריו).
+// התאריך העברי באפליקציה מתחלף בחצות, ולכן אסור להשוות כאן לפי ״היום״.
+export function mikvehNight(mikvehHD, now, { lat, lng }) {
+  return {
+    started: now >= sunsetOf(mikvehEvening(mikvehHD), { lat, lng }),
+    passed: now >= bedikaWindows(mikvehHD, lat, lng).morningEnd,
+  }
+}
 
 // ── האירועים: כל אחד עם שעת תזכורת, ומועד אחרון לתצוגה בווידג׳ט ──
 function collectEvents({ cycle, cleanState, vesetConcerns, location, now, prefs }) {

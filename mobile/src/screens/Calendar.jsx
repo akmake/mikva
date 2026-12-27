@@ -12,6 +12,7 @@ import Waterline from '../ui/Waterline'
 import { Moon, Stars } from '../ui/Sky'
 import { ChafifaSheet, useChafifa } from '../sheets/Chafifa'
 import { tr } from '../lib/i18n'
+import { mikvehEveText } from '../lib/reminderPlan'
 
 const JERUSALEM = { lat: 31.7767, lng: 35.2345, tz: 'Asia/Jerusalem' }
 const GREG_MONTHS = [tr("ינואר"), tr("פברואר"), tr("מרץ"), tr("אפריל"), tr("מאי"), tr("יוני"), tr("יולי"), tr("אוגוסט"), tr("ספטמבר"), tr("אוקטובר"), tr("נובמבר"), tr("דצמבר")]
@@ -107,8 +108,9 @@ const TYPE_LABEL = {
   mikveh: tr("טבילה"), mikveh_planned: tr("יום הטבילה המתוכנן"),
   concern: tr("יום חשש ווסת"), concern_passed: tr("חשש שעבר"), tahorah: tr("טהורה"), normal: tr("יום רגיל"),
 }
-function statusText(st) {
-  if (['clean', 'clean_7'].includes(st.type)) return { title: tr("יום נקי {0}", st.dayNum), sub: tr("מתוך 7") }
+function statusText(st, hd) {
+  if (['clean', 'clean_7'].includes(st.type)) return { title: tr("יום נקי {0}", st.dayNum), sub: st.dayNum === 7 ? tr("בערב: ליל הטבילה") : tr("מתוך 7") }
+  if (st.type === 'mikveh_planned') return { title: tr("ליל הטבילה"), sub: mikvehEveText(hd) }
   if (st.type === 'clean_blocked') return { title: tr("יום {0}", st.dayNum), sub: tr("הספירה נפסקה") }
   return { title: TYPE_LABEL[st.type] ?? tr("יום רגיל"), sub: null }
 }
@@ -207,7 +209,7 @@ export default function Calendar() {
   const selHoliday = holidayLabel(selJc, abroad)
   // ליל היום העברי הוא הערב שלפניו
   const selEvening = new Date(+hebrewDateToGregorian(sel) - 16 * 3600000)
-  const selText = selSt ? statusText(selSt) : null
+  const selText = selSt ? statusText(selSt, sel) : null
   const selConcerns = selSt ? [
     ...selSt.nightConcerns.map((c) => ({ c, o: 'night' })),
     ...selSt.dayConcerns.map((c) => ({ c, o: 'day' })),
@@ -287,7 +289,7 @@ export default function Calendar() {
                       const split = WHITE_TEXT.includes(st.nightTone) !== WHITE_TEXT.includes(st.dayTone)
                       const mark = CELL_MARK[st.type]
                       const nc = st.nightConcerns.length > 0, dc = st.dayConcerns.length > 0
-                      const label = `${DAY_LETTERS[hd.day]} ${monthLabel(hd.year, hd.month)}, ${cell.greg}.${cell.gregMonth} · ${statusText(st).title}${nc ? tr(" · חשש בלילה") : ''}${dc ? tr(" · חשש ביום") : ''}${today ? tr(" · היום") : ''}`
+                      const label = `${DAY_LETTERS[hd.day]} ${monthLabel(hd.year, hd.month)}, ${cell.greg}.${cell.gregMonth} · ${statusText(st, hd).title}${nc ? tr(" · חשש בלילה") : ''}${dc ? tr(" · חשש ביום") : ''}${today ? tr(" · היום") : ''}`
                       return (
                         <button
                           key={i}
