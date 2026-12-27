@@ -6,8 +6,6 @@ import {
   derivePhase,
 } from './cycleCalculator'
 import { evaluateCleanDays } from './cleanDaysEngine'
-import { DAY_LETTERS } from './hebrewText'
-import { MONTH_NAMES } from './hebrewCalendar'
 import { tr } from './i18n.js'
 import { mikvehEveText } from './reminderPlan'
 
@@ -114,32 +112,22 @@ export function getDayStatus(hd, sightings, cycles, vesetMap) {
 
     // 7 נקיים
     const diff = daysBetween(hefsekHD, hd)
-    if (diff >= 1 && diff <= 7) {
-      const rec = (cycle.cleanDays ?? []).find(d => d.dayNumber === diff)
-      if (rec && (rec.morningCheck === 'stain' || rec.eveningCheck === 'stain')) {
-        return { ...base, nightTone: 'bloodMid', dayTone: 'bloodTint', type: 'clean_blocked', dayNum: diff }
-      }
-      const isTovel = cleanState?.complete && cleanState.tovelDay === diff
-      return {
-        ...base,
-        nightTone: isTovel ? 'countDeep' : 'countTint',
-        dayTone:   isTovel ? 'countTint' : 'countWash',
-        type: isTovel ? 'clean_7' : 'clean',
-        dayNum: diff,
-      }
+    const rec = (cycle.cleanDays ?? []).find(d => d.dayNumber === diff)
+    if (diff >= 1 && diff <= 7 && rec && (rec.morningCheck === 'stain' || rec.eveningCheck === 'stain')) {
+      return { ...base, nightTone: 'bloodMid', dayTone: 'bloodTint', type: 'clean_blocked', dayNum: diff }
     }
 
-    // ליל הטבילה — מסומן ברגע שיש הפסק טהרה (ברירת מחדל יום 7). עונת לילה בלבד.
+    // הטבילה מסומנת על היום השביעי, שבערבו הולכים למקווה (ולא על היום שאחריו, אף
+    // שהתאריך העברי כבר מתחלף בערב): הפסק ביום חמישי ← מקווה מסומן ביום חמישי.
     const tovelDay = cleanState?.complete ? cleanState.tovelDay : 7
-    const mikvehHD = plannedMikvehDay(hefsekHD, tovelDay)
-    if (hebrewDateEquals(mikvehHD, hd)) {
+    if (diff === tovelDay && cleanState?.status !== 'blocked') {
       const done = !!cycle.mikveDate?.actual
-      return {
-        ...base,
-        nightTone: done ? 'mikveh' : 'mikvehTint',
-        dayTone: 'none',
-        type: done ? 'mikveh' : 'mikveh_planned',
-      }
+      const tone = done ? 'mikveh' : 'mikvehTint'
+      return { ...base, nightTone: tone, dayTone: tone, type: done ? 'mikveh' : 'mikveh_planned', dayNum: diff }
+    }
+
+    if (diff >= 1 && diff <= 7) {
+      return { ...base, nightTone: 'countTint', dayTone: 'countWash', type: 'clean', dayNum: diff }
     }
   }
 
@@ -200,7 +188,7 @@ export function phaseDetailText(cycle, effectivePhase, cleanState) {
   }
   if (effectivePhase === 'waiting_mikveh' && cycle.hefsekTahara) {
     const m = plannedMikvehDay(cycle.hefsekTahara.hebrewDate, cleanState.tovelDay)
-    return `${tr("מקווה: ליל {0} {1}", DAY_LETTERS[m.day], MONTH_NAMES[m.month])} (${mikvehEveText(m)})`
+    return tr("מקווה: {0}", mikvehEveText(m))
   }
   return null
 }

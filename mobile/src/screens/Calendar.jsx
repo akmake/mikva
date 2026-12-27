@@ -12,7 +12,6 @@ import Waterline from '../ui/Waterline'
 import { Moon, Stars } from '../ui/Sky'
 import { ChafifaSheet, useChafifa } from '../sheets/Chafifa'
 import { tr } from '../lib/i18n'
-import { mikvehEveText } from '../lib/reminderPlan'
 
 const JERUSALEM = { lat: 31.7767, lng: 35.2345, tz: 'Asia/Jerusalem' }
 const GREG_MONTHS = [tr("ינואר"), tr("פברואר"), tr("מרץ"), tr("אפריל"), tr("מאי"), tr("יוני"), tr("יולי"), tr("אוגוסט"), tr("ספטמבר"), tr("אוקטובר"), tr("נובמבר"), tr("דצמבר")]
@@ -95,7 +94,7 @@ const LEGEND = [
   { label: tr("ימי המתנה"),  n: 'bloodTint',   d: 'bloodWash' },
   { label: tr("הפסק טהרה"),  n: 'bloodWash',   d: 'hefsek',      icon: 'clock' },
   { label: tr("שבעה נקיים"), n: 'countTint',   d: 'countWash' },
-  { label: tr("מקווה"),      n: 'mikvehTint',  d: 'none',        icon: 'wave' },
+  { label: tr("טבילה בערב"), n: 'mikvehTint',  d: 'mikvehTint',  icon: 'wave' },
   { label: tr("טהורה"),      n: 'tahorTint',   d: 'tahorWash' },
   { label: tr("חשש בלילה"),  n: 'concernTint', d: 'none',        icon: 'moon' },
   { label: tr("חשש ביום"),   n: 'none',        d: 'concernTint', icon: 'sun' },
@@ -105,12 +104,12 @@ const LEGEND = [
 // תיאור קצר של סוג היום (מהסיווג הקיים של getDayStatus, ללא חישוב חדש)
 const TYPE_LABEL = {
   sighting: tr("יום ראייה"), waiting: tr("ימי המתנה"), hefsek: tr("הפסק טהרה"),
-  mikveh: tr("טבילה"), mikveh_planned: tr("יום הטבילה המתוכנן"),
+  mikveh: tr("טבילה"), mikveh_planned: tr("טבילה בערב"),
   concern: tr("יום חשש ווסת"), concern_passed: tr("חשש שעבר"), tahorah: tr("טהורה"), normal: tr("יום רגיל"),
 }
-function statusText(st, hd) {
-  if (['clean', 'clean_7'].includes(st.type)) return { title: tr("יום נקי {0}", st.dayNum), sub: st.dayNum === 7 ? tr("בערב: ליל הטבילה") : tr("מתוך 7") }
-  if (st.type === 'mikveh_planned') return { title: tr("ליל הטבילה"), sub: mikvehEveText(hd) }
+function statusText(st) {
+  if (['clean', 'clean_7'].includes(st.type)) return { title: tr("יום נקי {0}", st.dayNum), sub: tr("מתוך 7") }
+  if (st.type === 'mikveh_planned') return { title: tr("טבילה בערב"), sub: tr("יום נקי {0}", st.dayNum) }
   if (st.type === 'clean_blocked') return { title: tr("יום {0}", st.dayNum), sub: tr("הספירה נפסקה") }
   return { title: TYPE_LABEL[st.type] ?? tr("יום רגיל"), sub: null }
 }
@@ -209,7 +208,7 @@ export default function Calendar() {
   const selHoliday = holidayLabel(selJc, abroad)
   // ליל היום העברי הוא הערב שלפניו
   const selEvening = new Date(+hebrewDateToGregorian(sel) - 16 * 3600000)
-  const selText = selSt ? statusText(selSt, sel) : null
+  const selText = selSt ? statusText(selSt) : null
   const selConcerns = selSt ? [
     ...selSt.nightConcerns.map((c) => ({ c, o: 'night' })),
     ...selSt.dayConcerns.map((c) => ({ c, o: 'day' })),
@@ -289,7 +288,7 @@ export default function Calendar() {
                       const split = WHITE_TEXT.includes(st.nightTone) !== WHITE_TEXT.includes(st.dayTone)
                       const mark = CELL_MARK[st.type]
                       const nc = st.nightConcerns.length > 0, dc = st.dayConcerns.length > 0
-                      const label = `${DAY_LETTERS[hd.day]} ${monthLabel(hd.year, hd.month)}, ${cell.greg}.${cell.gregMonth} · ${statusText(st, hd).title}${nc ? tr(" · חשש בלילה") : ''}${dc ? tr(" · חשש ביום") : ''}${today ? tr(" · היום") : ''}`
+                      const label = `${DAY_LETTERS[hd.day]} ${monthLabel(hd.year, hd.month)}, ${cell.greg}.${cell.gregMonth} · ${statusText(st).title}${nc ? tr(" · חשש בלילה") : ''}${dc ? tr(" · חשש ביום") : ''}${today ? tr(" · היום") : ''}`
                       return (
                         <button
                           key={i}

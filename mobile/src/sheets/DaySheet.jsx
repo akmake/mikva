@@ -8,7 +8,7 @@ import { plannedMikvehDay, hefsekTaharaDay, hefsekWindow, bedikaWindows } from '
 import { SOURCE_LABEL, SOURCE_TYPE } from '../lib/veset/sourceTypes'
 import { dayLabel, monthLabel, toHebrewYear, holidayLabel, fmtTime, fmtRange } from '../lib/hebrewText'
 import { hebrewDayZmanim } from '../lib/zmanimDay'
-import { mikvehEveText, mikvehNight } from '../lib/reminderPlan'
+import { mikvehNight } from '../lib/reminderPlan'
 import Icon from '../ui/Icon'
 import OnahStrip from '../ui/OnahStrip'
 import { Button, EventRow, Sheet, SectionHead } from '../ui/controls'
@@ -65,7 +65,9 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
   const canDoHefsek = !isFuture && (
     (phase === 'waiting_hefsek' && !cycle?.hefsekTahara && hefsekDayReached) || isBlocked
   )
-  const canRecordBedika = phase === 'counting_7' && (dayType === 'clean' || dayType === 'clean_7') && !isFuture
+  // גם ביום השביעי, שמסומן כיום הטבילה, נרשמות בדיקות
+  const canRecordBedika = phase === 'counting_7'
+    && (dayType === 'clean' || (dayType === 'mikveh_planned' && status?.dayNum <= 7)) && !isFuture
   // טבילה: מליל הטבילה המוקדם ואילך (הפסק+8), לא תלוי בסימון הבדיקות באפליקציה
   const mikvehEarliestHD = cycle?.hefsekTahara?.hebrewDate
     ? plannedMikvehDay(cycle.hefsekTahara.hebrewDate, cleanState?.complete ? cleanState.tovelDay : 7)
@@ -161,7 +163,7 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
         {(dayType === 'clean' || dayType === 'clean_7') && (
           <EventRow color={C.count}
             title={tr("יום {0} מתוך 7 נקיים", status?.dayNum)}
-            sub={status?.dayNum === 7 ? tr("בערב: ליל הטבילה") : dayType === 'clean_7' ? tr("הושלמה הספירה") : null} />
+            sub={dayType === 'clean_7' ? tr("הושלמה הספירה") : null} />
         )}
         {dayType === 'clean_blocked' && (
           <EventRow color={C.blood} title={tr("נמצא דם ביום {0}", status?.dayNum)}
@@ -171,8 +173,8 @@ export default function DaySheet({ hd, status, cycle, cleanState, sightings, ves
           <EventRow color={C.blood} title={tr("הספירה נפסקה")} sub={tr("נדרש הפסק טהרה חדש")} />
         )}
         {(dayType === 'mikveh' || dayType === 'mikveh_planned') && (
-          <EventRow color={C.mikveh} title={dayType === 'mikveh' ? tr("טבילה במקווה") : tr("ליל הטבילה")}
-            sub={dayType === 'mikveh' ? null : mikvehEveText(hd)} />
+          <EventRow color={C.mikveh} title={dayType === 'mikveh' ? tr("טבילה במקווה") : tr("טבילה בערב")}
+            sub={dayType === 'mikveh' ? null : tr("יום נקי {0}", status?.dayNum)} />
         )}
         {status?.mikvehOverdue && (
           <EventRow color={C.blood} title={tr("עברה ליל הטבילה")} sub={tr("טרם נרשמה טבילה")} />
