@@ -74,6 +74,7 @@ export default function AuthScreen() {
         {mode !== 'signin' && <button type="button" className="ac-link" onClick={() => go('signin')}>{tr("יש לי חשבון, לכניסה")}</button>}
 
         <p className="ac-small">{tr("השימוש באפליקציה במנוי בתשלום. נתוני המחזור נשארים במכשיר; אם תפעילי גיבוי או סנכרון, הם נשמרים מוצפנים.")}</p>
+        <p className="ac-small">{tr("אין חובה חוקית למסור את הפרטים. הם משמשים לפתיחת החשבון ולניהול המנוי, לפי מדיניות הפרטיות.")}</p>
         <LegalLinks />
       </main>
     </div>

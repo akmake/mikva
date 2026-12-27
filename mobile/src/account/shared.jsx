@@ -1,5 +1,6 @@
+import PrivacySheet from '../sheets/PrivacySheet'
 import { useState } from 'react'
-import { PRIVACY_URL, source, storeManageUrl, storeName, TERMS_URL } from '../lib/account/config'
+import { source, storeManageUrl, storeName, TERMS_URL } from '../lib/account/config'
 import { useAccount } from './AccountGate'
 import { DEVICE_KINDS } from '../lib/account/device'
 import { tr, LOCALE } from '../lib/i18n'
@@ -18,12 +19,15 @@ const MESSAGES = {
 export const messageOf = (e) => MESSAGES[e?.code] ?? tr("משהו לא הצליח. נסי שוב.")
 
 export function LegalLinks() {
-  if (!TERMS_URL && !PRIVACY_URL) return null
+  const [privacy, setPrivacy] = useState(false)
   return (
-    <p className="ac-legal">
-      {TERMS_URL && <a href={TERMS_URL} target="_blank" rel="noreferrer">{tr("תנאי שימוש")}</a>}
-      {PRIVACY_URL && <a href={PRIVACY_URL} target="_blank" rel="noreferrer">{tr("מדיניות פרטיות")}</a>}
-    </p>
+    <>
+      <p className="ac-legal">
+        {TERMS_URL && <a href={TERMS_URL} target="_blank" rel="noreferrer">{tr("תנאי שימוש")}</a>}
+        <button type="button" className="underline" onClick={() => setPrivacy(true)}>{tr("מדיניות פרטיות")}</button>
+      </p>
+      {privacy && <PrivacySheet onClose={() => setPrivacy(false)} />}
+    </>
   )
 }
 

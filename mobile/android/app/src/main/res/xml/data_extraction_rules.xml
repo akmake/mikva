@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- נתוני המחזור לא עולים לגיבוי האוטומטי בענן. יש באפליקציה גיבוי מוצפן לפי בחירה.
+     העברה ישירה מטלפון לטלפון (device-transfer) נשארת כברירת המחדל. אנדרואיד 12 ומעלה. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </cloud-backup>
+</data-extraction-rules>

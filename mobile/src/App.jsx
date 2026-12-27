@@ -8,6 +8,7 @@ import TabBar from './components/TabBar'
 import AccountGate from './account/AccountGate'
 import LockGate from './ui/LockGate'
 import SyncRunner from './ui/SyncRunner'
+import WatchRunner from './ui/WatchRunner'
 import { useEffect } from 'react'
 import { startAutoBackup } from './lib/drive'
 import { DIR } from './lib/i18n'
@@ -26,6 +27,7 @@ export default function App() {
       <HashRouter>
         <AppProvider>
           <SyncRunner />
+          <WatchRunner />
           <div dir={DIR} className="app-frame min-h-[100dvh]">
             <Routes>
               <Route path="/" element={<Today />} />

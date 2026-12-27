@@ -8,6 +8,7 @@ export default defineConfig({
   base: './',
   server: {
     port: 3100,
+    fs: { allow: ['..'] }, // נוסח מדיניות הפרטיות משותף עם site/
     // קבצי הבנייה של אנדרואיד ננעלים בזמן cap sync ומפילים את שרת הפיתוח
     watch: { ignored: ['**/android/**'] },
     proxy: {

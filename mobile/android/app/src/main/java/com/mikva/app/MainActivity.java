@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(MikvaWidgetPlugin.class);
         registerPlugin(DriveAuthPlugin.class);
+        registerPlugin(MikvaWatchPlugin.class);
         super.onCreate(savedInstanceState);
         styleSystemBars();
     }

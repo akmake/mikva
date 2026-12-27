@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Navigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useSearchParams, Link } from 'react-router-dom'
 import { Page, useSite } from '../App'
 import { call, messageOf } from '../api'
 import Plans from './Plans'
@@ -88,6 +88,7 @@ export default function Account() {
           <div className="payer">
             <label>שם מלא<input autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="שם פרטי ושם משפחה" maxLength={60} required /></label>
             <label>טלפון נייד<input type="tel" dir="ltr" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="050-0000000" required /></label>
+            <p className="small">השם והטלפון מועברים לחברת הסליקה לביצוע התשלום ולא נשמרים אצלנו. אין חובה חוקית למסור אותם, אך בלעדיהם אי אפשר לשלם. <Link to="/privacy">מדיניות הפרטיות</Link></p>
           </div>
           {config.testPayments && <p className="test">מצב בדיקה: לא נגבה כסף.</p>}
           {error && <p className="error" role="alert">{error}</p>}

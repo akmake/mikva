@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useSearchParams, Link } from 'react-router-dom'
 import { Page, useSite } from '../App'
 import { messageOf } from '../api'
 import { PASSWORD_RULE, strongPassword } from '../password'
@@ -39,6 +39,7 @@ export default function Login() {
         <label>מייל<input type="email" dir="ltr" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
         {mode !== 'reset' && <label>סיסמה<input type="password" dir="ltr" minLength={mode === 'signup' ? 8 : 6} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} required /></label>}
         {mode === 'signup' && <p className="small">{PASSWORD_RULE}</p>}
+        {mode === 'signup' && <p className="small">אין חובה חוקית למסור את הפרטים. הם משמשים לפתיחת החשבון ולניהול המנוי, לפי <Link to="/privacy">מדיניות הפרטיות</Link>.</p>}
         {error && <p className="error" role="alert">{error}</p>}
         {note && <p className="note" role="status">{note}</p>}
         <button type="submit" className="btn" disabled={busy}>{busy ? 'רגע…' : mode === 'reset' ? 'שליחת קישור' : TITLES[mode]}</button>

@@ -1,0 +1,23 @@
+// אפליקציית השעון (Wear OS 3 ומעלה). אותו applicationId ואותו מפתח חתימה כמו הטלפון — כך הם מדברים.
+apply plugin: 'com.android.application'
+
+android {
+    namespace = "com.mikva.app.wear"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.mikva.app"
+        minSdkVersion 30
+        targetSdkVersion 34
+        // בחנות Google Play המספר חייב להיות שונה מזה של הטלפון
+        versionCode 100001
+        versionName "1.0"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.google.android.gms:play-services-wearable:19.0.0"
+}

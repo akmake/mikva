@@ -38,6 +38,8 @@ dependencies {
     implementation project(':capacitor-android')
     // הרשאה ל־Google Drive (גיבוי)
     implementation "com.google.android.gms:play-services-auth:21.3.0"
+    // שעון חכם (Wear OS)
+    implementation "com.google.android.gms:play-services-wearable:19.0.0"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

@@ -682,5 +682,6 @@
  "הסנכרון פועל": "Sync is on",
  "במכשיר השני: להיכנס לאותו חשבון, ולהפעיל את הסנכרון באותו מסך. התזכורות נשארות לכל מכשיר בנפרד.": "On the other device: sign in to the same account and turn on sync on this screen. Reminders stay separate on each device.",
  "להפסיק במכשיר הזה": "Stop on this device",
- "להפסיק בשני המכשירים ולמחוק מהשרת": "Stop on both devices and delete from the server"
+ "להפסיק בשני המכשירים ולמחוק מהשרת": "Stop on both devices and delete from the server",
+ "אין חובה חוקית למסור את הפרטים. הם משמשים לפתיחת החשבון ולניהול המנוי, לפי מדיניות הפרטיות.": "There is no legal duty to provide these details. They are used to open your account and manage the subscription, as set out in the privacy policy."
 }

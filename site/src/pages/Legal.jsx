@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Page, useSite } from '../App'
+import { privacyPolicy } from '../privacyText'
 
 // טיוטות. לפני עלייה לאוויר צריך להשלים את הסוגריים המרובעים ולתת לעורך דין לעבור.
 const Draft = () => <p className="test">טיוטה לבדיקה משפטית. הפרטים בסוגריים מרובעים עוד חסרים.</p>
@@ -24,24 +25,20 @@ export function Terms() {
 }
 
 export function Privacy() {
+  const { config } = useSite()
+  const lang = useSearchParams()[0].get('lang') === 'en' ? 'en' : 'he'
+  const policy = privacyPolicy(lang, { email: config.contactEmail })
   return (
-    <Page title="מדיניות פרטיות">
+    <Page title={policy.title} lead={policy.updated}>
       <Draft />
-      <article className="legal">
-        <h2>מה נשמר במכשיר</h2>
-        <p>נתוני המחזור, ההגדרות והתזכורות נשמרים בטלפון שלך ולא נשלחים אלינו.</p>
-        <h2>גיבוי ל־Google Drive (לפי בחירה)</h2>
-        <p>אם תפעילי גיבוי, קובץ מוצפן בסיסמה שבחרת נשמר בתיקייה של האפליקציה בחשבון ה־Google Drive שלך. האפליקציה לא רואה קבצים אחרים בדרייב, ולנו אין גישה לקובץ או לסיסמה. אפשר לכבות את הגיבוי בכל רגע, ולמחוק את נתוני האפליקציה בהגדרות ה־Drive.</p>
-        <h2>סנכרון בין המכשירים (לפי בחירה)</h2>
-        <p>אם תפעילי סנכרון, נתוני המחזור וההגדרות נשמרים בשרת שלנו כשהם מוצפנים במפתח שנגזר מסיסמת החשבון ונשאר במכשירים. איננו יכולים לקרוא אותם. אפשר להפסיק ולמחוק אותם מהשרת בכל רגע, והם נמחקים גם עם מחיקת החשבון.</p>
-        <h2>מה נשמר אצלנו</h2>
-        <p>כתובת המייל, מזהה החשבון ופרטי המנוי: תוכנית, תאריכים ומספרי עסקאות. לכל מכשיר מחובר (עד שניים) נשמרים מזהה אקראי, סוג המכשיר ומועד השימוש האחרון. השם המלא והטלפון שממלאים בתשלום מועברים לחברת הסליקה ולא נשמרים אצלנו. פרטי כרטיס אשראי לא נשמרים אצלנו.</p>
-        <h2>ספקים</h2>
-        <p>החשבונות מנוהלים ב־Google Firebase. התשלום עובר דרך [חברת הסליקה], ובאפליקציה גם דרך Apple או Google.</p>
-        <h2>מיקום</h2>
-        <p>המיקום משמש לחישוב זמנים ולמציאת מקווה קרוב, בתוך המכשיר. חיפוש כתובת שולח את הטקסט שהקלדת לשירות המפות OpenStreetMap.</p>
-        <h2>מחיקה ופניות</h2>
-        <p>אפשר למחוק את החשבון ב<Link to="/delete-account">דף מחיקת החשבון</Link>. לפניות: [מייל לפניות].</p>
+      <Link className="link" to={lang === 'en' ? '/privacy' : '/privacy?lang=en'}>{lang === 'en' ? 'עברית' : 'English'}</Link>
+      <article className="legal" lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'}>
+        {policy.sections.map(([heading, paragraphs]) => (
+          <section key={heading}>
+            <h2>{heading}</h2>
+            {paragraphs.map((p) => <p key={p}>{p}</p>)}
+          </section>
+        ))}
       </article>
     </Page>
   )
@@ -52,7 +49,7 @@ export function DeleteAccountPage() {
   return (
     <Page title="מחיקת חשבון">
       <article className="legal">
-        <p>מחיקת החשבון באפליקציה ״טהרה״ מוחקת את המייל, מזהה החשבון ופרטי המנוי שאצלנו, ומבטלת חיוב מתחדש שנעשה באתר. ייתכן שחברת הסליקה תשמור רישומי עסקאות כנדרש בחוק.</p>
+        <p>מחיקת החשבון באפליקציה ״טהרה״ מוחקת את המייל, מזהה החשבון, פרטי המנוי ותוכן הסנכרון המוצפן שאצלנו, ומבטלת חיוב מתחדש שנעשה באתר. ייתכן שחברת הסליקה תשמור רישומי עסקאות כנדרש בחוק.</p>
         <p>נכנסים לחשבון, ובדף ״המנוי שלי״ לוחצים על ״מחיקת החשבון״.</p>
       </article>
       <Link className="btn" to="/account">{user ? 'לדף המנוי' : 'כניסה לחשבון'}</Link>
