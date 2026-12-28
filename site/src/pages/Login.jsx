@@ -40,6 +40,7 @@ export default function Login() {
         {mode !== 'reset' && <label>סיסמה<input type="password" dir="ltr" minLength={mode === 'signup' ? 8 : 6} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} required /></label>}
         {mode === 'signup' && <p className="small">{PASSWORD_RULE}</p>}
         {mode === 'signup' && <p className="small">אין חובה חוקית למסור את הפרטים. הם משמשים לפתיחת החשבון ולניהול המנוי, לפי <Link to="/privacy">מדיניות הפרטיות</Link>.</p>}
+        {mode === 'signup' && <label className="agree"><input type="checkbox" required /><span>קראתי ואני מאשרת את <Link to="/terms" target="_blank">תנאי השימוש</Link> ואת <Link to="/privacy" target="_blank">מדיניות הפרטיות</Link>.</span></label>}
         {error && <p className="error" role="alert">{error}</p>}
         {note && <p className="note" role="status">{note}</p>}
         <button type="submit" className="btn" disabled={busy}>{busy ? 'רגע…' : mode === 'reset' ? 'שליחת קישור' : TITLES[mode]}</button>

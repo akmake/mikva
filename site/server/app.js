@@ -44,6 +44,7 @@ export function createApp({ config, store, provider, verify }) {
   if (config.production) app.set('trust proxy', 1)
   app.use((req, res, next) => {
     res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'DENY' })
+    if (config.production) res.set('Strict-Transport-Security', 'max-age=31536000')
     next()
   })
 

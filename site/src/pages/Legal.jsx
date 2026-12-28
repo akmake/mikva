@@ -1,39 +1,22 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { Page, useSite } from '../App'
 import { privacyPolicy } from '../privacyText'
+import { accessibilityStatement, termsOfUse } from '../termsText'
 
 // טיוטות. לפני עלייה לאוויר צריך להשלים את הסוגריים המרובעים ולתת לעורך דין לעבור.
 const Draft = () => <p className="test">טיוטה לבדיקה משפטית. הפרטים בסוגריים מרובעים עוד חסרים.</p>
 
-export function Terms() {
-  return (
-    <Page title="תנאי שימוש">
-      <Draft />
-      <article className="legal">
-        <h2>מי אנחנו</h2>
-        <p>השירות מופעל על ידי [שם העסק], [מספר עוסק או חברה], [כתובת].</p>
-        <h2>השירות</h2>
-        <p>לוח עזר לטהרת המשפחה, תזכורות ומידע על מקוואות. האפליקציה היא כלי עזר בלבד ואינה פסיקת הלכה: בכל ספק יש לשאול רב. ייתכנו טעויות בזמנים ובפרטי מקוואות.</p>
-        <h2>מנוי ותשלום</h2>
-        <p>השימוש במנוי חודשי או שנתי, במחיר המוצג בעת ההצטרפות. המנוי מתחדש אוטומטית עד לביטול.</p>
-        <h2>ביטול והחזר</h2>
-        <p>אפשר לבטל בכל עת בדף ״המנוי שלי״, והגישה נשארת עד סוף התקופה ששולמה. זכויות הביטול וההחזר לפי חוק הגנת הצרכן שמורות. לבקשת החזר: [מייל לפניות].</p>
-        <p>מנוי שנרכש דרך Apple או Google כפוף גם לתנאים שלהם, והביטול נעשה אצלם.</p>
-      </article>
-    </Page>
-  )
-}
-
-export function Privacy() {
+// דף טקסט משפטי: אותו מבנה לתנאים ולפרטיות, בעברית ובאנגלית
+function TextPage({ text, path }) {
   const { config } = useSite()
   const lang = useSearchParams()[0].get('lang') === 'en' ? 'en' : 'he'
-  const policy = privacyPolicy(lang, { email: config.contactEmail })
+  const doc = text(lang, { email: config.contactEmail })
   return (
-    <Page title={policy.title} lead={policy.updated}>
+    <Page title={doc.title} lead={doc.updated}>
       <Draft />
-      <Link className="link" to={lang === 'en' ? '/privacy' : '/privacy?lang=en'}>{lang === 'en' ? 'עברית' : 'English'}</Link>
+      <Link className="link" to={lang === 'en' ? path : `${path}?lang=en`}>{lang === 'en' ? 'עברית' : 'English'}</Link>
       <article className="legal" lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'}>
-        {policy.sections.map(([heading, paragraphs]) => (
+        {doc.sections.map(([heading, paragraphs]) => (
           <section key={heading}>
             <h2>{heading}</h2>
             {paragraphs.map((p) => <p key={p}>{p}</p>)}
@@ -43,6 +26,10 @@ export function Privacy() {
     </Page>
   )
 }
+
+export const Terms = () => <TextPage text={termsOfUse} path="/terms" />
+export const Privacy = () => <TextPage text={privacyPolicy} path="/privacy" />
+export const Accessibility = () => <TextPage text={accessibilityStatement} path="/accessibility" />
 
 export function DeleteAccountPage() {
   const { user, config } = useSite()

@@ -1,4 +1,4 @@
-# Builds the debug APK for the mobile app.
+# Builds the release APK (not debuggable). Without android/keystore.properties it is signed with the debug key.
 # Run in a NORMAL terminal (PowerShell) -- not through an isolated tool shell.
 #
 #   powershell -ExecutionPolicy Bypass -File .\build-apk.ps1
@@ -18,6 +18,10 @@ if (-not $jbr) { throw "JDK 21 not found -- install one (Android Studio > Gradle
 $env:JAVA_HOME = $jbr
 $env:Path = "$jbr\bin;$env:Path"
 
+Write-Host "==> Collecting open source licences..." -ForegroundColor Cyan
+Push-Location $here
+try { node scripts/buildLicenses.mjs } finally { Pop-Location }
+
 Write-Host "==> Building web bundle (vite)..." -ForegroundColor Cyan
 npm --prefix "$here" run build
 
@@ -30,14 +34,14 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "cap sync failed (exit $LASTEXITCODE)" }
 } finally { Pop-Location }
 
-Write-Host "==> Gradle assembleDebug..." -ForegroundColor Cyan
+Write-Host "==> Gradle assembleRelease..." -ForegroundColor Cyan
 Push-Location "$here\android"
 try {
-  cmd /c ".\gradlew.bat clean assembleDebug"
+  cmd /c ".\gradlew.bat clean assembleRelease"
   if ($LASTEXITCODE -ne 0) { throw "Gradle failed (exit $LASTEXITCODE)" }
 } finally { Pop-Location }
 
-$apk = Join-Path $here "android\app\build\outputs\apk\debug\app-debug.apk"
+$apk = Join-Path $here "android\app\build\outputs\apk\release\app-release.apk"
 if (Test-Path $apk) {
   Write-Host "`nOK - APK ready:" -ForegroundColor Green
   Write-Host "   $apk" -ForegroundColor Green

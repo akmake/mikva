@@ -8,6 +8,9 @@ import BackupSheet from './BackupSheet'
 import SyncSheet from './SyncSheet'
 import PrivacySheet from './PrivacySheet'
 import FixSheet from './FixSheet'
+import TermsSheet from './TermsSheet'
+import AccessibilitySheet from './AccessibilitySheet'
+import LicensesSheet from './LicensesSheet'
 import { useAccount } from '../account/AccountGate'
 import { syncAvailable } from '../lib/sync'
 import LangSwitch from '../ui/LangSwitch'
@@ -56,6 +59,7 @@ export default function SettingsSheet({ cycle, abroad, location, onClose, onRefr
   const [syncOpen, setSyncOpen] = useState(false)
   const [privacyOpen, setPrivacyOpen] = useState(false)
   const [fixOpen, setFixOpen] = useState(false)
+  const [doc, setDoc] = useState(null) // terms | access | licenses
   const canSync = useAccount().enabled && syncAvailable
   const region = cycle?.region ?? 'auto'
   const autoMinutes = location ? candleMinutes('auto', location) : 18
@@ -156,6 +160,9 @@ export default function SettingsSheet({ cycle, abroad, location, onClose, onRefr
         <Group title={tr("עוד")}>
           <Link icon="chart" label={tr("סטטיסטיקה של המחזורים")} onClick={onStats} />
           <Link icon="mail" label={tr("צור קשר עם המערכת")} onClick={() => setContactOpen(true)} />
+          <Link icon="list" label={tr("תנאי שימוש")} onClick={() => setDoc('terms')} />
+          <Link icon="list" label={tr("נגישות")} onClick={() => setDoc('access')} />
+          <Link icon="list" label={tr("רישיונות")} onClick={() => setDoc('licenses')} />
         </Group>
 
         <AccountGroup Group={Group} />
@@ -169,6 +176,9 @@ export default function SettingsSheet({ cycle, abroad, location, onClose, onRefr
         {syncOpen && <SyncSheet onClose={() => setSyncOpen(false)} />}
         {privacyOpen && <PrivacySheet onClose={() => setPrivacyOpen(false)} />}
         {fixOpen && <FixSheet onClose={() => setFixOpen(false)} />}
+        {doc === 'terms' && <TermsSheet onClose={() => setDoc(null)} />}
+        {doc === 'access' && <AccessibilitySheet onClose={() => setDoc(null)} />}
+        {doc === 'licenses' && <LicensesSheet onClose={() => setDoc(null)} />}
       </div>
     </Sheet>
   )

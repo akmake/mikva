@@ -1,7 +1,26 @@
 // אפליקציית השעון (Wear OS 3 ומעלה). אותו applicationId ואותו מפתח חתימה כמו הטלפון — כך הם מדברים.
 apply plugin: 'com.android.application'
 
+// חתימה: עם android/keystore.properties (לא ב־git) נחתם במפתח ההפצה.
+// בלעדיו במפתח הפיתוח, כדי לבדוק בטלפון גרסה שאינה debuggable. ב־Google Play אי אפשר להעלות כך.
+def keys = rootProject.file('keystore.properties')
+def keyProps = new Properties()
+if (keys.exists()) keys.withInputStream { keyProps.load(it) }
+
 android {
+    signingConfigs {
+        if (keys.exists()) release {
+            storeFile rootProject.file(keyProps.storeFile)
+            storePassword keyProps.storePassword
+            keyAlias keyProps.keyAlias
+            keyPassword keyProps.keyPassword
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig keys.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
     namespace = "com.mikva.app.wear"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {

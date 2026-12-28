@@ -7,6 +7,7 @@ import Rabbis from './screens/Rabbis'
 import TabBar from './components/TabBar'
 import AccountGate from './account/AccountGate'
 import LockGate from './ui/LockGate'
+import ConsentGate from './ui/ConsentGate'
 import SyncRunner from './ui/SyncRunner'
 import WatchRunner from './ui/WatchRunner'
 import { useEffect } from 'react'
@@ -22,6 +23,7 @@ import { DIR } from './lib/i18n'
 export default function App() {
   useEffect(() => startAutoBackup(), [])
   return (
+    <ConsentGate>
     <AccountGate>
       <LockGate>
       <HashRouter>
@@ -42,5 +44,6 @@ export default function App() {
       </HashRouter>
       </LockGate>
     </AccountGate>
+    </ConsentGate>
   )
 }

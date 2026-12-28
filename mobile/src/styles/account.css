@@ -39,3 +39,5 @@
 .ac-devices span { display: grid; }
 .ac-devices small { font-size: 13px; opacity: .7; }
 .ac-devices button { flex-shrink: 0; min-width: 64px; min-height: 44px; font-weight: 700; color: #a8213f; }
+.ac label.ac-agree { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0 4px; font-size: 14px; font-weight: 500; line-height: 1.5; }
+.ac .ac-agree input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: #a8213f; }

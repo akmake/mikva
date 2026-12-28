@@ -90,6 +90,7 @@ export default function Account() {
             <label>טלפון נייד<input type="tel" dir="ltr" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="050-0000000" required /></label>
             <p className="small">השם והטלפון מועברים לחברת הסליקה לביצוע התשלום ולא נשמרים אצלנו. אין חובה חוקית למסור אותם, אך בלעדיהם אי אפשר לשלם. <Link to="/privacy">מדיניות הפרטיות</Link></p>
           </div>
+          <label className="agree"><input type="checkbox" required /><span>אני מאשרת את <Link to="/terms" target="_blank">תנאי השימוש</Link>, כולל החידוש האוטומטי ותנאי הביטול.</span></label>
           {config.testPayments && <p className="test">מצב בדיקה: לא נגבה כסף.</p>}
           {error && <p className="error" role="alert">{error}</p>}
           <button type="submit" className="btn" disabled={busy}>{busy ? 'רגע…' : 'לתשלום'}</button>

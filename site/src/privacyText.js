@@ -3,7 +3,7 @@
 // לפני עלייה לאוויר: למלא את BUSINESS ולתת לעורך דין לעבור.
 
 export const BUSINESS = { name: '', id: '', address: '' }
-export const UPDATED = '27.12.2026'
+export const UPDATED = '28.12.2026'
 
 const HE = ({ name, id, address, email }) => ({
   title: 'מדיניות פרטיות',

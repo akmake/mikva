@@ -6,7 +6,7 @@ import Home from './pages/Home'
 import Login from './pages/Login'
 import Account from './pages/Account'
 import Thanks from './pages/Thanks'
-import { DeleteAccountPage, Privacy, Terms } from './pages/Legal'
+import { Accessibility, DeleteAccountPage, Privacy, Terms } from './pages/Legal'
 
 const Ctx = createContext(null)
 export const useSite = () => useContext(Ctx)
@@ -44,6 +44,8 @@ export function Footer() {
     <footer className="foot">
       <Link to="/terms">תנאי שימוש</Link>
       <Link to="/privacy">פרטיות</Link>
+      <Link to="/accessibility">נגישות</Link>
+      <Link to="/account">ביטול מנוי</Link>
       <Link to="/delete-account">מחיקת חשבון</Link>
       {config.contactEmail && <a href={`mailto:${config.contactEmail}`}>צור קשר</a>}
     </footer>
@@ -73,6 +75,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/account" element={<Account />} />
+        <Route path="/accessibility" element={<Accessibility />} />
         <Route path="/thanks" element={<Thanks />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
